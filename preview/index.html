@@ -46,8 +46,8 @@
   .logo { width: 22px; height: 22px; border-radius: 5px; background: var(--green); color: #fff;
     display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
   .topbar .title { font-weight: 600; }
-  .switcher { display: inline-flex; background: var(--neutral); border-radius: 6px; padding: 3px; gap: 2px; }
-  .switcher button { border: 0; background: transparent; padding: 5px 12px; border-radius: 5px; color: var(--subtle); }
+  .switcher { display: inline-flex; background: var(--neutral); border-radius: 6px; padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto; }
+  .switcher button { border: 0; background: transparent; padding: 5px 12px; border-radius: 5px; color: var(--subtle); white-space: nowrap; }
   .switcher button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500;
     box-shadow: 0 1px 2px rgba(9,30,66,.15); }
   .advisory-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
@@ -434,7 +434,9 @@ let commitments = [
 let audit = [
   { ts: '2026-11-03T09:12:04.181Z', actor: 'the app', action: 'seeded example data', id: null, detail: { project: 'SHIP' } },
 ];
+const INITIAL_COMMITMENTS = [];
 let advisory = false;
+INITIAL_COMMITMENTS.push(...JSON.parse(JSON.stringify(commitments)));
 let checkState = null;       // null | {shown, overriding}
 let overrideMode = false;
 let proposed = null;         // draft from the thread
@@ -447,10 +449,25 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const nowUtc = () => new Date().toISOString().replace(/(\.\d{3})Z$/, '.$1Z'.replace('$1', (Math.random()*900+100)|0));
 function logAudit(action, id, detail) { audit.unshift({ ts: nowUtc(), actor: 'You', action, id, detail }); renderAudit(); }
 
+function diagnostics() {
+  const act = commitments.filter((c) => c.status === 'active').length;
+  const sup = commitments.filter((c) => c.status === 'superseded').length;
+  const dr = commitments.filter((c) => c.status === 'draft').length;
+  return {
+    generatedAt: nowUtc(),
+    seeded: commitments.length > 0,
+    enforcement: advisory ? 'advisory' : 'enforcing',
+    commitments: { total: commitments.length, byStatus: { active: act, superseded: sup, draft: dr } },
+    scopeCounts: scopeCounts().map(([selector, count]) => ({ selector, count })),
+    mirror: { ok: true, ts: '2026-11-03T08:00:11Z', pushed: 6 },
+    storage: 'ok',
+  };
+}
+
 // matcher (pure, mirrors src/core/matcher.ts)
 function bindingFor(selectors) {
   return commitments
-    .filter((c) => c.status === 'active' && c.superseded_by === null)
+    .filter((c) => c.status === 'active' && !c.superseded_by)
     .filter((c) => c.scope.length === 0 || c.scope.some((s) => selectors.includes(s)))
     .sort((a, b) => (a.eff < b.eff ? 1 : -1));
 }
@@ -554,7 +571,7 @@ function renderPanel() {
   const bind = bindingFor(SHIP4);
   const sup = supersededFor(SHIP4);
   const drafts = commitments.filter((c) => c.status === 'draft' && c.scope.some((s) => SHIP4.includes(s)));
-  const overriddenDone = commitments.some((c) => c.supersedes === '00000000-0000-4000-8000-000000000007');
+  const overriddenDone = commitments.some((c) => c.id.endsWith('007') && c.by);
 
   const el = $('#panel');
   el.innerHTML = `
@@ -652,7 +669,7 @@ function bindOverrideEvents() {
     logAudit('overrode', '00000000-0000-4000-8000-000000000007', { supersededBy: newId, reason });
     overrideMode = false;
     checkState = { shown: true };
-    renderPanel(); renderConsoleStats();
+    renderPanel(); renderConsoleStats(); renderRegister();
   });
 }
 
@@ -666,11 +683,11 @@ function proposeFromThread() {
 }
 function confirmDraft(id) {
   commitments = commitments.map((c) => c.id === id ? { ...c, status: 'active' } : c);
-  logAudit('confirmed', id); renderPanel(); renderConsoleStats();
+  logAudit('confirmed', id); renderPanel(); renderConsoleStats(); renderRegister();
 }
 function discardDraft(id) {
   commitments = commitments.filter((c) => c.id !== id); proposed = false;
-  renderPanel(); renderConsoleStats();
+  renderPanel(); renderConsoleStats(); renderRegister();
 }
 
 // ── console ─────────────────────────────────────────────────────────────────
@@ -787,8 +804,40 @@ function renderSettings() {
     <div class="settings-group">
       <span class="micro">Workflow enforcement</span>
       <span class="muted">A Jira admin can add the “Standing Orders validator” to any workflow transition. A transition that a standing decision still binds is refused, and the refusal names the decision.</span>
+    </div>
+    <div class="settings-group">
+      <span class="micro">Diagnostics — effective configuration as data</span>
+      <span class="muted">What the app currently believes, as JSON. View-only: records change through supersession and override — audited flows — never by editing configuration.</span>
+      <div class="actions"><button type="button" class="btn-quiet btn" id="set-diag" aria-expanded="false">View diagnostics JSON</button></div>
+      <pre class="jblock" id="set-diag-json" hidden></pre>
+    </div>
+    <div class="settings-group">
+      <span class="micro">Example data</span>
+      <div class="actions">
+        <button type="button" class="btn btn-subtle" id="set-remove">Remove example data</button>
+        <button type="button" class="btn btn-subtle" id="set-reload">Reload example data</button>
+      </div>
     </div>`;
   $('#set-advisory').addEventListener('change', (e) => setAdvisory(e.target.checked));
+  $('#set-diag').addEventListener('click', () => {
+    const pre = $('#set-diag-json');
+    const open = !pre.hidden;
+    pre.hidden = open;
+    pre.textContent = JSON.stringify(diagnostics(), null, 2);
+    $('#set-diag').textContent = open ? 'View diagnostics JSON' : 'Hide diagnostics JSON';
+    $('#set-diag').setAttribute('aria-expanded', String(!open));
+  });
+  $('#set-remove').addEventListener('click', () => {
+    commitments = [];
+    logAudit('removed example data');
+    renderConsoleStats(); renderRegister(); renderAudit();
+  });
+  $('#set-reload').addEventListener('click', () => {
+    commitments = JSON.parse(JSON.stringify(INITIAL_COMMITMENTS));
+    proposed = false; checkState = null; overrideMode = false;
+    logAudit('seeded example data', null, { project: 'SHIP' });
+    renderPanel(); renderConsoleStats(); renderRegister(); renderAudit();
+  });
 }
 
 // ── chrome wiring ───────────────────────────────────────────────────────────

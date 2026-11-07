@@ -242,14 +242,14 @@ const App = () => {
 
       {inListMode ? (
         <>
-          <Inline spread="space-between" alignBlock="center">
+          {/* Panel width is narrow: the title row and the action row stack
+              rather than competing for one line. */}
+          <Stack space="space.100">
             <Stack space="space.0">
               <MicroLabel>STANDING DECISIONS</MicroLabel>
-              <Inline space="space.050" alignBlock="center">
-                <Heading size="small">{issueKey}</Heading>
-              </Inline>
+              <Heading size="small">{issueKey}</Heading>
             </Stack>
-            <Inline space="space.100" alignBlock="center">
+            <Inline space="space.100" alignBlock="center" wrap="wrap">
               <Button appearance="primary" onClick={startCreate}>
                 Record a decision
               </Button>
@@ -257,7 +257,7 @@ const App = () => {
                 Propose from this thread
               </LoadingButton>
             </Inline>
-          </Inline>
+          </Stack>
 
           <Box
             xcss={{
@@ -364,6 +364,7 @@ const App = () => {
               <Button
                 appearance="subtle"
                 spacing="none"
+                aria-expanded={showSuperseded}
                 onClick={() => setShowSuperseded(!showSuperseded)}
               >
                 {showSuperseded ? 'Hide' : 'Show'} {supersededCount} superseded decision

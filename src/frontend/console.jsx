@@ -505,6 +505,9 @@ const App = () => {
               />
             ) : (
               <Stack space="space.150">
+                {drafts.filter(inScope).length > 0 ? (
+                  <MicroLabel>DRAFTS — NOT BINDING UNTIL A HUMAN CONFIRMS</MicroLabel>
+                ) : null}
                 {active.filter(inScope).map((c) => (
                   <CommitmentCard key={c.id} c={c} />
                 ))}
