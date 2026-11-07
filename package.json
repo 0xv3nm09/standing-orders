@@ -1,0 +1,33 @@
+{
+  "name": "standing-orders",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Typed, versioned team commitments for Jira — readable by people and agents, enforced by code, never by a model.",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "register": "forge register",
+    "deploy": "forge deploy -e development",
+    "deploy:production": "forge deploy -e production",
+    "tunnel": "forge tunnel",
+    "lint:forge": "forge lint",
+    "manifest:validate": "node -e \"require('@forge/manifest').validate(false, 'manifest.yml').then(r => { console.log('manifest valid:', r.success); process.on('exit', () => {}); if (!r.success) { for (const [k, v] of Object.entries(r.errors || {})) console.log(k, JSON.stringify(v)); process.exitCode = 1; } })\""
+  },
+  "dependencies": {
+    "@forge/api": "^8.4.0",
+    "@forge/bridge": "^7.2.1",
+    "@forge/kvs": "^2.1.1",
+    "@forge/llm": "^1.0.9",
+    "@forge/react": "^12.4.0",
+    "@forge/resolver": "^2.0.2",
+    "@forge/teamwork-graph": "^5.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

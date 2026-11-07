@@ -1,0 +1,162 @@
+/**
+ * The check pipeline shared by the MCP tool, the issue panel and the
+ * workflow validator — three callers, one resolver, one verdict logic
+ * (FR-05's traceability row). This module contains no model call: the
+ * explanation returned here is the deterministic template built from the
+ * record the code selected. The model explanation is rendered by the panel,
+ * after the verdict exists, from the same record.
+ */
+import api, { assumeTrustedRoute } from '@forge/api';
+import type { CheckResult, Citation, Selector } from '../core/types';
+import { toCitation } from '../core/types';
+import { pickCitation } from '../core/matcher';
+import { resolveBindingSet } from '../core/resolve';
+import { verdictFor, templateExplanation } from '../core/verdict';
+import * as store from '../store/store';
+import { audit } from '../store/commitments';
+
+const ISSUE_KEY_RE = /^[A-Z][A-Z0-9]*-\d+$/;
+
+export interface CheckInput {
+  /** An issue key ("SHIP-4"), a selector ("project:SHIP"), or explicit selectors. */
+  context?: string;
+  selectors?: Selector[];
+  issueKey?: string;
+}
+
+export interface ParsedCheckContext {
+  selectors: Selector[];
+  issueKey?: string;
+  error?: string;
+}
+
+export async function parseCheckContext(input: CheckInput): Promise<ParsedCheckContext> {
+  if (input.selectors?.length) return { selectors: input.selectors };
+  const raw = input.issueKey || input.context?.trim();
+  if (!raw) {
+    return {
+      selectors: [],
+      error:
+        'pass a Jira issue key (e.g. "SHIP-4"), a selector (e.g. "project:SHIP" or "component:payments"), or a selectors array',
+    };
+  }
+  if (ISSUE_KEY_RE.test(raw)) {
+    const selectors = await selectorsForIssue(raw);
+    if (!selectors) return { selectors: [], error: `issue ${raw} was not found or is not visible to you` };
+    return { selectors, issueKey: raw };
+  }
+  const single = raw.includes(':') ? [raw] : [`project:${raw.toUpperCase()}`];
+  const invalid = single.filter(
+    (s) => !/^([a-z]+):(.+)$/.test(s) || !/^(project|space|component|repo):/.test(s)
+  );
+  if (invalid.length) {
+    return { selectors: [], error: `"${raw}" is not an issue key or a selector (project:KEY, space:KEY, component:name, repo:name)` };
+  }
+  return { selectors: single };
+}
+
+export async function selectorsForIssue(issueKey: string): Promise<Selector[] | null> {
+  try {
+    const res = await api
+      .asUser()
+      .requestJira(assumeTrustedRoute(`/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=project,components`));
+    if (!res.ok) return null;
+    const body = (await res.json()) as {
+      fields?: { project?: { key?: string }; components?: Array<{ name?: string }> };
+    };
+    const selectors: Selector[] = [];
+    if (body.fields?.project?.key) selectors.push(`project:${body.fields.project.key}`);
+    for (const c of body.fields?.components ?? []) {
+      if (c.name) selectors.push(`component:${c.name}`);
+    }
+    return selectors;
+  } catch {
+    return null;
+  }
+}
+
+export interface CheckOptions {
+  /** 'action' for Rovo/MCP callers, 'panel' for the issue panel. */
+  surface: 'action' | 'panel';
+}
+
+export async function runCheck(
+  input: CheckInput,
+  accountId: string | undefined,
+  options: CheckOptions
+): Promise<CheckResult> {
+  const checkedAt = new Date().toISOString();
+  const parsed = await parseCheckContext(input);
+  if (parsed.error) {
+    // A usage error is not a store failure; say which it was.
+    return {
+      verdict: 'unavailable',
+      reason: 'bad_request',
+      partial: false,
+      message: parsed.error,
+      checkedAt,
+    };
+  }
+
+  let advisory = false;
+  try {
+    advisory = await store.isAdvisory();
+  } catch {
+    // Advisory flag unreadable: enforce (fail closed), the off switch is opt-in.
+  }
+
+  const resolved = await resolveBindingSet({
+    selectors: parsed.selectors,
+    onDate: checkedAt.slice(0, 10),
+    accountId,
+  });
+
+  if (!resolved.ok) {
+    // No path from a failed read to allow. Ever.
+    try {
+      await audit('check-failed', accountId ?? 'app', undefined, {
+        surface: options.surface,
+        selectors: parsed.selectors,
+      });
+    } catch {
+      // Audit failure must not mask the unavailable verdict.
+    }
+    return {
+      verdict: 'unavailable',
+      reason: 'store_read_failed',
+      partial: resolved.partial,
+      message: 'Could not check standing decisions — nothing was verified. Proceed only if a human accepts that.',
+      checkedAt,
+    };
+  }
+
+  const { verdict, advisory: isAdvisory } = verdictFor(resolved.binding, advisory);
+  const citingRecord = resolved.binding.length
+    ? pickCitation(resolved.binding, parsed.selectors)
+    : undefined;
+  const citing: Citation | undefined = citingRecord ? toCitation(citingRecord) : undefined;
+
+  if (verdict === 'block') {
+    try {
+      await audit('block', accountId ?? 'app', citing?.id, {
+        surface: options.surface,
+        issueKey: parsed.issueKey,
+        selectors: parsed.selectors,
+      });
+    } catch {
+      // The verdict stands even if the audit write failed; surfaced via logs.
+    }
+  }
+
+  return {
+    verdict,
+    advisory: isAdvisory,
+    bindingCount: resolved.binding.length,
+    binding: resolved.binding.map(toCitation),
+    citing,
+    // Deterministic, record-derived only. The panel adds the model sentence.
+    explanation: citingRecord ? templateExplanation(citingRecord) : '',
+    unresolved: resolved.unresolved,
+    checkedAt,
+  };
+}

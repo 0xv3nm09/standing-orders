@@ -1,0 +1,356 @@
+/**
+ * UI Kit resolver — runs server-side, bridging the panel and console frontends
+ * to the same core the Rovo actions use. Every mutation records the actor
+ * from `context.accountId` (platform-provided), never from the payload.
+ */
+import Resolver from '@forge/resolver';
+import type { Commitment, Selector } from '../core/types';
+import { toCitation } from '../core/types';
+import { explainBlock } from '../assist/assist';
+import { chainHealth } from '../core/matcher';
+import { resolveBindingSet } from '../core/resolve';
+import { runCheck, selectorsForIssue } from '../actions/check-core';
+import { proposeCommitment } from '../actions/proposeCommitment';
+import {
+  SupersessionIncompleteError,
+  ValidationError,
+  confirmDraft,
+  createCommitment,
+  discardDraft,
+  overrideBlock,
+  supersedeCommitment,
+  audit,
+  type CommitmentInput,
+} from '../store/commitments';
+import * as store from '../store/store';
+import * as seed from '../store/seed';
+import { syncMirror } from '../connector/mirror';
+
+const resolver = new Resolver();
+
+interface RequestContext {
+  accountId?: string;
+  siteUrl?: string;
+}
+
+function actor(context: RequestContext): string {
+  return context.accountId ?? '';
+}
+
+/**
+ * Which records have a supersession chain that could not be fully resolved?
+ * Surfaced on every card (FR-14 behaviour): corruption is shown, never
+ * hidden — and since the matcher keeps such records binding, the badge says
+ * exactly that.
+ */
+function unresolvedChainIds(records: Commitment[]): Set<string> {
+  const byId = new Map(records.map((c) => [c.id, c] as const));
+  const today = new Date().toISOString().slice(0, 10);
+  return new Set(
+    records
+      .filter((c) => c.superseded_by || c.status === 'superseded')
+      .filter((c) => chainHealth(c, byId, today) !== 'replaced')
+      .map((c) => c.id)
+  );
+}
+
+// ── Panel ──────────────────────────────────────────────────────────────────
+
+resolver.define('getPanelData', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const issueKey = String(payload?.issueKey || '');
+  if (!issueKey) return { unavailable: true, message: 'no issue context' };
+
+  try {
+    const selectors = (await selectorsForIssue(issueKey)) ?? [];
+    const advisory = await store.isAdvisory();
+    const resolved = await resolveBindingSet({
+      selectors,
+      onDate: new Date().toISOString().slice(0, 10),
+      accountId: ctx.accountId,
+    });
+    if (!resolved.ok) {
+      return { unavailable: true, message: 'Commitments are unavailable right now. Nothing was verified.' };
+    }
+    // recordJson: the stored KVS document, view-only — the technical
+    // surface for auditors. Permission filtering has already happened.
+    const all = await store.listAllCommitments().catch(() => [] as Commitment[]);
+    const bad = unresolvedChainIds([...resolved.binding, ...all]);
+    const binding = resolved.binding.map((c) => ({
+      ...toCitation(c),
+      recordJson: JSON.stringify(c, null, 2),
+      unresolvedChain: bad.has(c.id),
+    }));
+
+    // Superseded commitments for this context, for the disclosure row.
+    const ctxSet = new Set<Selector>(selectors);
+    const superseded = all
+      .filter((c) => c.status === 'superseded' && scopeIntersects(c, ctxSet))
+      .map((c) => ({
+        ...toCitation(c),
+        replacedById: c.superseded_by,
+        replacedBy: c.superseded_by ? `CMT-${c.superseded_by.slice(-4).toUpperCase()}` : null,
+        recordJson: JSON.stringify(c, null, 2),
+        unresolvedChain: bad.has(c.id),
+      }));
+    const drafts = all
+      .filter((c) => c.status === 'draft' && scopeIntersects(c, ctxSet))
+      .map((c) => ({ ...toCitation(c), recordJson: JSON.stringify(c, null, 2) }));
+
+    return {
+      unavailable: false,
+      advisory,
+      selectors,
+      binding,
+      superseded,
+      drafts,
+      unresolved: resolved.unresolved,
+    };
+  } catch {
+    return { unavailable: true, message: 'Commitments are unavailable right now. Nothing was verified.' };
+  }
+});
+
+function scopeIntersects(c: Commitment, ctx: Set<Selector>): boolean {
+  if (c.scope.length === 0) return true;
+  return c.scope.some((s) => ctx.has(s));
+}
+
+resolver.define('runCheck', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const result = await runCheck(
+    { issueKey: payload?.issueKey ? String(payload.issueKey) : undefined, selectors: payload?.selectors },
+    ctx.accountId,
+    { surface: 'panel' }
+  );
+  if (result.verdict === 'block' && result.citing) {
+    // The model's bounded job: explain a block code already decided, from the
+    // record. The verdict and all provenance fields are already fixed.
+    const record = await store.getCommitment(result.citing.id).catch(() => undefined);
+    if (record) {
+      result.explanation = await explainBlock(record);
+    }
+  }
+  return result;
+});
+
+// ── Create / confirm / supersede / override ────────────────────────────────
+
+function inputFrom(payload: Record<string, unknown>): CommitmentInput {
+  return {
+    statement: String(payload?.statement ?? ''),
+    kind: payload?.kind === 'requirement' ? 'requirement' : 'decision',
+    scope: Array.isArray(payload?.scope)
+      ? (payload.scope as string[]).map((s) => String(s).trim()).filter(Boolean)
+      : [],
+    owner: String(payload?.owner ?? ''),
+    effective_from: payload?.effectiveFrom ? String(payload.effectiveFrom) : undefined,
+    evidence: Array.isArray(payload?.evidence)
+      ? (payload.evidence as string[]).map((s) => String(s).trim()).filter(Boolean)
+      : [],
+    serves_goal: payload?.servesGoal ? String(payload.servesGoal) : null,
+  };
+}
+
+resolver.define('createCommitment', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const asDraft = payload?.status === 'draft';
+  try {
+    const record = await createCommitment(
+      { ...inputFrom(payload), owner: String(payload?.owner || ctx.accountId || '') },
+      actor(ctx),
+      asDraft ? 'draft' : 'active'
+    );
+    return { ok: true, commitment: toCitation(record) };
+  } catch (e) {
+    return { ok: false, error: e instanceof ValidationError ? e.message : String(e) };
+  }
+});
+
+resolver.define('confirmDraft', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  try {
+    const record = await confirmDraft(String(payload?.id), actor(ctx));
+    return { ok: true, commitment: toCitation(record) };
+  } catch (e) {
+    return { ok: false, error: e instanceof ValidationError ? e.message : String(e) };
+  }
+});
+
+resolver.define('discardDraft', async ({ payload }) => {
+  await discardDraft(String(payload?.id));
+  return { ok: true };
+});
+
+resolver.define('supersedeCommitment', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  try {
+    const outcome = await supersedeCommitment(
+      String(payload?.id),
+      { ...inputFrom(payload), owner: String(payload?.owner || ctx.accountId || '') },
+      actor(ctx)
+    );
+    return { ok: true, newCommitment: toCitation(outcome.newRecord), resumed: outcome.resumed };
+  } catch (e) {
+    if (e instanceof SupersessionIncompleteError) return { ok: false, error: e.resumeHint, incomplete: true };
+    return { ok: false, error: e instanceof ValidationError ? e.message : String(e) };
+  }
+});
+
+resolver.define('overrideBlock', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  try {
+    const outcome = await overrideBlock(
+      String(payload?.id),
+      String(payload?.reason ?? ''),
+      actor(ctx)
+    );
+    return { ok: true, newCommitment: toCitation(outcome.newRecord) };
+  } catch (e) {
+    if (e instanceof SupersessionIncompleteError) return { ok: false, error: e.resumeHint, incomplete: true };
+    return { ok: false, error: e instanceof ValidationError ? e.message : String(e) };
+  }
+});
+
+resolver.define('proposeFromThread', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext & { siteUrl?: string };
+  return proposeCommitment({ issueKey: String(payload?.issueKey || '') }, {
+    accountId: ctx.accountId,
+    siteUrl: ctx.siteUrl,
+  } as never);
+});
+
+// ── Console ────────────────────────────────────────────────────────────────
+
+resolver.define('getConsoleData', async () => {
+  try {
+    const [seeded, advisory, commitments, scopeCounts, mirrorStatus] = await Promise.all([
+      store.isSeeded(),
+      store.isAdvisory(),
+      store.listAllCommitments(),
+      store.listScopeCounts(),
+      store.getMirrorStatus().catch(() => undefined),
+    ]);
+    const bad = unresolvedChainIds(commitments);
+    const citations = commitments.map((c) => ({
+      ...toCitation(c),
+      status: c.status,
+      supersededById: c.superseded_by,
+      supersedesId: c.supersedes,
+      confirmedBy: c.confirmed_by,
+      confirmedAt: c.confirmed_at,
+      createdBy: c.created_by,
+      createdAt: c.created_at,
+      recordJson: JSON.stringify(c, null, 2),
+      unresolvedChain: bad.has(c.id),
+    }));
+    return { unavailable: false, seeded, advisory, commitments: citations, scopeCounts, mirrorStatus };
+  } catch {
+    return {
+      unavailable: true,
+      message: 'The commitment register is unavailable right now. Nothing was verified.',
+    };
+  }
+});
+
+resolver.define('getAudit', async () => {
+  try {
+    const page = await store.listAudit(100);
+    return {
+      unavailable: false,
+      entries: page.entries.map((e) => ({
+        ...e,
+        commitmentDisplayId: e.commitmentId ? `CMT-${e.commitmentId.slice(-4).toUpperCase()}` : null,
+      })),
+    };
+  } catch {
+    return { unavailable: true, message: 'The audit log is unavailable right now.' };
+  }
+});
+
+resolver.define('getDiagnostics', async () => {
+  // View-only technical surface for the Settings tab: the effective app
+  // configuration as data. Contains nothing a console viewer cannot already
+  // see, and writes nothing.
+  try {
+    const [seeded, advisory, commitments, scopeCounts, mirrorStatus] = await Promise.all([
+      store.isSeeded(),
+      store.isAdvisory(),
+      store.listAllCommitments().catch(() => [] as Commitment[]),
+      store.listScopeCounts().catch(() => [] as store.ScopeCount[]),
+      store.getMirrorStatus().catch(() => undefined),
+    ]);
+    return {
+      ok: true,
+      diagnostics: {
+        generatedAt: new Date().toISOString(),
+        seeded,
+        enforcement: advisory ? 'advisory' : 'enforcing',
+        commitments: {
+          total: commitments.length,
+          byStatus: commitments.reduce<Record<string, number>>((acc, c) => {
+            acc[c.status] = (acc[c.status] ?? 0) + 1;
+            return acc;
+          }, {}),
+        },
+        scopeCounts,
+        mirror: mirrorStatus ?? null,
+        storage: 'ok',
+      },
+    };
+  } catch (e) {
+    // Even the diagnostics view fails closed: it says so, it never guesses.
+    return { ok: false, diagnostics: { storage: 'unavailable', error: String(e) } };
+  }
+});
+
+resolver.define('setAdvisory', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const value = Boolean(payload?.value);
+  await store.setAdvisory(value);
+  await audit(value ? 'advisory-off' : 'advisory-on', actor(ctx));
+  return { ok: true, advisory: value };
+});
+
+// ── Seeding (FR-01) — one step per invoke so progress is real ─────────────
+
+resolver.define('seedStep', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const step = String(payload?.step ?? '');
+  const siteUrl = String(payload?.siteUrl ?? ctx.siteUrl ?? '');
+  try {
+    switch (step) {
+      case 'project':
+        return await seed.ensureProject(actor(ctx));
+      case 'components':
+        return await seed.ensureComponents();
+      case 'issues':
+        return await seed.createIssues();
+      case 'discussion':
+        return await seed.addDiscussion();
+      case 'commitments':
+        return await seed.writeCommitments(actor(ctx), siteUrl);
+      case 'finalize':
+        await store.setSeeded(true);
+        return { step: 'finalize', ok: true, detail: 'example team ready — open SHIP-4' };
+      default:
+        return { step, ok: false, detail: 'unknown step' };
+    }
+  } catch (e) {
+    return { step, ok: false, detail: String(e) };
+  }
+});
+
+resolver.define('removeSeedData', async () => {
+  try {
+    return await seed.removeSeedData();
+  } catch (e) {
+    return { step: 'remove', ok: false, detail: String(e) };
+  }
+});
+
+resolver.define('syncMirrorNow', async ({ payload }) => {
+  return syncMirror(String(payload?.siteUrl ?? ''));
+});
+
+export default resolver.getDefinitions();

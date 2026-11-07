@@ -1,0 +1,137 @@
+# Standing Orders — Forge manifest
+#
+# app.id is assigned by `forge register` (it rewrites this file). Deploy fails
+# with the placeholder below until you register, which is expected.
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    # Seed (FR-01) creates the example project and components, and removes
+    # them on unseed.
+    - manage:jira-configuration
+    - read:confluence-content.summary
+    # Teamwork Graph mirror (best effort — app is fully functional without it)
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
+
+modules:
+  # ── Surfaces ────────────────────────────────────────────────────────────
+  jira:issuePanel:
+    - key: so-issue-panel
+      resource: panel
+      render: native
+      title: Standing Orders
+      icon: resource:so-agent-assets;icon.svg
+  jira:globalPage:
+    - key: so-console
+      resource: console
+      render: native
+      title: Standing Orders
+      icon: resource:so-agent-assets;icon.svg
+
+  # ── Actions (the executable unit; exposed to Rovo agents and MCP) ────────
+  action:
+    - key: check-commitment
+      name: Check standing commitments
+      function: checkCommitment
+      actionVerb: GET
+      description: Returns the commitments binding a given Jira issue, project, component or selector context, with a deterministic allow/block verdict and full provenance.
+    - key: propose-commitment
+      name: Propose a decision from a discussion
+      function: proposeCommitment
+      actionVerb: CREATE
+      description: Reads an issue discussion and proposes a draft commitment. Drafts never bind; a human must confirm.
+    - key: record-override
+      name: Record an override
+      function: recordOverride
+      actionVerb: UPDATE
+      description: Overrides a block on the record — requires a reason and creates a new commitment superseding the blocker. Never silent.
+
+  # ── Agent + MCP exposure ─────────────────────────────────────────────────
+  rovo:agent:
+    - key: so-capture-agent
+      name: Decision Recorder
+      description: Drafts a decision record from a Jira discussion for a human to confirm. It can also check what a team has committed to.
+      icon: resource:so-agent-assets;icon.svg
+      prompt: resource:so-agent-assets;capture-prompt.md
+      conversationStarters:
+        - Propose a decision from this thread
+        - What commitments bind SHIP-4?
+        - Check a change against standing decisions
+      actions:
+        - propose-commitment
+        - check-commitment
+        - record-override
+  rovo:mcp:
+    - key: so-mcp
+      name: Standing Orders
+      tools:
+        - check-commitment
+
+  # ── Enforcement (FR-C1, function form — docs-confirmed; expression form
+  #    cannot read app storage). An admin adds it to a transition in Jira
+  #    workflow advanced configuration. ─────────────────────────────────────
+  jira:workflowValidator:
+    - key: so-validator
+      name: Standing Orders validator
+      description: Blocks a transition when a standing commitment still binds this issue. The refusal names the commitment, its owner and its effective date.
+      function: validateTransition
+
+  # ── Teamwork Graph mirror (FR-12, best effort) ───────────────────────────
+  graph:connector:
+    - key: so-graph-mirror
+      name: Standing Orders mirror
+      icons:
+        light: https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/gradient.png
+        dark: https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/gradient.png
+      objectTypes:
+        - atlassian:document
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: upsert
+        supportsIncrementalSync: true
+      datasource:
+        onConnectionChange:
+          function: onConnectionChange
+
+  # ── Triggers ────────────────────────────────────────────────────────────
+  scheduledTrigger:
+    - key: so-mirror-sync
+      function: mirrorSync
+      interval: day
+
+  # ── LLM (Forge LLMs API — Atlassian-hosted Claude; no external egress) ──
+  llm:
+    - key: so-llm
+      model:
+        - claude
+
+  # ── Functions ────────────────────────────────────────────────────────────
+  function:
+    - key: checkCommitment
+      handler: index.checkCommitment
+    - key: proposeCommitment
+      handler: index.proposeCommitment
+    - key: recordOverride
+      handler: index.recordOverride
+    - key: validateTransition
+      handler: index.validateTransition
+    - key: mirrorSync
+      handler: index.mirrorSync
+    - key: onConnectionChange
+      handler: index.onConnectionChange
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: console
+    path: src/frontend/console.jsx
+  - key: so-agent-assets
+    path: src/agent
