@@ -89,8 +89,8 @@ modules:
     - key: so-graph-mirror
       name: Standing Orders mirror
       icons:
-        light: https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/gradient.png
-        dark: https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/gradient.png
+        light: resource:so-agent-assets;icon.svg
+        dark: resource:so-agent-assets;icon.svg
       objectTypes:
         - atlassian:document
       capabilities:
