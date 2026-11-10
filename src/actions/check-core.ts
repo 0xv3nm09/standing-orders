@@ -148,6 +148,15 @@ export async function runCheck(
     }
   }
 
+  // Receipt: the resolver's steps plus the citation decision, appended last.
+  const trace = [
+    ...resolved.trace,
+    {
+      step: 'citation',
+      detail: citing ? `${citing.displayId} (narrowest scope of ${resolved.binding.length})` : 'none',
+    },
+  ];
+
   return {
     verdict,
     advisory: isAdvisory,
@@ -157,6 +166,7 @@ export async function runCheck(
     // Deterministic, record-derived only. The panel adds the model sentence.
     explanation: citingRecord ? templateExplanation(citingRecord) : '',
     unresolved: resolved.unresolved,
+    trace,
     checkedAt,
   };
 }

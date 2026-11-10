@@ -9,7 +9,7 @@
  * confirmed seconds earlier). kvs.query is used only by the Audit tab and the
  * console register, where eventual consistency is harmless.
  */
-import type { Commitment, Selector } from './types';
+import type { Commitment, Selector, TraceStep } from './types';
 import { normalizeContext, SITE_INDEX_KEY, scopeIndexKey } from './selectors';
 import { selectBinding } from './matcher';
 import * as store from '../store/store';
@@ -23,7 +23,7 @@ export interface ResolveContext {
 }
 
 export type ResolveResult =
-  | { ok: true; binding: Commitment[]; unresolved: string[] }
+  | { ok: true; binding: Commitment[]; unresolved: string[]; trace: TraceStep[] }
   | { ok: false; reason: 'store_read_failed'; partial: boolean };
 
 export interface ResolveDeps {
@@ -78,9 +78,39 @@ export async function resolveBindingSet(
   }
 
   // Step 4 — the pure matcher owns status, date, supersession and scope.
-  const { binding, unresolved } = selectBinding(visible, {
+  const { binding, unresolved, dropped } = selectBinding(visible, {
     selectors,
     onDate: ctx.onDate,
   });
-  return { ok: true, binding, unresolved };
+
+  // Receipt: the deterministic resolution steps. Only information the caller
+  // may see — id lists exist solely for records that survived the permission
+  // filter; earlier stages stay aggregate (FR-13 holds in the trace too).
+  const trace: TraceStep[] = [
+    { step: 'context', detail: `${selectors.length ? selectors.join(', ') : 'site-wide'} @ ${ctx.onDate}` },
+    { step: 'index', detail: `${indexKeys.size} keys → ${ids.length} candidate ids` },
+    {
+      step: 'records',
+      detail: `${records.length} loaded${ids.length - records.length > 0 ? ` (${ids.length - records.length} stale index entries)` : ''}`,
+    },
+    {
+      step: 'permissions',
+      detail: `${visible.length}/${records.length} visible${ctx.accountId ? '' : ' (identity unverified)'}`,
+    },
+  ];
+  const ignored = visible.filter((r) => r.status === 'draft' || r.status === 'retired');
+  trace.push({ step: 'ignored', detail: `${ignored.length} draft/retired` });
+  for (const reason of ['not_effective', 'superseded'] as const) {
+    const idsFor = dropped.filter((d) => d.reason === reason).map((d) => d.id);
+    if (idsFor.length) trace.push({ step: 'dropped', detail: `${reason}: ${idsFor.join(', ')}` });
+  }
+  if (unresolved.length) {
+    trace.push({ step: 'corrupt', detail: `kept binding: ${unresolved.join(', ')}` });
+  }
+  trace.push({
+    step: 'binding',
+    detail: binding.length ? `${binding.map((r) => r.id).join(', ')}` : 'none',
+  });
+
+  return { ok: true, binding, unresolved, trace };
 }

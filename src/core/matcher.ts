@@ -22,10 +22,19 @@ import { matchSpecificity, normalizeContext, normalizeSelector } from './selecto
 
 export const MAX_CHAIN_HOPS = 10;
 
+export type DropReason = 'not_effective' | 'superseded';
+
+export interface DroppedRecord {
+  id: string;
+  reason: DropReason;
+}
+
 export interface MatchResult {
   binding: Commitment[];
   /** Ids whose supersession chain exceeded MAX_CHAIN_HOPS — surfaced, never truncated silently. */
   unresolved: string[];
+  /** Candidates evaluated and excluded, with the deterministic reason (visible records only). */
+  dropped: DroppedRecord[];
 }
 
 /** ISO date comparison without Date parsing (ISO dates compare lexically). */
@@ -55,19 +64,21 @@ export function selectBinding(records: Commitment[], ctx: BindingContext): Match
   const ctxSelectors = new Set(normalizeContext(ctx.selectors));
   const binding: Commitment[] = [];
   const unresolved: string[] = [];
+  const dropped: DroppedRecord[] = [];
 
   // Superseded-status records remain candidates: if a record's replacement
   // turns out to be missing or unhealthy (corrupted graph), the record keeps
   // binding — the read path never trusts the writer absolutely. Drafts and
   // retired records are never candidates (FR-09; retirement is deliberate).
   const candidates = records.filter(
-    (r) =>
-      (r.status === 'active' || r.status === 'superseded') &&
-      onOrBefore(r.effective_from, ctx.onDate) &&
-      scopeMatches(r, ctxSelectors)
+    (r) => (r.status === 'active' || r.status === 'superseded') && scopeMatches(r, ctxSelectors)
   );
 
   for (const record of candidates) {
+    if (!onOrBefore(record.effective_from, ctx.onDate)) {
+      dropped.push({ id: record.id, reason: 'not_effective' });
+      continue;
+    }
     if (!record.superseded_by) {
       if (record.status === 'superseded') {
         // Marked as replaced but the pointer is gone — the writer invariant
@@ -79,7 +90,10 @@ export function selectBinding(records: Commitment[], ctx: BindingContext): Match
       continue;
     }
     const health = chainHealth(record, byId, ctx.onDate);
-    if (health === 'replaced') continue;
+    if (health === 'replaced') {
+      dropped.push({ id: record.id, reason: 'superseded' });
+      continue;
+    }
     unresolved.push(record.id); // surfaced in every result, never swallowed (FR-14)
     if (health === 'corrupt') {
       // Dangling pointer, cycle, or a replacement that is not in force:
@@ -93,7 +107,8 @@ export function selectBinding(records: Commitment[], ctx: BindingContext): Match
     // healthy, so dropping them here is not corruption.
   }
   binding.sort(compareNewestFirst);
-  return { binding, unresolved };
+  dropped.sort((a, b) => (a.id < b.id ? -1 : 1));
+  return { binding, unresolved, dropped };
 }
 
 export type ChainHealth = 'replaced' | 'corrupt' | 'toolong';

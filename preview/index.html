@@ -200,6 +200,7 @@
   .trace .tstep .what { color: var(--subtle); flex: none; min-width: 150px; }
   .trace .tstep.drop .what { color: var(--red-fg); }
   .trace .tstep.keep .what { color: var(--green-fg); }
+  .trace .tstep.warn .what { color: var(--amber-fg); }
   .flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
   .flow .fbox { flex: 1 1 150px; border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--card); padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
@@ -516,18 +517,41 @@ function recordBlock(c) {
     <pre class="jblock" id="rec-${short}" ${open ? '' : 'hidden'}>${hiJson(JSON.stringify(recordObj(c), null, 2))}</pre>`;
 }
 function traceFor(selectors) {
-  const idx = (sel) => commitments.filter((c) => c.scope.includes(sel)).map((c) => 'CMT-' + P(c.id));
+  // Same step vocabulary as the shipped TraceStep[] receipt (src/core/resolve.ts).
+  const today = new Date().toISOString().slice(0, 10);
+  const label = (c) => 'CMT-' + P(c.id);
   const steps = [];
-  for (const sel of selectors) steps.push({ what: `kvs.get scope:${sel}`, out: idx(sel).join(', ') || '[]' });
-  steps.push({ what: 'kvs.get scope:__site__', out: '[]' });
-  const union = [...new Set(selectors.flatMap(idx))];
-  steps.push({ what: 'union · dedup', out: `${union.length} ids (index is a hint — each record is re-read)` });
-  const dropped = commitments.filter((c) => union.includes('CMT-' + P(c.id)) && c.status !== 'active');
-  for (const d of dropped) steps.push({ what: `drop CMT-${P(d.id)}`, out: `status=${d.status}${d.by ? ' · superseded_by set' : ''}`, cls: 'drop' });
+  steps.push({ what: 'context', out: `${selectors.join(', ')} @ ${today}` });
+  const idxIds = [...new Set(
+    ['__site__', ...selectors].flatMap((sel) =>
+      commitments.filter((c) => sel === '__site__' ? c.scope.length === 0 : c.scope.includes(sel)).map(label)
+    )
+  )];
+  steps.push({ what: 'index', out: `${selectors.length + 1} keys → ${idxIds.length} candidate ids` });
+  steps.push({ what: 'records', out: `${idxIds.length} loaded (the index is a hint — each record is re-read)` });
+  steps.push({ what: 'permissions', out: `${idxIds.length}/${idxIds.length} visible` });
+  const ignored = commitments.filter(
+    (c) => (c.status === 'draft' || c.status === 'retired') && (c.scope.length === 0 || c.scope.some((s) => selectors.includes(s)))
+  );
+  if (ignored.length) steps.push({ what: 'ignored', out: `${ignored.length} draft/retired` });
+  const candidates = commitments.filter(
+    (c) => (c.status === 'active' || c.status === 'superseded') && (c.scope.length === 0 || c.scope.some((s) => selectors.includes(s)))
+  );
+  const dropped = { not_effective: [], superseded: [] };
+  for (const c of candidates) {
+    if (c.eff > today) dropped.not_effective.push(label(c));
+    else if (c.by) dropped.superseded.push(label(c));
+    else if (c.status === 'superseded') dropped.superseded.push(label(c)); // pointerless marked record is corrupt, handled below
+  }
+  for (const reason of ['not_effective', 'superseded']) {
+    if (dropped[reason].length) steps.push({ what: 'dropped', out: `${reason}: ${dropped[reason].join(', ')}`, cls: 'drop' });
+  }
+  const corrupt = candidates.filter((c) => c.status === 'superseded' && !c.by).map(label);
+  if (corrupt.length) steps.push({ what: 'corrupt', out: `kept binding: ${corrupt.join(', ')}`, cls: 'warn' });
   const bind = bindingFor(selectors);
-  steps.push({ what: 'matcher: scope ∩ context · eff ≤ today', out: `${bind.length} binding`, cls: 'keep' });
+  steps.push({ what: 'binding', out: bind.length ? bind.map(label).join(', ') : 'none', cls: 'keep' });
   const cite = pickCitation(bind, selectors);
-  steps.push({ what: 'verdict', out: bind.length ? `block · cites CMT-${P(cite.id)} (narrowest scope)` : 'allow', cls: 'keep' });
+  steps.push({ what: 'citation', out: cite ? `CMT-${P(cite.id)} (narrowest scope of ${bind.length})` : 'none', cls: 'keep' });
   return steps;
 }
 function checkTraceHtml() {

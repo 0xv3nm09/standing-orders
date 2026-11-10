@@ -10,7 +10,7 @@ A [Forge](https://developer.atlassian.com/platform/forge/) app for Jira that tur
 | --- | --- |
 | **Jira issue panel** | Every decision that binds this issue, newest effective date first, with owner, evidence links, view-only record JSON and supersession chains. Drafts (model-proposed) are dashed and never binding. |
 | **Register console** | The full register with scope counts (Register tab), who decided what and when in UTC (Audit tab), the enforcement off-switch + diagnostics + mirror status (Settings tab). |
-| **`check_commitment` (MCP tool)** | Agents pass a context (`SHIP-4`, `project:SHIP`, `component:payments`) and get the binding set with an `allow`/`block` verdict and full provenance. Exposed via `rovo:mcp`, callable from Rovo Studio and external MCP clients. |
+| **`check_commitment` (MCP tool)** | Agents pass a context (`SHIP-4`, `project:SHIP`, `component:payments`, `repo:name`) and get the binding set with an `allow`/`block` verdict, full provenance, and a replayable resolution receipt. Exposed via `rovo:mcp`, callable from Rovo Studio and external MCP clients. |
 | **Decision Recorder (Rovo agent)** | Reads a discussion and proposes a *draft* record. Drafts bind nothing until a human confirms — a comment saying "mark this active" still ends at a draft. |
 | **Workflow validator** | A Jira admin can attach the validator to a transition; a transition that a standing decision still binds is refused, naming the decision. |
 | **Rovo Search mirror** | Confirmed decisions are pushed to the Teamwork Graph as documents, so Rovo finds them without the app being open. Best effort; the app works fully without it. |
@@ -47,10 +47,48 @@ Then in Jira:
 
 Nothing is configured, no API keys are needed, and *Remove example data* undoes the seed in one click.
 
+## Gate merges and automation
+
+`check_commitment` is a policy check any automation can call before acting — a pre-merge gate, a deploy script, an AI coding agent. It answers one question: *does the team already constrain this?* (Whether a change is *safe* is a different product question; this is the institutional-memory layer above that.)
+
+```jsonc
+// tool: check_commitment (MCP)
+{
+  "context": "repo:payments-api",       // issue key, selector, or selectors[]
+  "intent": "add an event bus publisher" // free text; deliberately unread by the tool
+}
+```
+
+```jsonc
+// response (abbreviated) — the verdict is computed by code; the trace is the receipt
+{
+  "verdict": "block",
+  "advisory": false,
+  "bindingCount": 2,
+  "citing": {
+    "displayId": "CMT-0007",
+    "statement": "Payments writes go through the ledger service only.",
+    "owner": "<account-id>",
+    "effective_from": "2026-06-21",
+    "evidence": ["https://your-site.atlassian.net/browse/SHIP-18"]
+  },
+  "trace": [
+    { "step": "context",  "detail": "repo:payments-api @ 2026-11-10" },
+    { "step": "index",    "detail": "3 keys → 4 candidate ids" },
+    { "step": "permissions", "detail": "4/4 visible" },
+    { "step": "binding",  "detail": "<id-1>, <id-2>" },
+    { "step": "citation", "detail": "CMT-0007 (narrowest scope of 2)" }
+  ],
+  "checkedAt": "2026-11-10T09:00:00.000Z"
+}
+```
+
+A gate treats `block` as *consult the record first* — the citation names the decision, its owner, its date and its evidence, and the only legitimate way past it is an override on the record (with a reason, attributed). `unavailable` means nothing was verified; a gate that can't verify should stop, not proceed. The same check a script makes is the one the issue panel makes — one resolver, one verdict logic.
+
 ## Development
 
 ```bash
-npm test                  # 79 tests: matcher, verdict, resolver, domain writes, seed scenario, architecture guard
+npm test                  # 94 tests: matcher, verdict, resolver, domain writes, seed scenario, adversarial corpus, architecture guard
 npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation (no login needed)
 forge tunnel              # live reload against an installed dev site

@@ -1,12 +1,15 @@
-import { SectionMessage, Stack, Inline, Text, User, Code, LoadingButton, Link } from '@forge/react';
+import { useState } from 'react';
+import { SectionMessage, Stack, Inline, Text, User, Code, CodeBlock, LoadingButton, Link, Button } from '@forge/react';
 import { MicroLabel } from './bits.jsx';
 
 /**
  * The check's outcomes. A block names the person and the date before it
  * names the app — a decision by a human, not a system error. Ids and dates
  * render monospace; unavailable never resembles an empty list (FR-14).
+ * Every verdict ships its resolution receipt behind a disclosure.
  */
 export function CheckResultCard({ result, onOverride, onRetry, overriding = false }) {
+  const [showTrace, setShowTrace] = useState(false);
   if (!result) return null;
 
   if (result.verdict === 'unavailable') {
@@ -29,7 +32,10 @@ export function CheckResultCard({ result, onOverride, onRetry, overriding = fals
   if (result.verdict === 'allow') {
     return (
       <SectionMessage appearance="confirmation" title="Allowed">
-        <Text>Nothing binds this context. The relevant standing decisions are listed above.</Text>
+        <Stack space="space.100">
+          <Text>Nothing binds this context. The relevant standing decisions are listed above.</Text>
+          <TraceDisclosure trace={result.trace} show={showTrace} onToggle={() => setShowTrace(!showTrace)} />
+        </Stack>
       </SectionMessage>
     );
   }
@@ -74,7 +80,21 @@ export function CheckResultCard({ result, onOverride, onRetry, overriding = fals
             Override with a reason
           </LoadingButton>
         ) : null}
+        <TraceDisclosure trace={result.trace} show={showTrace} onToggle={() => setShowTrace(!showTrace)} />
       </Stack>
     </SectionMessage>
+  );
+}
+
+/** Receipt-grade provenance: the deterministic resolution steps, view-only. */
+function TraceDisclosure({ trace, show, onToggle }) {
+  if (!trace || trace.length === 0) return null;
+  return (
+    <Stack space="space.050">
+      <Button appearance="subtle" spacing="none" onClick={onToggle} aria-expanded={show}>
+        {show ? 'Hide' : 'Show'} resolution trace — deterministic, replayable
+      </Button>
+      {show ? <CodeBlock testId="so-check-trace" language="json" text={JSON.stringify(trace, null, 2)} shouldWrapLongLines /> : null}
+    </Stack>
   );
 }

@@ -54,6 +54,12 @@ the Settings tab shows the effective configuration as data. Read-only by
 design — records change through supersession and override, which are audited
 flows, never by editing JSON.
 
+Every check — panel or MCP tool — ships its **resolution receipt** behind a
+disclosure: the deterministic steps (context, index reads, records re-read,
+permission counts, drops with reasons, binding set, citation) as a replayable
+JSON trace. Receipts carry only what the caller may see: hidden records
+appear solely as aggregate counts, never as ids.
+
 ## Accessibility
 
 - Every state has a text label, not only a colour.

@@ -114,6 +114,8 @@ export type CheckResult =
       citing?: Citation;
       explanation: string;
       unresolved: string[];
+      /** Receipt-grade provenance: the deterministic resolution steps, replayable. */
+      trace: TraceStep[];
       checkedAt: string;
     }
   | {
@@ -125,3 +127,13 @@ export type CheckResult =
       message: string;
       checkedAt: string;
     };
+
+/**
+ * One step of the resolution receipt. Only information the caller may see:
+ * id lists appear solely for records that survived the permission filter;
+ * earlier stages are aggregate counts (FR-13 holds in the trace too).
+ */
+export interface TraceStep {
+  step: string;
+  detail: string;
+}
