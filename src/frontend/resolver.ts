@@ -8,6 +8,7 @@ import type { Commitment, Selector } from '../core/types';
 import { toCitation } from '../core/types';
 import { explainBlock } from '../assist/assist';
 import { chainHealth } from '../core/matcher';
+import { filterRegister, filterSelectors, makePermissionChecker } from '../core/permissions';
 import { resolveBindingSet } from '../core/resolve';
 import { runCheck, selectorsForIssue } from '../actions/check-core';
 import { proposeCommitment } from '../actions/proposeCommitment';
@@ -177,8 +178,10 @@ resolver.define('confirmDraft', async ({ payload, context }) => {
   }
 });
 
-resolver.define('discardDraft', async ({ payload }) => {
-  await discardDraft(String(payload?.id));
+resolver.define('discardDraft', async ({ payload, context }) => {
+  const id = String(payload?.id);
+  await discardDraft(id);
+  await audit('discard', actor(context as unknown as RequestContext), id);
   return { ok: true };
 });
 
@@ -222,17 +225,28 @@ resolver.define('proposeFromThread', async ({ payload, context }) => {
 
 // ── Console ────────────────────────────────────────────────────────────────
 
-resolver.define('getConsoleData', async () => {
+resolver.define('getConsoleData', async ({ context }) => {
+  const ctx = context as unknown as RequestContext;
   try {
-    const [seeded, advisory, commitments, scopeCounts, mirrorStatus] = await Promise.all([
+    // FR-13 on the register: the console shows statements and full record
+    // JSON, so it filters through the same permission checker as the check
+    // path. An inconclusive probe throws and lands in the catch below — the
+    // console must degrade to unavailable, never to an empty register that
+    // would read as "no commitments".
+    const canView = makePermissionChecker(ctx.accountId);
+    const [seeded, advisory, all, rawScopeCounts, mirrorStatus] = await Promise.all([
       store.isSeeded(),
       store.isAdvisory(),
       store.listAllCommitments(),
       store.listScopeCounts(),
       store.getMirrorStatus().catch(() => undefined),
     ]);
-    const bad = unresolvedChainIds(commitments);
-    const citations = commitments.map((c) => ({
+    const { visible, hiddenCount } = await filterRegister(all, canView);
+    const selectors = rawScopeCounts.map((s) => s.selector);
+    const visibleSelectors = new Set(await filterSelectors(selectors, canView));
+    const scopeCounts = rawScopeCounts.filter((s) => visibleSelectors.has(s.selector));
+    const bad = unresolvedChainIds(visible);
+    const citations = visible.map((c) => ({
       ...toCitation(c),
       status: c.status,
       supersededById: c.superseded_by,
@@ -244,7 +258,15 @@ resolver.define('getConsoleData', async () => {
       recordJson: JSON.stringify(c, null, 2),
       unresolvedChain: bad.has(c.id),
     }));
-    return { unavailable: false, seeded, advisory, commitments: citations, scopeCounts, mirrorStatus };
+    return {
+      unavailable: false,
+      seeded,
+      advisory,
+      commitments: citations,
+      hiddenCount,
+      scopeCounts,
+      mirrorStatus,
+    };
   } catch {
     return {
       unavailable: true,
@@ -253,33 +275,54 @@ resolver.define('getConsoleData', async () => {
   }
 });
 
-resolver.define('getAudit', async () => {
+resolver.define('getAudit', async ({ context }) => {
+  const ctx = context as unknown as RequestContext;
   try {
     const page = await store.listAudit(100);
+    // FR-S3 keeps every entry; FR-13 governs what leaves the boundary.
+    // Statement detail is stripped for commitments the caller cannot see —
+    // actor, action, timestamp and id remain (the id is opaque).
+    const canView = makePermissionChecker(ctx.accountId);
+    const hiddenIds = new Set<string>();
+    for (const id of new Set(page.entries.map((e) => e.commitmentId).filter(Boolean) as string[])) {
+      const record = await store.getCommitment(id).catch(() => undefined);
+      if (!record || !(await canView(record.scope))) hiddenIds.add(id);
+    }
     return {
       unavailable: false,
-      entries: page.entries.map((e) => ({
-        ...e,
-        commitmentDisplayId: e.commitmentId ? `CMT-${e.commitmentId.slice(-4).toUpperCase()}` : null,
-      })),
+      entries: page.entries.map((e) => {
+        const hidden = e.commitmentId ? hiddenIds.has(e.commitmentId) : false;
+        const detail = hidden && e.detail?.statement ? { ...e.detail, statement: undefined } : e.detail;
+        return {
+          ...e,
+          detail,
+          commitmentDisplayId: e.commitmentId ? `CMT-${e.commitmentId.slice(-4).toUpperCase()}` : null,
+        };
+      }),
     };
   } catch {
     return { unavailable: true, message: 'The audit log is unavailable right now.' };
   }
 });
 
-resolver.define('getDiagnostics', async () => {
+resolver.define('getDiagnostics', async ({ context }) => {
   // View-only technical surface for the Settings tab: the effective app
-  // configuration as data. Contains nothing a console viewer cannot already
-  // see, and writes nothing.
+  // configuration as data. Mirrors the caller's filtered register view —
+  // counts include a hiddenCount aggregate, never hidden ids or statements.
+  const ctx = context as unknown as RequestContext;
   try {
-    const [seeded, advisory, commitments, scopeCounts, mirrorStatus] = await Promise.all([
+    const canView = makePermissionChecker(ctx.accountId);
+    const [seeded, advisory, all, rawScopeCounts, mirrorStatus] = await Promise.all([
       store.isSeeded(),
       store.isAdvisory(),
       store.listAllCommitments().catch(() => [] as Commitment[]),
       store.listScopeCounts().catch(() => [] as store.ScopeCount[]),
       store.getMirrorStatus().catch(() => undefined),
     ]);
+    const { visible, hiddenCount } = await filterRegister(all, canView);
+    const visibleSelectors = new Set(
+      await filterSelectors(rawScopeCounts.map((s) => s.selector), canView)
+    );
     return {
       ok: true,
       diagnostics: {
@@ -287,13 +330,14 @@ resolver.define('getDiagnostics', async () => {
         seeded,
         enforcement: advisory ? 'advisory' : 'enforcing',
         commitments: {
-          total: commitments.length,
-          byStatus: commitments.reduce<Record<string, number>>((acc, c) => {
+          total: visible.length,
+          hiddenCount,
+          byStatus: visible.reduce<Record<string, number>>((acc, c) => {
             acc[c.status] = (acc[c.status] ?? 0) + 1;
             return acc;
           }, {}),
         },
-        scopeCounts,
+        scopeCounts: rawScopeCounts.filter((s) => visibleSelectors.has(s.selector)),
         mirror: mirrorStatus ?? null,
         storage: 'ok',
       },
@@ -341,16 +385,25 @@ resolver.define('seedStep', async ({ payload, context }) => {
   }
 });
 
-resolver.define('removeSeedData', async () => {
+resolver.define('removeSeedData', async ({ context }) => {
   try {
-    return await seed.removeSeedData();
+    const result = await seed.removeSeedData(actor(context as unknown as RequestContext));
+    return result;
   } catch (e) {
     return { step: 'remove', ok: false, detail: String(e) };
   }
 });
 
-resolver.define('syncMirrorNow', async ({ payload }) => {
-  return syncMirror(String(payload?.siteUrl ?? ''));
+resolver.define('syncMirrorNow', async ({ payload, context }) => {
+  const result = await syncMirror(String(payload?.siteUrl ?? ''));
+  // Best-effort surface, but the attempt is on the record (FR-S3).
+  await audit('mirror-sync', actor(context as unknown as RequestContext), undefined, {
+    ok: result.ok,
+    pushed: result.pushed,
+    skipped: result.skipped,
+    error: result.error,
+  }).catch(() => undefined);
+  return result;
 });
 
 export default resolver.getDefinitions();

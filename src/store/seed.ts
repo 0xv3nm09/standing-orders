@@ -210,7 +210,7 @@ export async function writeCommitments(
   return { step: 'commitments', ok: true, detail: `${seedData.commitments.length} commitments written` };
 }
 
-export async function removeSeedData(): Promise<SeedStepResult> {
+export async function removeSeedData(actor: string = APP_ACTOR): Promise<SeedStepResult> {
   // Commitments and indexes first — the register must never half-render.
   const ids = seedData.commitments.map((c) => c.id);
   for (const id of ids) {
@@ -224,7 +224,7 @@ export async function removeSeedData(): Promise<SeedStepResult> {
     await store.setScopeIndex(`scope:${selector}`, keep).catch(() => undefined);
   }
   await store.setSeeded(false);
-  await audit('unseed', APP_ACTOR, undefined, { project: SEED_PROJECT_KEY });
+  await audit('unseed', actor || APP_ACTOR, undefined, { project: SEED_PROJECT_KEY });
 
   // Jira project removal is best-effort; the app data is already gone.
   const del = await requestJira(`/rest/api/3/project/${SEED_PROJECT_KEY}`, 'DELETE').catch(

@@ -50,6 +50,21 @@ describe('verdictFor — FR-05, FR-S1, T-15', () => {
   });
 });
 
+describe('T-06 — provenance in every answer (FR-06)', () => {
+  it('the citation carries id, statement, owner, effective date and evidence', () => {
+    const record = c({ id: '00000000-0000-4000-8000-000000000007' });
+    const result = verdictFor([record], false);
+    expect(result.verdict).toBe('block');
+    const citing = result.citing!;
+    expect(citing.id).toBe(record.id);
+    expect(citing.statement).toBe(record.statement);
+    expect(citing.owner).toBe(record.owner);
+    expect(citing.effective_from).toBe(record.effective_from);
+    expect(citing.evidence).toEqual(record.evidence);
+    expect(citing.scope).toEqual(record.scope);
+  });
+});
+
 describe('templateExplanation — the model is never load-bearing (FR-14)', () => {
   it('derives only from the record — never from the caller intent', () => {
     const record = c({ id: '00000000-0000-4000-8000-000000000007' });

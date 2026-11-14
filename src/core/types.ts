@@ -51,6 +51,7 @@ export function displayId(id: string): string {
 export type AuditAction =
   | 'create'
   | 'confirm'
+  | 'discard'
   | 'supersede'
   | 'supersede-failed'
   | 'block'
@@ -58,6 +59,7 @@ export type AuditAction =
   | 'retire'
   | 'seed'
   | 'unseed'
+  | 'mirror-sync'
   | 'advisory-on'
   | 'advisory-off'
   | 'check-failed';

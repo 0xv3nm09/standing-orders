@@ -174,6 +174,27 @@ describe('adversarial — permission boundary and store faults', () => {
     }
   });
 
+  it('T-13: the console register hides records the caller cannot see — aggregates only (FR-13)', async () => {
+    const { filterRegister, filterSelectors } = await import('../src/core/permissions');
+    const all = [records.a, records.b, records.site];
+    const view = await filterRegister(all, async (scope) => !scope.includes('project:SECRET'));
+    expect(view.hiddenCount).toBe(1);
+    expect(view.visible.map((r) => r.id).sort()).toEqual(['a', 'site']);
+    // The scope dropdown follows the same rule: hidden selectors never render.
+    const selectors = await filterSelectors(['project:SHIP', 'project:SECRET', 'component:payments'], async (scope) =>
+      !scope.includes('project:SECRET')
+    );
+    expect(selectors).toEqual(['project:SHIP', 'component:payments']);
+    // An inconclusive probe must throw — the console degrades to unavailable,
+    // never to an empty register that reads as "no commitments".
+    await expect(
+      filterRegister(all, async (scope) => {
+        if (scope.includes('project:SECRET')) throw new Error('jira 502');
+        return true;
+      })
+    ).rejects.toThrow('jira 502');
+  });
+
   it('T-14: an inconclusive permission probe returns unavailable — never allow', async () => {
     const result = await resolveBindingSet(
       { ...CTX, accountId: 'caller' },

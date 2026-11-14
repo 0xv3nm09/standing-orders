@@ -12,7 +12,7 @@
  *     returned `allow` (T-14 applies to permissions too).
  */
 import api, { route } from '@forge/api';
-import type { Selector } from './types';
+import type { Commitment, Selector } from './types';
 import { parseSelector } from './selectors';
 
 export class PermissionProbeError extends Error {
@@ -111,4 +111,39 @@ async function canSeeComponent(name: string): Promise<boolean> {
   // 400 usually means JQL the site rejects (odd component name): hide.
   if (definitiveNo(res.status) || res.status === 400) return false;
   throw new PermissionProbeError(`component:${name}`, res.status);
+}
+
+/**
+ * FR-13 applies to every surface that shows statements, not only the check
+ * path. Splits a register into the records the caller may read and the count
+ * of those they may not — aggregate only; hidden records never cross the
+ * boundary in any form. An inconclusive probe (PermissionProbeError) throws:
+ * the caller must degrade to `unavailable`, never to an empty register,
+ * which would read as "no commitments".
+ */
+export interface RegisterView {
+  visible: Commitment[];
+  hiddenCount: number;
+}
+
+export async function filterRegister(
+  records: Commitment[],
+  canView: PermissionChecker
+): Promise<RegisterView> {
+  const checks = await Promise.all(records.map((r) => canView(r.scope)));
+  const visible = records.filter((_, i) => checks[i]);
+  return { visible, hiddenCount: records.length - visible.length };
+}
+
+/**
+ * Which of these selectors may the caller see? Used to filter the register's
+ * scope-count dropdown: a selector a caller cannot probe stays out of their
+ * view entirely. Inconclusive probes throw, same contract as filterRegister.
+ */
+export async function filterSelectors(
+  selectors: Selector[],
+  canView: PermissionChecker
+): Promise<Selector[]> {
+  const checks = await Promise.all(selectors.map((s) => canView([s])));
+  return selectors.filter((_, i) => checks[i]);
 }

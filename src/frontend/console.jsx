@@ -47,6 +47,8 @@ const SEED_STEPS = [
 const ACTION_LABELS = {
   create: 'created',
   confirm: 'confirmed',
+  discard: 'discarded a draft',
+  'mirror-sync': 'ran a mirror sync',
   supersede: 'superseded',
   'supersede-failed': 'supersession failed',
   block: 'blocked an action',
@@ -448,6 +450,15 @@ const App = () => {
           </Inline>
         </Inline>
       </Box>
+
+      {data.hiddenCount > 0 ? (
+        <SectionMessage appearance="information" title={`${data.hiddenCount} commitment${data.hiddenCount === 1 ? '' : 's'} outside your access`}>
+          <Text>
+            The register shows only what your product permissions can already see — the same filter
+            your agents' checks run under. Nothing here was hidden by the app itself.
+          </Text>
+        </SectionMessage>
+      ) : null}
 
       {notice ? <SectionMessage appearance={notice.appearance}>{notice.text}</SectionMessage> : null}
 

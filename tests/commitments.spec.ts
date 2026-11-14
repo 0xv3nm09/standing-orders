@@ -216,6 +216,31 @@ describe('supersedeCommitment — the fail-closed order (UC-06, FR-04, T-19)', (
   });
 });
 
+describe('T-16 — the audit chain (FR-S3, writer actions)', () => {
+  it('create, confirm, supersede and override each leave actor, UTC timestamp and commitment id', async () => {
+    const first = await createCommitment(baseInput(), ACTOR, 'active');
+    const second = await createCommitment(baseInput({ statement: 'Second rule.', scope: ['project:SHIP'] }), ACTOR, 'active');
+    // confirm step: a draft created by the app, confirmed by a human
+    const draft = await createCommitment(baseInput({ statement: 'Draft rule.', scope: ['project:SHIP'] }), APP_ACTOR, 'draft');
+    await confirmDraft(draft.id, ACTOR2);
+    await supersedeCommitment(second.id, baseInput({ statement: 'Replacement.', scope: ['project:SHIP'] }), ACTOR);
+    await overrideBlock(first.id, 'No longer applies.', ACTOR);
+
+    const actions = audits.map((a) => (a as { action: string }).action);
+    expect(actions).toContain('create');
+    expect(actions).toContain('confirm');
+    expect(actions).toContain('supersede');
+    expect(actions).toContain('override');
+    for (const entry of audits as Array<{ ts: string; actor: string; commitmentId?: string; action: string }>) {
+      expect(entry.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/); // UTC ISO timestamp
+      expect(entry.actor).toBeTruthy();
+      if (['create', 'confirm', 'supersede', 'override'].includes(entry.action)) {
+        expect(entry.commitmentId).toBeTruthy();
+      }
+    }
+  });
+});
+
 describe('overrideBlock — override is a record (UC-07, FR-11, T-11)', () => {
   it('requires a reason — there is no silent path', async () => {
     const old = activeRecord({ id: 'old-5' });

@@ -28,6 +28,8 @@ A [Forge](https://developer.atlassian.com/platform/forge/) app for Jira that tur
 
 **Requirements:** a Jira Cloud site (a free [developer site](https://www.atlassian.com/developer) works) and Node 22+.
 
+**Installing from a shared app link?** Open the link, accept the permission prompt, and skip to step 1 — the CLI commands below are only for deploying the app yourself.
+
 ```bash
 npm install -g @forge/cli@latest
 forge login
@@ -88,7 +90,7 @@ A gate treats `block` as *consult the record first* — the citation names the d
 ## Development
 
 ```bash
-npm test                  # 94 tests: matcher, verdict, resolver, domain writes, seed scenario, adversarial corpus, architecture guard
+npm test                  # 97 tests: matcher, verdict, resolver, domain writes, seed scenario, adversarial corpus, architecture guard
 npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation (no login needed)
 forge tunnel              # live reload against an installed dev site

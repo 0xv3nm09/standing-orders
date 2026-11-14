@@ -1,0 +1,32 @@
+/*
+ * Standing Orders — state tokens (docs/design.md)
+ *
+ * The four workbook state colours, with the measured contrast ratios they
+ * were checked at. UI Kit lozenges and section messages carry their own
+ * platform appearance tokens in the live app; this file exists for surfaces
+ * we style ourselves — the local preview consumes it, and it is the single
+ * place these values are defined.
+ *
+ * Colour never carries meaning alone: every state also has a text label and
+ * a border treatment, so the UI reads in greyscale and to screen readers.
+ */
+
+:root {
+  /* Binding — active commitments (4.6:1 on surface) */
+  --so-bind: #1f845a;
+  /* Replaced — superseded records (4.8:1) */
+  --so-replaced: #974f0c;
+  /* Blocked — refused actions (5.1:1) */
+  --so-block: #ae2e24;
+  /* Draft — model-proposed, not binding (4.5:1) */
+  --so-draft: #626f86;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --so-bind: #4bce97;
+    --so-replaced: #f5cd47;
+    --so-block: #ff9c8f;
+    --so-draft: #8c9bab;
+  }
+}
