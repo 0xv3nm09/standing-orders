@@ -2,6 +2,8 @@
 
 > **Your team's decisions, where your agents can't miss them.**
 
+Built for [Codegeist 2026](https://codegeist2026.devpost.com/) (Apps for Software Teams). See [docs/competition.md](docs/competition.md) for the mandate, [docs/architecture.md](docs/architecture.md) for how it works, [docs/evaluation.md](docs/evaluation.md) for the proof, and [docs/records.md](docs/records.md) for the running ledger.
+
 A [Forge](https://developer.atlassian.com/platform/forge/) app for Jira that turns standing commitments — decisions and requirements — into typed, versioned, superseding records that people and AI agents can find, verify and be bound by. Each record carries an owner, an effective date, its evidence, and a pointer to whatever it replaced. Records are readable three ways: on a Jira issue panel, by a Rovo agent, and by an external agent through MCP. **The model proposes and explains; code decides** — every allow/block verdict is computed deterministically, with no model call in the verdict path.
 
 ## What it does
