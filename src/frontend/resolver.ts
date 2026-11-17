@@ -74,9 +74,16 @@ resolver.define('getPanelData', async ({ payload, context }) => {
       return { unavailable: true, message: 'Commitments are unavailable right now. Nothing was verified.' };
     }
     // recordJson: the stored KVS document, view-only — the technical
-    // surface for auditors. Permission filtering has already happened.
+    // surface for auditors. Permission filtering covers every list below:
+    // the binding set was filtered by the resolver, and the disclosure
+    // lists (superseded/drafts) go through the same checker — a record
+    // scoped project:SHIP + project:SECRET intersects this issue's context
+    // but must still be invisible to a viewer without SECRET access.
+    const canView = makePermissionChecker(ctx.accountId);
     const all = await store.listAllCommitments().catch(() => [] as Commitment[]);
-    const bad = unresolvedChainIds([...resolved.binding, ...all]);
+    const checks = await Promise.all(all.map((c) => canView(c.scope)));
+    const visibleAll = all.filter((_, i) => checks[i]);
+    const bad = unresolvedChainIds([...resolved.binding, ...visibleAll]);
     const binding = resolved.binding.map((c) => ({
       ...toCitation(c),
       recordJson: JSON.stringify(c, null, 2),
@@ -85,7 +92,7 @@ resolver.define('getPanelData', async ({ payload, context }) => {
 
     // Superseded commitments for this context, for the disclosure row.
     const ctxSet = new Set<Selector>(selectors);
-    const superseded = all
+    const superseded = visibleAll
       .filter((c) => c.status === 'superseded' && scopeIntersects(c, ctxSet))
       .map((c) => ({
         ...toCitation(c),
@@ -94,7 +101,7 @@ resolver.define('getPanelData', async ({ payload, context }) => {
         recordJson: JSON.stringify(c, null, 2),
         unresolvedChain: bad.has(c.id),
       }));
-    const drafts = all
+    const drafts = visibleAll
       .filter((c) => c.status === 'draft' && scopeIntersects(c, ctxSet))
       .map((c) => ({ ...toCitation(c), recordJson: JSON.stringify(c, null, 2) }));
 
@@ -180,9 +187,11 @@ resolver.define('confirmDraft', async ({ payload, context }) => {
 
 resolver.define('discardDraft', async ({ payload, context }) => {
   const id = String(payload?.id);
-  await discardDraft(id);
-  await audit('discard', actor(context as unknown as RequestContext), id);
-  return { ok: true };
+  const discarded = await discardDraft(id);
+  if (discarded) {
+    await audit('discard', actor(context as unknown as RequestContext), id);
+  }
+  return { ok: discarded };
 });
 
 resolver.define('supersedeCommitment', async ({ payload, context }) => {
@@ -283,11 +292,15 @@ resolver.define('getAudit', async ({ context }) => {
     // Statement detail is stripped for commitments the caller cannot see —
     // actor, action, timestamp and id remain (the id is opaque).
     const canView = makePermissionChecker(ctx.accountId);
-    const hiddenIds = new Set<string>();
-    for (const id of new Set(page.entries.map((e) => e.commitmentId).filter(Boolean) as string[])) {
-      const record = await store.getCommitment(id).catch(() => undefined);
-      if (!record || !(await canView(record.scope))) hiddenIds.add(id);
-    }
+    const distinctIds = [...new Set(page.entries.map((e) => e.commitmentId).filter(Boolean) as string[])];
+    const lookups = await Promise.all(
+      distinctIds.map(async (id) => {
+        const record = await store.getCommitment(id).catch(() => undefined);
+        const hidden = !record || !(await canView(record.scope));
+        return [id, hidden] as const;
+      })
+    );
+    const hiddenIds = new Set(lookups.filter(([, hidden]) => hidden).map(([id]) => id));
     return {
       unavailable: false,
       entries: page.entries.map((e) => {

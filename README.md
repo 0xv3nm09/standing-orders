@@ -90,7 +90,7 @@ A gate treats `block` as *consult the record first* — the citation names the d
 ## Development
 
 ```bash
-npm test                  # 97 tests: matcher, verdict, resolver, domain writes, seed scenario, adversarial corpus, architecture guard
+npm test                  # 112 tests: matcher, verdict, resolver, domain writes, action layer, seed scenario, adversarial corpus, architecture guard
 npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation (no login needed)
 forge tunnel              # live reload against an installed dev site

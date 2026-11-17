@@ -45,12 +45,16 @@ export async function parseCheckContext(input: CheckInput): Promise<ParsedCheckC
     if (!selectors) return { selectors: [], error: `issue ${raw} was not found or is not visible to you` };
     return { selectors, issueKey: raw };
   }
-  const single = raw.includes(':') ? [raw] : [`project:${raw.toUpperCase()}`];
-  const invalid = single.filter(
-    (s) => !/^([a-z]+):(.+)$/.test(s) || !/^(project|space|component|repo):/.test(s)
-  );
-  if (invalid.length) {
-    return { selectors: [], error: `"${raw}" is not an issue key or a selector (project:KEY, space:KEY, component:name, repo:name)` };
+  const badContext = `"${raw}" is not an issue key or a selector — pass project:KEY, space:KEY, component:name, repo:name, or a project key`;
+  let single: Selector[];
+  if (raw.includes(':')) {
+    if (!/^(project|space|component|repo):.+$/.test(raw)) return { selectors: [], error: badContext };
+    single = [raw];
+  } else if (/^[a-zA-Z][a-zA-Z0-9]{1,9}$/.test(raw)) {
+    // Bare word: only a plausible Jira project key shape becomes a selector.
+    single = [`project:${raw.toUpperCase()}`];
+  } else {
+    return { selectors: [], error: badContext };
   }
   return { selectors: single };
 }

@@ -238,6 +238,13 @@
     <span class="toggle"><input type="checkbox" id="advisory-toggle"><span class="track"></span><span class="knob"></span></span>
     Advisory mode
   </label>
+  <label class="advisory-chip" style="margin-left:0">
+    View as
+    <select id="viewer-role" aria-label="Simulate viewer access" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:5px;padding:4px 6px;font:inherit">
+      <option value="full">Full access</option>
+      <option value="no-ship">No SHIP project access</option>
+    </select>
+  </label>
 </div>
 
 <div class="page">
@@ -439,6 +446,16 @@ let audit = [
 ];
 const INITIAL_COMMITMENTS = [];
 let advisory = false;
+let viewerRestricted = false;
+// FR-13 simulation: a viewer without SHIP access sees nothing scoped to the
+// SHIP project or its components — site-wide and other-scope records remain.
+function canViewerSee(c) {
+  if (!viewerRestricted) return true;
+  return !c.scope.includes('project:SHIP') && !c.scope.includes('component:payments');
+}
+function visibleCommitments() {
+  return commitments.filter(canViewerSee);
+}
 INITIAL_COMMITMENTS.push(...JSON.parse(JSON.stringify(commitments)));
 let checkState = null;       // null | {shown, overriding}
 let overrideMode = false;
@@ -449,6 +466,10 @@ let createOpen = false;
 const SHIP4 = ['project:SHIP', 'component:payments'];
 
 const $ = (sel, el = document) => el.querySelector(sel);
+function scopeOf(id) {
+  const rec = commitments.find((c) => c.id === id);
+  return rec ? rec.scope : [];
+}
 const nowUtc = () => new Date().toISOString().replace(/(\.\d{3})Z$/, '.$1Z'.replace('$1', (Math.random()*900+100)|0));
 function logAudit(action, id, detail) { audit.unshift({ ts: nowUtc(), actor: 'You', action, id, detail }); renderAudit(); }
 
@@ -719,13 +740,14 @@ function discardDraft(id) {
 // ── console ─────────────────────────────────────────────────────────────────
 function scopeCounts() {
   const m = new Map();
-  for (const c of commitments) if (c.status === 'active' || c.status === 'superseded') for (const s of c.scope) m.set(s, (m.get(s) || 0) + 1);
+  for (const c of visibleCommitments()) if (c.status === 'active' || c.status === 'superseded') for (const s of c.scope) m.set(s, (m.get(s) || 0) + 1);
   return [...m.entries()].sort();
 }
 function renderConsoleStats() {
-  const act = commitments.filter((c) => c.status === 'active');
-  const sup = commitments.filter((c) => c.status === 'superseded');
-  const dr = commitments.filter((c) => c.status === 'draft');
+  const vis = visibleCommitments();
+  const act = vis.filter((c) => c.status === 'active');
+  const sup = vis.filter((c) => c.status === 'superseded');
+  const dr = vis.filter((c) => c.status === 'draft');
   $('#console-stats').innerHTML = `
     <span class="stat"><b>${act.length}</b> <span class="micro">Binding</span></span>
     <span class="stat dim"><b>${sup.length}</b> <span class="micro">Replaced</span></span>
@@ -734,11 +756,14 @@ function renderConsoleStats() {
 }
 function renderRegister() {
   const all = commitments.filter((c) => c.status !== 'draft' || c.scope.includes(consoleScope) || consoleScope === 'ALL');
-  const visible = commitments.filter((c) => consoleScope === 'ALL' || c.scope.includes(consoleScope));
+  const visible = visibleCommitments().filter((c) => consoleScope === 'ALL' || c.scope.includes(consoleScope));
   const act = visible.filter((c) => c.status === 'active').sort((a, b) => (a.eff < b.eff ? 1 : -1));
   const dr = visible.filter((c) => c.status === 'draft');
   const sup = visible.filter((c) => c.status === 'superseded').sort((a, b) => (a.eff < b.eff ? 1 : -1));
+  const hiddenCount = commitments.length - visibleCommitments().length;
   $('#panel-reg').innerHTML = `
+    ${hiddenCount > 0 ? `<div class="sectionmsg sm-info"><h4>${hiddenCount} commitment${hiddenCount === 1 ? '' : 's'} outside your access</h4>
+      <span>The register shows only what your product permissions can already see — the same filter your agents' checks run under.</span></div>` : ''}
     ${advisory ? `<div class="sectionmsg sm-warn"><h4>Advisory mode is on</h4><span>Verdicts still compute and agents still read them, but nothing is blocked.</span></div>` : ''}
     <div class="toolbar">
       <span class="micro">Scope</span>
@@ -809,7 +834,7 @@ function renderAudit() {
     ${audit.map((e) => `<tr>
       <td><code>${e.ts}</code></td><td>${e.actor}</td><td>${e.action}</td>
       <td>${e.id ? `<code>CMT-${P(e.id)}</code>` : '<span class="subtlest">—</span>'}</td>
-      <td class="muted">${e.detail?.statement ? String(e.detail.statement).slice(0, 80) : ''}</td>
+      <td class="muted">${e.detail?.statement && (!e.id || canViewerSee({ scope: scopeOf(e.id) })) ? String(e.detail.statement).slice(0, 80) : e.id && !canViewerSee({ scope: scopeOf(e.id) }) ? '<span class="subtlest">statement hidden — outside your access</span>' : ''}</td>
     </tr>`).join('')}
     </tbody></table>`;
 }
@@ -874,6 +899,10 @@ function setAdvisory(v) {
   renderPanel(); renderConsoleStats(); renderRegister(); renderSettings();
 }
 $('#advisory-toggle').addEventListener('change', (e) => setAdvisory(e.target.checked));
+$('#viewer-role').addEventListener('change', (e) => {
+  viewerRestricted = e.target.value === 'no-ship';
+  renderConsoleStats(); renderRegister(); renderAudit();
+});
 document.querySelectorAll('.switcher [data-screen]').forEach((b) =>
   b.addEventListener('click', () => switchScreen(b.dataset.screen)));
 function switchScreen(which) {

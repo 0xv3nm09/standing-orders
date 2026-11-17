@@ -163,13 +163,15 @@ export async function confirmDraft(id: string, confirmedBy: string): Promise<Com
   return confirmed;
 }
 
-export async function discardDraft(id: string): Promise<void> {
+/** Discards a draft. Returns whether anything was discarded (idempotent no-op on missing/non-draft). */
+export async function discardDraft(id: string): Promise<boolean> {
   const record = await store.getCommitment(id);
-  if (!record || record.status !== 'draft') return;
+  if (!record || record.status !== 'draft') return false;
   await store.deleteCommitment(id);
   for (const key of store.indexKeysForScope(record.scope)) {
     await store.removeFromScopeIndex(key, id);
   }
+  return true;
 }
 
 export interface SupersedeOutcome {
