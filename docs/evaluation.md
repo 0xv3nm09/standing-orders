@@ -9,7 +9,7 @@ npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation
 ```
 
-**Current state: 112 tests across 9 files, all passing; typecheck clean;
+**Current state: 117 tests across 9 files, all passing; typecheck clean;
 manifest valid.**
 
 ## Test inventory
@@ -20,7 +20,7 @@ manifest valid.**
 | `verdict.spec.ts` | allow/block, advisory mode (verdict computed, nothing blocked), T-06 provenance completeness, receipt-free deterministic explanations |
 | `resolve.spec.ts` | index-as-hint resolution, fail-closed reads, permission filtering, FR-13 fail-closed on inconclusive probes |
 | `commitments.spec.ts` | domain writes over a mocked store: FR-02 validation, the FR-09 human gate, fail-closed supersession with compensation (T-19) and resume, override-as-record, T-16 audit chain |
-| `actions.spec.ts` | the glue: T-08 capture (draft-only writes), workflow validator fail-closed logic, MCP input parsing, mirror document shape |
+| `actions.spec.ts` | the glue: T-08 capture (draft-only writes), the identity gate (an unverified caller is refused, never silently narrowed to site-wide), workflow validator fail-closed logic, MCP input parsing (project-key shape enforced), mirror document shape, seed guards against foreign SHIP projects |
 | `adversarial.spec.ts` | the hostile corpus (below) |
 | `seed-fixture.spec.ts` | the seed data IS the spec: 6 commitments, 2 chains, valid selectors, stable ids |
 | `seed-scenario.spec.ts` | the seeded demo run through the real matcher: what SHIP-4 shows, both walkthrough beats, the post-override re-check |

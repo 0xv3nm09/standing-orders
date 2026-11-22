@@ -109,6 +109,33 @@ export async function runCheck(
     // Advisory flag unreadable: enforce (fail closed), the off switch is opt-in.
   }
 
+  // Identity gate (FR-13, fail closed): without a verified caller, the
+  // permission filter would hide every project/component-scoped record and
+  // silently narrow the binding set to site-wide — a scoped block becoming
+  // an allow. The MCP and agent surfaces must never check unverified. (The
+  // workflow validator is the documented exception: its selectors derive
+  // from the issue the transitioning user is already acting on, and it
+  // refuses rather than allowing on store/probe failures.)
+  if (!accountId) {
+    try {
+      await audit('check-failed', 'app', undefined, {
+        surface: options.surface,
+        selectors: parsed.selectors,
+        reason: 'identity_unverified',
+      });
+    } catch {
+      // Audit failure must not mask the refusal.
+    }
+    return {
+      verdict: 'unavailable',
+      reason: 'bad_request',
+      partial: false,
+      message:
+        'Could not verify the invoking user — nothing was checked. A scoped standing-decision check requires a verified caller.',
+      checkedAt,
+    };
+  }
+
   const resolved = await resolveBindingSet({
     selectors: parsed.selectors,
     onDate: checkedAt.slice(0, 10),

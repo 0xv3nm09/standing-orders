@@ -42,10 +42,20 @@ async function requestJira(path: string, method: string, body?: unknown) {
   return api.asApp().requestJira(assumeTrustedRoute(path), init);
 }
 
+const SEED_DESCRIPTION_MARKER = 'Standing Orders seed';
+
 export async function ensureProject(leadAccountId: string): Promise<SeedStepResult> {
   const exists = await requestJira(`/rest/api/3/project/${SEED_PROJECT_KEY}`, 'GET');
   if (exists.ok) {
-    return { step: 'project', ok: true, detail: 'reused existing SHIP project' };
+    // A SHIP project that already belongs to someone else must never be
+    // mixed with demo data — the description marker is the ownership check.
+    const body = (await exists.json()) as { description?: string };
+    const ours = (body.description ?? '').includes(SEED_DESCRIPTION_MARKER);
+    return {
+      step: 'project',
+      ok: true,
+      detail: ours ? 'reused existing SHIP project' : 'reused existing SHIP project (foreign — demo issues will not be created)',
+    };
   }
   const created = await requestJira('/rest/api/3/project', 'POST', {
     key: SEED_PROJECT_KEY,
@@ -53,7 +63,9 @@ export async function ensureProject(leadAccountId: string): Promise<SeedStepResu
     projectTypeKey: 'software',
     leadAccountId,
     assigneeType: 'PROJECT_LEAD',
-    description: adf(seedData.project.description),
+    // The v3 project API takes a plain string here — ADF is only for
+    // issue descriptions.
+    description: seedData.project.description,
   });
   if (!created.ok) {
     return { step: 'project', ok: false, detail: `project create failed (${created.status})` };
@@ -121,6 +133,23 @@ export async function createIssues(): Promise<SeedStepResult> {
   }
   if (existing < 0) {
     return { step: 'issues', ok: false, detail: 'could not count existing issues' };
+  }
+  // A SHIP project that is not ours (or ours without its own issues yet)
+  // must not receive demo issues on top of someone's work.
+  if (existing > 0) {
+    const probe = await requestJira(`/rest/api/3/project/${SEED_PROJECT_KEY}`, 'GET');
+    let foreign = true;
+    if (probe.ok) {
+      const body = (await probe.json()) as { description?: string };
+      foreign = !(body.description ?? '').includes(SEED_DESCRIPTION_MARKER);
+    }
+    if (foreign) {
+      return {
+        step: 'issues',
+        ok: false,
+        detail: `a project keyed ${SEED_PROJECT_KEY} already exists with ${existing} issue${existing === 1 ? '' : 's'} and is not a Standing Orders seed — remove or rename it to seed the example team`,
+      };
+    }
   }
   let created = 0;
   const remaining = seedData.issues.slice(existing);

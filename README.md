@@ -1,6 +1,6 @@
 # Standing Orders
 
-![platform](https://img.shields.io/badge/platform-Atlassian%20Forge-blue) ![category](https://img.shields.io/badge/Codegeist_2026-Apps_for_Software_Teams-6554C0) ![capabilities](https://img.shields.io/badge/capabilities-Jira·Rovo·MCP·Teamwork_Graph-0052CC) ![tests](https://img.shields.io/badge/tests-112_passing-2ECC71) ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+![platform](https://img.shields.io/badge/platform-Atlassian%20Forge-blue) ![category](https://img.shields.io/badge/Codegeist_2026-Apps_for_Software_Teams-6554C0) ![capabilities](https://img.shields.io/badge/capabilities-Jira·Rovo·MCP·Teamwork_Graph-0052CC) ![tests](https://img.shields.io/badge/tests-117_passing-2ECC71) ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 > **Your team's decisions, where your agents can't miss them.**
 
@@ -35,7 +35,7 @@ The evidence is concrete: 93% of developers call source attribution at least som
 | **Fail-closed everywhere** | Unreadable store or inconclusive permission probe → `unavailable`, never `allow` |
 | **One resolver, every caller** | The panel's check, the MCP tool, a CI gate, and the workflow validator run the same verdict logic |
 
-The proof lives in 112 tests across 9 suites — inventory, adversarial-corpus table and walkthroughs in [docs/evaluation.md](docs/evaluation.md). The local preview (`preview/index.html`, `make preview`) demonstrates all five surfaces end to end, including a two-user permission simulation.
+The proof lives in 117 tests across 9 suites — inventory, adversarial-corpus table and walkthroughs in [docs/evaluation.md](docs/evaluation.md). The local preview (`preview/index.html`, `make preview`) demonstrates all five surfaces end to end, including a two-user permission simulation.
 
 ## How a check works
 
@@ -120,7 +120,7 @@ A gate treats `block` as *consult the record first* — the citation names the d
 ## Development
 
 ```bash
-npm test                  # 112 tests: matcher, verdict, resolver, domain writes, action layer, seed scenario, adversarial corpus, architecture guard
+npm test                  # 117 tests: matcher, verdict, resolver, domain writes, action layer, seed scenario, adversarial corpus, architecture guard
 npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation (no login needed)
 make preview              # local UI preview of all five surfaces on http://localhost:4321

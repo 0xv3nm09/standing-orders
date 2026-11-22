@@ -243,6 +243,74 @@ describe('the MCP tool input parser', () => {
   });
 });
 
+describe('identity gate — the check surface never runs unverified (FR-13)', () => {
+  it('a check without a verified caller refuses: scoped decisions cannot silently vanish', async () => {
+    const { runCheck: realRunCheck } = (await vi.importActual('../src/actions/check-core')) as typeof import('../src/actions/check-core');
+    const store = await import('../src/store/store');
+    const result = await realRunCheck(
+      { selectors: ['project:SHIP'] },
+      undefined, // no verified identity — the Rovo-action/MCP edge
+      { surface: 'action' }
+    );
+    if (result.verdict !== 'unavailable') throw new Error('expected unavailable');
+    expect(result.reason).toBe('bad_request');
+    expect(result.message).toContain('Could not verify the invoking user');
+    // The refusal is itself on the record (FR-S3).
+    const checkFailed = audits.find((a) => (a as { action: string }).action === 'check-failed') as
+      | { detail?: { reason?: string } }
+      | undefined;
+    expect(checkFailed?.detail?.reason).toBe('identity_unverified');
+    expect(store.appendAudit).toHaveBeenCalled();
+  });
+
+  it('a verified caller proceeds past the gate and can block', async () => {
+    const { runCheck: realRunCheck } = (await vi.importActual('../src/actions/check-core')) as typeof import('../src/actions/check-core');
+    records.set('a', c('a'));
+    const result = await realRunCheck(
+      { selectors: ['project:SHIP'] },
+      'caller',
+      { surface: 'action' }
+    );
+    // records 'a' is project:SHIP-scoped and visible: block, not silent narrowing
+    if (result.verdict !== 'block') throw new Error(`expected block, got ${result.verdict}`);
+    expect(result.citing?.id).toBe('a');
+  });
+});
+
+describe('seed guards — the demo never mixes into a foreign project (FR-01)', () => {
+  it('reuse of a foreign SHIP project is detected and reported', async () => {
+    const seed = await import('../src/store/seed');
+    jiraRoutes = { '/project/SHIP': { ok: true, body: { description: 'client work — do not touch' } } };
+    const result = await seed.ensureProject('lead');
+    expect(result.ok).toBe(true);
+    expect(result.detail).toContain('foreign');
+  });
+
+  it('issue creation refuses when the SHIP project is not ours', async () => {
+    const seed = await import('../src/store/seed');
+    jiraRoutes = {
+      '/search': { ok: true, body: { total: 3, issues: [] } },
+      '/project/SHIP': { ok: true, body: { description: 'client work — do not touch' } },
+    };
+    const result = await seed.createIssues();
+    expect(result.ok).toBe(false);
+    expect(result.detail).toContain('is not a Standing Orders seed');
+    expect(result.detail).toContain('3 issues');
+  });
+
+  it('an empty foreign project is filled — zero existing issues is unambiguous', async () => {
+    const seed = await import('../src/store/seed');
+    jiraRoutes = {
+      '/search': { ok: true, body: { total: 0, issues: [] } },
+      '/project/SHIP': { ok: true, body: { description: 'empty project' } },
+      '/issue': { ok: true, body: { id: '1', key: 'SHIP-1' } },
+    };
+    const result = await seed.createIssues();
+    expect(result.ok).toBe(true);
+    expect(result.detail).toContain('issues created');
+  });
+});
+
 describe('FR-12 — the mirror document shape', () => {
   it('renders a readable atlassian:document with provenance and a resolvable url', () => {
     const doc = toDocument(c('00000000-0000-4000-8000-000000000007', { superseded_by: 'b' }), 'https://shipfast.atlassian.net');
