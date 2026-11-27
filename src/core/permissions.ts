@@ -147,3 +147,21 @@ export async function filterSelectors(
   const checks = await Promise.all(selectors.map((s) => canView([s])));
   return selectors.filter((_, i) => checks[i]);
 }
+
+/**
+ * FR-13 for the advisory overlap warning: existing commitments the caller
+ * cannot see never appear in the suggestion. Inconclusive probes throw,
+ * same contract as filterRegister.
+ */
+export async function filterOverlaps(
+  overlaps: Array<{ selector: Selector; existing: Commitment[] }>,
+  canView: PermissionChecker
+): Promise<Array<{ selector: Selector; existing: Commitment[] }>> {
+  const out: Array<{ selector: Selector; existing: Commitment[] }> = [];
+  for (const w of overlaps) {
+    const checks = await Promise.all(w.existing.map((c) => canView(c.scope)));
+    const visible = w.existing.filter((_, i) => checks[i]);
+    if (visible.length) out.push({ selector: w.selector, existing: visible });
+  }
+  return out;
+}

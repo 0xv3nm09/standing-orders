@@ -74,6 +74,11 @@ modules:
       name: Standing Orders
       tools:
         - check-commitment
+        - propose-commitment
+        # record-override is deliberately NOT exposed. It supersedes a binding
+        # commitment, and an agent must never be able to overturn a human
+        # decision (FR-09, FR-11). The action exists; the MCP surface
+        # withholds it — enforced by tests/architecture.spec.ts.
 
   # ── Enforcement (FR-C1, function form — docs-confirmed; expression form
   #    cannot read app storage). An admin adds it to a transition in Jira
@@ -94,6 +99,9 @@ modules:
       objectTypes:
         - atlassian:document
       capabilities:
+        # Correct and meaningful: the connector only emits site-wide
+        # commitments, which carry no source ACLs to replicate — see
+        # docs/records.md and src/connector/mirror.ts.
         replicatesPermissions: false
         syncFidelity: upsert
         supportsIncrementalSync: true

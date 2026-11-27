@@ -231,6 +231,30 @@ function chain(n: number): Commitment[] {
   return records;
 }
 
+describe('WP-6 — review_by is a fact, never a verdict input (T-38, T-40)', () => {
+  it('T-40: an overdue review_by never weakens or changes a binding', () => {
+    const overdue = c({ id: 'overdue', review_by: '2020-01-01' });
+    const none = c({ id: 'none', review_by: null });
+    const a = selectBinding([overdue], CTX);
+    const b = selectBinding([none], CTX);
+    expect(a.binding).toHaveLength(1);
+    expect(b.binding).toHaveLength(1);
+    const va = verdictFor(a.binding, false);
+    const vb = verdictFor(b.binding, false);
+    // Identical treatment: same verdict, same citation selection logic. The
+    // citation carries review_by only as the fact it is — it changed nothing.
+    expect(va.verdict).toBe(vb.verdict);
+    expect(va.verdict).toBe('block');
+    expect(va.citing?.review_by).toBe('2020-01-01');
+  });
+
+  it('T-38: a record without review_by is a normal candidate (back-compat)', () => {
+    const { binding, unresolved } = selectBinding([c({ id: 'plain' })], CTX);
+    expect(binding.map((r) => r.id)).toEqual(['plain']);
+    expect(unresolved).toEqual([]);
+  });
+});
+
 describe('supersession chains — T-18, FR-14', () => {
 
   it('a chain of 3 resolves to the head', () => {

@@ -210,6 +210,7 @@ export interface MirrorStatus {
   ok: boolean;
   ts: string;
   pushed?: number;
+  deleted?: number;
   error?: string;
   skipped?: string;
 }

@@ -446,6 +446,8 @@ const App = () => {
           onCancel={() => setMode('list')}
           busy={busy}
           error={error}
+          overlapLookup={async (scope) => invoke('checkOverlap', { scope })}
+          onSupersedeInstead={(c) => startSupersede(c)}
         />
       ) : null}
 

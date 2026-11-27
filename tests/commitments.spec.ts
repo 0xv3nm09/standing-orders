@@ -9,6 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const records = new Map<string, unknown>();
 const audits: unknown[] = [];
+const indexMap: Record<string, string[]> = {};
 let failPutFor: ((record: { id: string; status?: string }) => boolean) | null = null;
 
 vi.mock('../src/store/store', () => ({
@@ -22,7 +23,7 @@ vi.mock('../src/store/store', () => ({
   deleteCommitment: vi.fn(async (id: string) => {
     records.delete(id);
   }),
-  readScopeIndex: vi.fn(async () => [] as string[]),
+  readScopeIndex: vi.fn(async (key: string) => indexMap[key] ?? []),
   addToScopeIndex: vi.fn(async () => undefined),
   removeFromScopeIndex: vi.fn(async () => undefined),
   setScopeIndex: vi.fn(async () => undefined),
@@ -82,8 +83,68 @@ function activeRecord(over: Partial<Commitment> & { id: string }): Commitment {
 beforeEach(() => {
   records.clear();
   audits.length = 0;
+  for (const k of Object.keys(indexMap)) delete indexMap[k];
   failPutFor = null;
   vi.clearAllMocks();
+});
+
+describe('WP-5 — the advisory overlap probe (UC-15, T-33…T-36)', () => {
+  it('T-33: a new commitment scoped to a selector surfaces the binding record on it', async () => {
+    indexMap['scope:component:payments'] = ['a'];
+    records.set('a', {
+      id: 'a', kind: 'decision', statement: 'Existing rule.', scope: ['component:payments'],
+      status: 'active', owner: ACTOR, effective_from: '2026-06-21', superseded_by: null,
+      supersedes: null, evidence: ['SHIP-1'], serves_goal: null, created_by: ACTOR,
+      created_at: '2026-06-21T00:00:00Z', confirmed_by: ACTOR, confirmed_at: '2026-06-21T00:00:00Z',
+    });
+    const { findOverlaps } = await import('../src/store/commitments');
+    const overlaps = await findOverlaps(['component:payments']);
+    expect(overlaps).toHaveLength(1);
+    expect(overlaps[0].selector).toBe('component:payments');
+    expect(overlaps[0].existing.map((r) => r.id)).toEqual(['a']);
+  });
+
+  it('T-34: a non-overlapping scope returns []', async () => {
+    const { findOverlaps } = await import('../src/store/commitments');
+    expect(await findOverlaps(['repo:unrelated'])).toEqual([]);
+  });
+
+  it('T-35: superseded and draft records never appear as overlaps', async () => {
+    indexMap['scope:project:SHIP'] = ['s', 'd'];
+    records.set('s', {
+      id: 's', kind: 'decision', statement: 'Old.', scope: ['project:SHIP'],
+      status: 'superseded', owner: ACTOR, effective_from: '2026-01-01', superseded_by: 'a',
+      supersedes: null, evidence: ['SHIP-1'], serves_goal: null, created_by: ACTOR,
+      created_at: '2026-01-01T00:00:00Z', confirmed_by: ACTOR, confirmed_at: '2026-01-01T00:00:00Z',
+    });
+    records.set('d', {
+      id: 'd', kind: 'decision', statement: 'Draft.', scope: ['project:SHIP'],
+      status: 'draft', owner: ACTOR, effective_from: '2026-01-01', superseded_by: null,
+      supersedes: null, evidence: [], serves_goal: null, created_by: 'app',
+      created_at: '2026-01-01T00:00:00Z', confirmed_by: null, confirmed_at: null,
+    });
+    const { findOverlaps } = await import('../src/store/commitments');
+    expect(await findOverlaps(['project:SHIP'])).toEqual([]);
+  });
+
+  it('T-36: creating alongside an overlap still succeeds and is audited', async () => {
+    indexMap['scope:component:payments'] = ['a'];
+    records.set('a', {
+      id: 'a', kind: 'decision', statement: 'Existing rule.', scope: ['component:payments'],
+      status: 'active', owner: ACTOR, effective_from: '2026-06-21', superseded_by: null,
+      supersedes: null, evidence: ['SHIP-1'], serves_goal: null, created_by: ACTOR,
+      created_at: '2026-06-21T00:00:00Z', confirmed_by: ACTOR, confirmed_at: '2026-06-21T00:00:00Z',
+    });
+    const created = await createCommitment(baseInput(), ACTOR, 'active');
+    expect(created.status).toBe('active');
+    expect(audits.some((a) => (a as { action: string }).action === 'create')).toBe(true);
+  });
+
+  it('T-39: an invalid review_by is rejected at write time', async () => {
+    await expect(createCommitment(baseInput({ review_by: 'soon' }), ACTOR, 'active')).rejects.toThrow(
+      /review_by must be an ISO date/
+    );
+  });
 });
 
 describe('createCommitment — FR-02 validation, FR-09 status rules', () => {

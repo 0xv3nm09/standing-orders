@@ -195,6 +195,27 @@ describe('adversarial — permission boundary and store faults', () => {
     ).rejects.toThrow('jira 502');
   });
 
+  it('T-37: the advisory overlap warning filters records the caller cannot see (FR-13)', async () => {
+    const { filterOverlaps } = await import('../src/core/permissions');
+    const raw = [
+      {
+        selector: 'project:SHIP',
+        existing: [c('a'), c({ id: 'b', scope: ['project:SHIP', 'project:SECRET'] })],
+      },
+      { selector: 'project:SECRET', existing: [c({ id: 'b2', scope: ['project:SECRET'] })] },
+    ];
+    const filtered = await filterOverlaps(raw, async (scope) => !scope.includes('project:SECRET'));
+    expect(filtered.map((w) => w.selector)).toEqual(['project:SHIP']);
+    expect(filtered[0].existing.map((r) => r.id)).toEqual(['a']);
+    // An inconclusive probe must throw — the warning degrades, never leaks.
+    await expect(
+      filterOverlaps(raw, async (scope) => {
+        if (scope.includes('project:SECRET')) throw new Error('jira 502');
+        return true;
+      })
+    ).rejects.toThrow('jira 502');
+  });
+
   it('T-14: an inconclusive permission probe returns unavailable — never allow', async () => {
     const result = await resolveBindingSet(
       { ...CTX, accountId: 'caller' },

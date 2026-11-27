@@ -19,6 +19,8 @@ import ForgeReconciler, {
   DynamicTable,
   EmptyState,
   Link,
+  LinkButton,
+  CodeBlock,
   User,
   useProductContext,
 } from '@forge/react';
@@ -43,6 +45,22 @@ const SEED_STEPS = [
   { key: 'commitments', label: 'Write 6 standing decisions (2 supersession chains)' },
   { key: 'finalize', label: 'Mark the example team ready' },
 ];
+
+/** View-only receipt JSON for a use-case row. */
+function ReceiptDisclosure({ receipt }) {
+  const [open, setOpen] = useState(false);
+  if (!receipt) return null;
+  return (
+    <Stack space="space.050">
+      <Button appearance="subtle" spacing="none" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {open ? 'Hide' : 'View'} receipt JSON
+      </Button>
+      {open ? (
+        <CodeBlock testId="so-scenario-receipt" language="json" text={JSON.stringify(receipt, null, 2)} shouldWrapLongLines />
+      ) : null}
+    </Stack>
+  );
+}
 
 const ACTION_LABELS = {
   create: 'created',
@@ -86,6 +104,18 @@ const App = () => {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [showSuperseded, setShowSuperseded] = useState(true);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [seedFlow, setSeedFlow] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState('all');
+  const [csv, setCsv] = useState(null);
+  const [csvBusy, setCsvBusy] = useState(false);
+  const [supersedeTarget, setSupersedeTarget] = useState(null);
+  // WP-7: use-case rows, appended one at a time as each real run lands
+  const [useCaseRows, setUseCaseRows] = useState([]);
+  const [useCaseRunning, setUseCaseRunning] = useState(false);
+  const [useCaseLoaded, setUseCaseLoaded] = useState(false);
+  const [receiptOpenFor, setReceiptOpenFor] = useState(null);
+  const toggleReceipt = (key) => setReceiptOpenFor(receiptOpenFor === key ? null : key);
 
   const reload = async () => {
     setLoading(true);
@@ -166,7 +196,7 @@ const App = () => {
   }
 
   // ── Seed screen (one click, no configuration) ──────────────────────────
-  const needsSeed = !data.seeded && (data.commitments ?? []).length === 0;
+  const needsSeed = seedFlow || (!data.seeded && (data.commitments ?? []).length === 0);
   if (needsSeed) {
     return (
       <Box
@@ -281,10 +311,12 @@ const App = () => {
     .sort((a, b) => (a.effective_from < b.effective_from ? 1 : -1));
 
   const filterSel = scopeFilter?.value ?? null;
+  const today = new Date().toISOString().slice(0, 10);
   const inScope = (c) => {
-    if (!filterSel) return true;
-    if (c.scope.length === 0) return true;
-    return c.scope.includes(filterSel);
+    if (filterSel && !(c.scope.length === 0 || c.scope.includes(filterSel))) return false;
+    // WP-6: a review date is a fact; the filter surfaces it, the verdict never reads it.
+    if (reviewFilter === 'due' && !(c.review_by && c.review_by < today)) return false;
+    return true;
   };
 
   const scopeOptions = [
@@ -299,6 +331,37 @@ const App = () => {
     setCreating(true);
     setError(null);
     setNotice(null);
+  };
+
+  // WP-5: 'Supersede instead' from the overlap warning — the form switches to
+  // the fail-closed supersede path with the old record pre-filled.
+  const [overlapTarget, setOverlapTarget] = useState(null);
+  const startSupersedeFromOverlap = (citation) => {
+    setCreating(false);
+    setOverlapTarget(citation);
+    setError(null);
+  };
+  const doSupersedeFromOverlap = async (input) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await invoke('supersedeCommitment', {
+        id: overlapTarget.id,
+        ...input,
+        owner: accountId,
+      });
+      if (!res.ok) setError(res.error);
+      else {
+        setOverlapTarget(null);
+        setNotice({
+          appearance: 'confirmation',
+          text: `Replaced — ${overlapTarget.displayId} no longer binds; the chain shows both records.`,
+        });
+        await reload();
+      }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const doCreate = async (input) => {
@@ -462,17 +525,61 @@ const App = () => {
 
       {notice ? <SectionMessage appearance={notice.appearance}>{notice.text}</SectionMessage> : null}
 
-      <Tabs id="so-console-tabs">
+      <Box
+        xcss={{
+          borderWidth: 'border.width',
+          borderStyle: 'solid',
+          borderColor: 'color.border',
+          borderRadius: 'border.radius',
+          backgroundColor: 'color.background.neutral.subtlest',
+          padding: 'space.200',
+        }}
+      >
+        <Stack space="space.100">
+          <Text>
+            Standing Orders turns the decisions your team has settled into records your people and
+            your AI agents can find, verify and be bound by — each with an owner, a date, evidence,
+            and what it replaced.
+          </Text>
+          <Text size="small" color="color.text.subtlest">
+            93% of developers say source attribution matters for trusting an AI answer; 44% want
+            prior team decisions as AI context; 6.6% would trust an AI with an important decision
+            (Stack Overflow Developer Survey 2026).
+          </Text>
+          <Inline space="space.100" alignBlock="center" wrap="wrap">
+            {!data.seeded ? (
+              <Button appearance="primary" onClick={() => setSeedFlow(true)}>
+                Load the example team
+              </Button>
+            ) : null}
+            {siteUrl ? (
+              <LinkButton
+                appearance="subtle"
+                href={`${siteUrl.replace(/\/$/, '')}/browse/SHIP-4`}
+                openNewTab
+              >
+                Open SHIP-4
+              </LinkButton>
+            ) : null}
+            <Button appearance="subtle" onClick={() => setSelectedTab(3)}>
+              Run the use cases
+            </Button>
+          </Inline>
+        </Stack>
+      </Box>
+
+      <Tabs id="so-console-tabs" selected={selectedTab} onChange={(index) => setSelectedTab(index)}>
         <TabList>
           <Tab>Register</Tab>
           <Tab>Audit</Tab>
           <Tab>Settings</Tab>
+          <Tab>Use cases</Tab>
         </TabList>
 
         <TabPanel>
           <Stack space="space.200">
             <Inline spread="space-between" alignBlock="center">
-              <Inline space="space.100" alignBlock="center">
+              <Inline space="space.100" alignBlock="center" wrap="wrap">
                 <MicroLabel>SCOPE</MicroLabel>
                 <Select
                   isSearchable={false}
@@ -480,11 +587,44 @@ const App = () => {
                   options={scopeOptions}
                   onChange={(opt) => setScopeFilter(opt.value === null ? null : opt)}
                 />
+                <MicroLabel>REVIEW</MicroLabel>
+                <Select
+                  isSearchable={false}
+                  value={[{ label: reviewFilter === 'due' ? 'Due for review' : 'All', value: reviewFilter }]}
+                  options={[
+                    { label: 'All', value: 'all' },
+                    { label: 'Due for review', value: 'due' },
+                  ]}
+                  onChange={(opt) => setReviewFilter(opt.value)}
+                />
               </Inline>
-              <Button appearance="primary" onClick={startCreate}>
-                New decision
-              </Button>
+              <Inline space="space.100" alignBlock="center" wrap="wrap">
+                <LoadingButton
+                  appearance="subtle"
+                  isLoading={csvBusy}
+                  onClick={async () => {
+                    setCsvBusy(true);
+                    try {
+                      const res = await invoke('getRegisterCsv');
+                      setCsv(res.ok ? res.csv : null);
+                    } finally {
+                      setCsvBusy(false);
+                    }
+                  }}
+                >
+                  Export CSV
+                </LoadingButton>
+                <Button appearance="primary" onClick={startCreate}>
+                  New decision
+                </Button>
+              </Inline>
             </Inline>
+            {csv ? (
+              <Stack space="space.050">
+                <MicroLabel>REGISTER EXPORT — {String(csv).split('\n').length - 1} ROWS</MicroLabel>
+                <CodeBlock testId="so-register-csv" language="json" text={csv} shouldWrapLongLines />
+              </Stack>
+            ) : null}
 
             {data.advisory ? (
               <SectionMessage appearance="warning" title="Advisory mode is on">
@@ -498,6 +638,26 @@ const App = () => {
                 ownerAccountId={accountId}
                 onSubmit={doCreate}
                 onCancel={() => setCreating(false)}
+                busy={busy}
+                error={error}
+                overlapLookup={async (scope) => invoke('checkOverlap', { scope })}
+                onSupersedeInstead={startSupersedeFromOverlap}
+              />
+            ) : null}
+
+            {overlapTarget ? (
+              <CommitmentForm
+                mode="supersede"
+                prefill={{
+                  statement: overlapTarget.statement,
+                  kind: overlapTarget.kind,
+                  scope: overlapTarget.scope,
+                  evidence: overlapTarget.evidence,
+                }}
+                ownerAccountId={accountId}
+                banner={`This will replace ${overlapTarget.displayId}, which stops binding immediately. Both records stay readable.`}
+                onSubmit={doSupersedeFromOverlap}
+                onCancel={() => setOverlapTarget(null)}
                 busy={busy}
                 error={error}
               />
@@ -692,6 +852,112 @@ const App = () => {
                 </LoadingButton>
               </Inline>
             </Stack>
+          </Stack>
+        </TabPanel>
+
+        <TabPanel>
+          <Stack space="space.150">
+            <Inline space="space.100" alignBlock="center" spread="space-between">
+              <Stack space="space.050">
+                <MicroLabel>THE SEEDED SCENARIOS, THROUGH THE REAL ENGINE</MicroLabel>
+                <Text size="small" color="color.text.subtlest">
+                  Each row runs the same check the MCP tool and the panel use — no fixtures, no
+                  simulator. Receipts are exportable; the audit tab records every run.
+                </Text>
+              </Stack>
+              <Inline space="space.100" alignBlock="center">
+                <Button
+                  appearance="primary"
+                  isDisabled={useCaseRunning}
+                  onClick={async () => {
+                    setUseCaseRunning(true);
+                    setUseCaseRows([]);
+                    setUseCaseLoaded(true);
+                    const scenarios = await invoke('listScenarios');
+                    for (const s of scenarios.scenarios ?? []) {
+                      try {
+                        const r = await invoke('runScenario', { key: s.key });
+                        setUseCaseRows((rows) => [...rows, r]);
+                      } catch {
+                        setUseCaseRows((rows) => [
+                          ...rows,
+                          { key: s.key, name: s.name, proves: s.proves, error: String(s.key) },
+                        ]);
+                      }
+                    }
+                    setUseCaseRunning(false);
+                  }}
+                >
+                  Run all
+                </Button>
+                <Button
+                  appearance="subtle"
+                  onClick={async () => {
+                    setUseCaseLoaded(true);
+                    const scenarios = await invoke('listScenarios');
+                    setUseCaseRows([]);
+                    void scenarios;
+                  }}
+                >
+                  Reset
+                </Button>
+              </Inline>
+            </Inline>
+
+            {!useCaseLoaded ? (
+              <Text color="color.text.subtlest">Press Run all — four scenarios land one at a time.</Text>
+            ) : null}
+
+            {useCaseRows.map((r, i) => {
+              const passed = r.result && r.result.verdict === r.expect;
+              return (
+                <Box
+                  key={r.key ?? i}
+                  xcss={{
+                    borderWidth: 'border.width',
+                    borderStyle: 'solid',
+                    borderColor: 'color.border',
+                    borderRadius: 'border.radius',
+                    backgroundColor: 'color.background.neutral.subtlest',
+                    padding: 'space.150',
+                  }}
+                >
+                  <Stack space="space.075">
+                    <Inline space="space.100" alignBlock="center" spread="space-between">
+                      <Inline space="space.100" alignBlock="center">
+                        {r.result ? (
+                          <Lozenge appearance={r.result.verdict === 'block' ? 'removed' : 'success'}>
+                            {String(r.result.verdict).toUpperCase()}
+                          </Lozenge>
+                        ) : (
+                          <Lozenge appearance="default">ERROR</Lozenge>
+                        )}
+                        <Text weight="medium">{r.name}</Text>
+                        {r.result && r.expect ? (
+                          <Lozenge appearance={passed ? 'success' : 'moved'}>
+                            {passed ? 'AS EXPECTED' : 'UNEXPECTED'}
+                          </Lozenge>
+                        ) : null}
+                      </Inline>
+                      <Text size="small" color="color.text.subtlest">{r.proves}</Text>
+                    </Inline>
+                    {r.result && r.result.citing ? (
+                      <Inline space="space.050" alignBlock="center">
+                        <MicroLabel>CITES</MicroLabel>
+                        <Code>{r.result.citing.displayId}</Code>
+                        <Text size="small" color="color.text.subtlest">
+                          {r.result.citing.statement}
+                        </Text>
+                      </Inline>
+                    ) : null}
+                    {r.error ? <ErrorMessage>{r.error}</ErrorMessage> : null}
+                    {r.receipt ? (
+                      <ReceiptDisclosure receipt={r.receipt} />
+                    ) : null}
+                  </Stack>
+                </Box>
+              );
+            })}
           </Stack>
         </TabPanel>
       </Tabs>

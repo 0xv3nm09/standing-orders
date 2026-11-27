@@ -81,6 +81,14 @@ describe('architecture guard — enforceable by inspection', () => {
     expect(resolveImports.some((i) => i.includes('@forge/llm') || i.includes('assist/'))).toBe(false);
   });
 
+  it('the MCP surface never exposes record-override', () => {
+    const manifest = readFileSync(join(ROOT, 'manifest.yml'), 'utf8');
+    const mcp = manifest.slice(manifest.indexOf('rovo:mcp:'), manifest.indexOf('jira:workflowValidator:'));
+    expect(mcp).toContain('check-commitment');
+    expect(mcp).toContain('propose-commitment');
+    expect(mcp).not.toMatch(/^\s+-\s+record-override\s*$/m);
+  });
+
   it('frontend resolver may import assist only for the explain step (after the verdict)', () => {
     const resolverSrc = readFileSync(join(SRC, 'frontend/resolver.ts'), 'utf8');
     expect(resolverSrc).toContain("from '../assist/assist'");

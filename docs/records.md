@@ -40,6 +40,11 @@ holds the proof, [architecture](architecture.md) the design.
 | CSV export and an in-app landing page named roadmap | the spine (panel → check → supersede/override) is the product; everything else stays out of v1 |
 | The model sees only record fields when explaining a block | explanations are generated from the selected record, never from the caller's intent |
 | Access simulation in the local preview | demonstrates the permission model end to end (and the two-user story) without a second account |
+| The MCP surface exposes check + propose but never record-override | an agent must never be able to overturn a human decision; the action exists, the tool list withholds it (guard-enforced) |
+| The mirror pushes site-wide commitments only | the connector cannot reproduce per-scope ACLs — scoped records stay in the app where the permission filter governs; previously-mirrored scoped records are deleted on the next sync |
+| Review dates are facts, never scores | `review_by` is owner-set, displayed, filtered — and never read by the matcher/verdict/resolve (guard test); the shelved staleness-score idea returns as something verifiable |
+| The overlap warning is advisory, never a block | two commitments can legitimately coexist; blocking would be the model-owns-the-verdict mistake in another costume |
+| The Use-cases tab runs only honest scenarios | four scenarios the seed can actually demonstrate; staging corrupt state to then resolve it would be theatre, not evidence |
 
 ## Repo history note
 

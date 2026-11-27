@@ -37,6 +37,9 @@ export interface Commitment {
   /** Must be a human account id for `active`. FR-09 depends on this. */
   confirmed_by: string | null;
   confirmed_at: string | null;
+  /** Optional ISO date the owner set for revisiting this. A fact, never a
+   *  score: matcher/verdict/resolve must never read it (guarded by test). */
+  review_by?: string | null;
 }
 
 export const APP_ACTOR = 'app';
@@ -92,6 +95,7 @@ export interface Citation {
   effective_from: string;
   evidence: string[];
   scope: Selector[];
+  review_by?: string | null;
 }
 
 export function toCitation(c: Commitment): Citation {
@@ -104,6 +108,7 @@ export function toCitation(c: Commitment): Citation {
     effective_from: c.effective_from,
     evidence: c.evidence,
     scope: c.scope,
+    review_by: c.review_by ?? null,
   };
 }
 

@@ -218,6 +218,7 @@ export async function writeCommitments(
       effective_from: c.effective_from,
       superseded_by: c.superseded_by,
       supersedes: c.supersedes,
+      review_by: (c as { review_by?: string }).review_by ?? null,
       evidence: [`${base}/browse/${SEED_PROJECT_KEY}-${c.evidenceIssue}`],
       serves_goal: null,
       created_by: APP_ACTOR,

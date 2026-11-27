@@ -311,16 +311,24 @@ describe('seed guards — the demo never mixes into a foreign project (FR-01)', 
   });
 });
 
-describe('FR-12 — the mirror document shape', () => {
-  it('renders a readable atlassian:document with provenance and a resolvable url', () => {
-    const doc = toDocument(c('00000000-0000-4000-8000-000000000007', { superseded_by: 'b' }), 'https://shipfast.atlassian.net');
-    expect(doc.objectType).toBe('atlassian:document');
+describe('FR-12 — the mirror document shape (T-24: SDK contract)', () => {
+  it('renders a valid DocumentObject: permissions, timestamps, nested content, provenance', () => {
+    const doc = toDocument(
+      c('00000000-0000-4000-8000-000000000007', { superseded_by: 'b', review_by: '2026-10-01' }),
+      'https://shipfast.atlassian.net'
+    );
+    // T-24: the permissions block the connector API requires
+    const perms = Array.isArray(doc.permissions) ? doc.permissions[0] : doc.permissions;
+    expect(perms.accessControls[0].principals[0].type).toBe('ATLASSIAN_WORKSPACE');
     expect(doc.displayName).toContain('CMT-0007');
     expect(doc.url).toContain('/browse/SHIP-18');
-    const content = doc['atlassian:document'].content;
+    expect(doc.lastUpdatedAt).toBeTruthy();
+    expect(doc.updateSequenceNumber).toBeGreaterThan(0);
+    const content = doc['atlassian:document'].content.text ?? '';
     expect(content).toContain('(replaced by CMT-B)');
     expect(content).toContain('effective from: 2026-06-21');
     expect(content).toContain('scope: project:SHIP');
+    expect(content).toContain('review by: 2026-10-01');
   });
 
   it('a non-url evidence entry degrades to the issue key path', () => {

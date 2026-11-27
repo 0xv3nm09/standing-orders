@@ -64,6 +64,11 @@ export function CommitmentCard({ c, variant = 'binding', actions = null }) {
         >
           {c.statement}
         </Text>
+        {c.review_by && c.review_by < new Date().toISOString().slice(0, 10) ? (
+          <Text size="small" color="color.text.subtlest">
+            Review was due {c.review_by} — it still binds; a review date is a fact, not a score.
+          </Text>
+        ) : null}
         {c.unresolvedChain ? (
           <Text size="small" color="color.text.warning">
             Supersession chain could not be fully resolved — this record still binds. Review it in

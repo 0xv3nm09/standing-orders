@@ -48,6 +48,8 @@ export interface CommitmentInput {
   evidence: string[];
   serves_goal?: string | null;
   supersedes?: string | null;
+  /** Optional owner-set review date. A fact for the register; never a verdict input. */
+  review_by?: string;
 }
 
 export function validateInput(input: CommitmentInput, requireEvidence: boolean): void {
@@ -69,6 +71,9 @@ export function validateInput(input: CommitmentInput, requireEvidence: boolean):
   if (!input.owner) throw new ValidationError('owner is required');
   if (input.effective_from && !/^\d{4}-\d{2}-\d{2}$/.test(input.effective_from)) {
     throw new ValidationError('effective_from must be an ISO date (YYYY-MM-DD)');
+  }
+  if (input.review_by && !/^\d{4}-\d{2}-\d{2}$/.test(input.review_by)) {
+    throw new ValidationError('review_by must be an ISO date (YYYY-MM-DD)');
   }
   if (requireEvidence && (!input.evidence || input.evidence.filter((e) => e?.trim()).length === 0)) {
     throw new ValidationError('at least one evidence link is required for a binding decision — save as draft instead');
@@ -127,6 +132,7 @@ export async function createCommitment(
     created_at: ts,
     confirmed_by: status === 'active' ? actor : null,
     confirmed_at: status === 'active' ? ts : null,
+    review_by: input.review_by ?? null,
   };
   await store.putCommitment(record);
   await indexCommitment(record);
@@ -240,6 +246,7 @@ export async function supersedeCommitment(
       created_at: nowIso(),
       confirmed_by: actor,
       confirmed_at: nowIso(),
+      review_by: input.review_by ?? old.review_by ?? null,
     };
   }
 
@@ -275,6 +282,29 @@ export async function supersedeCommitment(
 async function findIncompleteSuccessor(oldId: string): Promise<Commitment | undefined> {
   const all = await store.listAllCommitments().catch(() => [] as Commitment[]);
   return all.find((c) => c.supersedes === oldId && c.status === 'draft');
+}
+
+export interface OverlapWarning {
+  selector: Selector;
+  existing: Commitment[];
+}
+
+/**
+ * Commitments already binding any selector in `scope`. Advisory only — it
+ * never blocks a write; two commitments can legitimately coexist and the
+ * product's job is to show them, not to refuse. Reuses the scope index; no
+ * new keys. Superseded and draft records are not overlaps.
+ */
+export async function findOverlaps(scope: Selector[]): Promise<OverlapWarning[]> {
+  const out: OverlapWarning[] = [];
+  for (const key of store.indexKeysForScope(normalizeScope(scope))) {
+    const ids = await store.readScopeIndex(key);
+    const existing = (await Promise.all(ids.map((id) => store.getCommitment(id)))).filter(
+      (r): r is Commitment => !!r && r.status === 'active' && r.superseded_by === null
+    );
+    if (existing.length) out.push({ selector: key.replace(/^scope:/, ''), existing });
+  }
+  return out;
 }
 
 /**

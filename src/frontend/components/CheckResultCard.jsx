@@ -10,6 +10,7 @@ import { MicroLabel } from './bits.jsx';
  */
 export function CheckResultCard({ result, onOverride, onRetry, overriding = false }) {
   const [showTrace, setShowTrace] = useState(false);
+  const [showReceipt, setShowReceipt] = useState(false);
   if (!result) return null;
 
   if (result.verdict === 'unavailable') {
@@ -81,6 +82,16 @@ export function CheckResultCard({ result, onOverride, onRetry, overriding = fals
           </LoadingButton>
         ) : null}
         <TraceDisclosure trace={result.trace} show={showTrace} onToggle={() => setShowTrace(!showTrace)} />
+        {result.receipt ? (
+          <Stack space="space.050">
+            <Button appearance="subtle" spacing="none" onClick={() => setShowReceipt(!showReceipt)} aria-expanded={showReceipt}>
+              {showReceipt ? 'Hide' : 'View'} receipt JSON — exportable, replayable
+            </Button>
+            {showReceipt ? (
+              <CodeBlock testId="so-receipt-json" language="json" text={JSON.stringify(result.receipt, null, 2)} shouldWrapLongLines />
+            ) : null}
+          </Stack>
+        ) : null}
       </Stack>
     </SectionMessage>
   );

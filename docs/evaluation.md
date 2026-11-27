@@ -9,7 +9,7 @@ npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation
 ```
 
-**Current state: 117 tests across 9 files, all passing; typecheck clean;
+**Current state: 145 tests across 12 files, all passing; typecheck clean;
 manifest valid.**
 
 ## Test inventory
@@ -20,7 +20,10 @@ manifest valid.**
 | `verdict.spec.ts` | allow/block, advisory mode (verdict computed, nothing blocked), T-06 provenance completeness, receipt-free deterministic explanations |
 | `resolve.spec.ts` | index-as-hint resolution, fail-closed reads, permission filtering, FR-13 fail-closed on inconclusive probes |
 | `commitments.spec.ts` | domain writes over a mocked store: FR-02 validation, the FR-09 human gate, fail-closed supersession with compensation (T-19) and resume, override-as-record, T-16 audit chain |
-| `actions.spec.ts` | the glue: T-08 capture (draft-only writes), the identity gate (an unverified caller is refused, never silently narrowed to site-wide), workflow validator fail-closed logic, MCP input parsing (project-key shape enforced), mirror document shape, seed guards against foreign SHIP projects |
+| `actions.spec.ts` | the glue: T-08 capture (draft-only writes), the identity gate (an unverified caller is refused, never silently narrowed to site-wide), workflow validator fail-closed logic, MCP input parsing (project-key shape enforced), seed guards against foreign SHIP projects |
+| `connector.spec.ts` | T-24…T-28: the mirror against the connector SDK contract — permissions block, site-wide-only push, previously-mirrored scoped records deleted, faults reported not thrown |
+| `receipt.spec.ts` | T-29…T-32: receipts byte-identical across 100 runs, unavailable stated without leaking, FR-13 inside receipts, CSV escaping |
+| `scenarios.spec.ts` | T-42…T-45: the seeded scenarios through the real engine — expected verdicts, traces showing replaced records dropped, exportable receipts, store faults degrade every row to `unavailable` |
 | `adversarial.spec.ts` | the hostile corpus (below) |
 | `seed-fixture.spec.ts` | the seed data IS the spec: 6 commitments, 2 chains, valid selectors, stable ids |
 | `seed-scenario.spec.ts` | the seeded demo run through the real matcher: what SHIP-4 shows, both walkthrough beats, the post-override re-check |

@@ -109,6 +109,6 @@ consistency is harmless.
 | `rovo:agent` | `so-capture-agent` | Decision Recorder |
 | `rovo:mcp` | `so-mcp` | exposes `check-commitment` as an MCP tool |
 | `jira:workflowValidator` | `so-validator` | function form — refuses transitions that a decision binds |
-| `graph:connector` | `so-graph-mirror` | mirrors confirmed decisions as `atlassian:document` |
+| `graph:connector` | `so-graph-mirror` | mirrors **site-wide** confirmed decisions as `atlassian:document` (per-scope ACLs cannot be reproduced; scoped records stay in the app) |
 | `scheduledTrigger` | `so-mirror-sync` | daily mirror sync |
 | `llm` | `so-llm` | Atlassian-hosted Claude for propose/explain |

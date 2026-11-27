@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Stack,
   Inline,
@@ -34,13 +34,41 @@ export function CommitmentForm({
   busy = false,
   error = null,
   banner = null,
+  overlapLookup = null,
+  onSupersedeInstead = null,
 }) {
+
   const [statement, setStatement] = useState(prefill.statement ?? '');
   const [kind, setKind] = useState(prefill.kind ?? 'decision');
   const [scopeText, setScopeText] = useState((prefill.scope ?? []).join(', '));
   const [effectiveFrom, setEffectiveFrom] = useState(prefill.effective_from ?? today());
   const [evidenceText, setEvidenceText] = useState((prefill.evidence ?? []).join(', '));
   const [localError, setLocalError] = useState(null);
+  // UC-15: advisory overlap warning. Never blocks — two commitments can
+  // legitimately coexist; the form's job is to show them.
+  const [overlaps, setOverlaps] = useState([]);
+  const [overlapDismissed, setOverlapDismissed] = useState(false);
+  useEffect(() => {
+    if (!overlapLookup) return undefined;
+    const list = scopeText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (list.length === 0) {
+      setOverlaps([]);
+      return undefined;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await overlapLookup(list);
+        setOverlaps(res.ok ? res.overlaps ?? [] : []);
+      } catch {
+        setOverlaps([]); // advisory lookup failing must not block the form
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [scopeText, overlapLookup]);
+  const hasOverlaps = overlaps.length > 0 && !overlapDismissed;
 
   const over = statement.length > MAX_STATEMENT;
 
@@ -154,6 +182,42 @@ export function CommitmentForm({
       </Inline>
 
       {localError || error ? <ErrorMessage>{localError || error}</ErrorMessage> : null}
+
+      {hasOverlaps ? (
+        <SectionMessage appearance="warning" title="Decisions already bind this scope">
+          <Stack space="space.100">
+            {overlaps.map((w) => (
+              <Stack key={w.selector} space="space.050">
+                <Text size="small" color="color.text.subtlest">
+                  BINDING {w.selector} ALREADY:
+                </Text>
+                {w.existing.map((e) => (
+                  <Text key={e.id}>
+                    {e.displayId} — {e.statement}
+                  </Text>
+                ))}
+              </Stack>
+            ))}
+            <Text>
+              Two decisions can legitimately coexist. Supersede the old one instead, or create
+              alongside — the register will show both.
+            </Text>
+            {onSupersedeInstead && overlaps[0]?.existing?.[0] ? (
+              <Inline space="space.100" alignBlock="center">
+                <Button
+                  appearance="primary"
+                  onClick={() => onSupersedeInstead(overlaps[0].existing[0])}
+                >
+                  Supersede {overlaps[0].existing[0].displayId} instead
+                </Button>
+                <Button appearance="subtle" onClick={() => setOverlapDismissed(true)}>
+                  Create alongside
+                </Button>
+              </Inline>
+            ) : null}
+          </Stack>
+        </SectionMessage>
+      ) : null}
 
       <Inline space="space.100" alignBlock="center">
         <Button appearance="primary" onClick={() => submit(false)} isDisabled={busy}>

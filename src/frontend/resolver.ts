@@ -8,9 +8,14 @@ import type { Commitment, Selector } from '../core/types';
 import { toCitation } from '../core/types';
 import { explainBlock } from '../assist/assist';
 import { chainHealth } from '../core/matcher';
-import { filterRegister, filterSelectors, makePermissionChecker } from '../core/permissions';
+import {
+  filterOverlaps,
+  filterRegister,
+  filterSelectors,
+  makePermissionChecker,
+} from '../core/permissions';
 import { resolveBindingSet } from '../core/resolve';
-import { runCheck, selectorsForIssue } from '../actions/check-core';
+import { runCheck, selectorsForIssue, toReceipt, toCsv } from '../actions/check-core';
 import { proposeCommitment } from '../actions/proposeCommitment';
 import {
   SupersessionIncompleteError,
@@ -26,6 +31,8 @@ import {
 import * as store from '../store/store';
 import * as seed from '../store/seed';
 import { syncMirror } from '../connector/mirror';
+import { SCENARIOS, runScenario } from '../actions/scenarios';
+import { findOverlaps } from '../store/commitments';
 
 const resolver = new Resolver();
 
@@ -139,7 +146,8 @@ resolver.define('runCheck', async ({ payload, context }) => {
       result.explanation = await explainBlock(record);
     }
   }
-  return result;
+  // WP-4: every panel check ships its exportable receipt.
+  return { ...result, receipt: toReceipt(result, []) };
 });
 
 // ── Create / confirm / supersede / override ────────────────────────────────
@@ -359,6 +367,50 @@ resolver.define('getDiagnostics', async ({ context }) => {
     // Even the diagnostics view fails closed: it says so, it never guesses.
     return { ok: false, diagnostics: { storage: 'unavailable', error: String(e) } };
   }
+});
+
+resolver.define('getRegisterCsv', async ({ context }) => {
+  // FR-13 applies to an export exactly as it does to a view.
+  const ctx = context as unknown as RequestContext;
+  try {
+    const canView = makePermissionChecker(ctx.accountId);
+    const all = await store.listAllCommitments();
+    const { visible } = await filterRegister(all, canView);
+    return { ok: true, csv: toCsv(visible.map(toCitation)) };
+  } catch {
+    return { ok: false, message: 'The register could not be exported right now.' };
+  }
+});
+
+resolver.define('checkOverlap', async ({ payload, context }) => {
+  // Advisory (UC-15): never blocks a write — two commitments can legitimately
+  // coexist, and this lookup failing must not block either.
+  const ctx = context as unknown as RequestContext;
+  try {
+    const canView = makePermissionChecker(ctx.accountId);
+    const raw = await findOverlaps(
+      Array.isArray(payload?.scope) ? (payload.scope as Selector[]).map(String) : []
+    );
+    const filtered = await filterOverlaps(raw, canView);
+    return {
+      ok: true,
+      overlaps: filtered.map((w) => ({
+        selector: w.selector,
+        existing: w.existing.map(toCitation),
+      })),
+    };
+  } catch {
+    return { ok: false, overlaps: [] };
+  }
+});
+
+resolver.define('listScenarios', async () => ({
+  scenarios: SCENARIOS.map(({ input, ...rest }) => rest),
+}));
+
+resolver.define('runScenario', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  return runScenario(String(payload?.key ?? ''), ctx.accountId);
 });
 
 resolver.define('setAdvisory', async ({ payload, context }) => {

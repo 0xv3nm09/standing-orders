@@ -7,7 +7,7 @@
  * after the verdict exists, from the same record.
  */
 import api, { assumeTrustedRoute } from '@forge/api';
-import type { CheckResult, Citation, Selector } from '../core/types';
+import type { CheckResult, Citation, Selector, TraceStep } from '../core/types';
 import { toCitation } from '../core/types';
 import { pickCitation } from '../core/matcher';
 import { resolveBindingSet } from '../core/resolve';
@@ -17,11 +17,78 @@ import { audit } from '../store/commitments';
 
 const ISSUE_KEY_RE = /^[A-Z][A-Z0-9]*-\d+$/;
 
+export interface Receipt {
+  schema: 'standing-orders/receipt@1';
+  checkedAt: string;
+  verdict: CheckResult['verdict'];
+  advisory: boolean;
+  selectors: Selector[];
+  citing?: Citation;
+  binding: Citation[];
+  unresolved: string[];
+  trace: TraceStep[];
+}
+
+/** Pure. A receipt is a projection of a CheckResult — no I/O, no clock. */
+export function toReceipt(result: CheckResult, selectors: Selector[]): Receipt {
+  if (result.verdict === 'unavailable') {
+    return {
+      schema: 'standing-orders/receipt@1',
+      checkedAt: result.checkedAt,
+      verdict: 'unavailable',
+      advisory: false,
+      selectors,
+      binding: [],
+      unresolved: [],
+      trace: [{ step: 'unavailable', detail: result.message }],
+    };
+  }
+  const { checkedAt, verdict, advisory, citing, binding, unresolved, trace } = result;
+  return {
+    schema: 'standing-orders/receipt@1',
+    checkedAt,
+    verdict,
+    advisory,
+    selectors,
+    citing,
+    binding,
+    unresolved,
+    trace,
+  };
+}
+
+/** Pure. The register as CSV — statements are quoted and escaped. */
+export function toCsv(rows: Citation[]): string {
+  const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+  const head = ['id', 'kind', 'statement', 'owner', 'effective_from', 'scope', 'evidence', 'review_by'];
+  return [
+    head.join(','),
+    ...rows.map((r) =>
+      [
+        r.displayId,
+        r.kind,
+        r.statement,
+        r.owner,
+        r.effective_from,
+        r.scope.join(' '),
+        r.evidence.join(' '),
+        r.review_by ?? '',
+      ]
+        .map(esc)
+        .join(',')
+    ),
+  ].join('\n');
+}
+
 export interface CheckInput {
   /** An issue key ("SHIP-4"), a selector ("project:SHIP"), or explicit selectors. */
   context?: string;
   selectors?: Selector[];
   issueKey?: string;
+  /** What the caller is about to do. Deliberately unread anywhere: the check
+   *  resolves scope, not meaning, and nothing derived from it may reach a
+   *  response. Accepted so callers can pass it; logged only as opaque. */
+  intent?: string;
 }
 
 export interface ParsedCheckContext {
@@ -80,8 +147,10 @@ export async function selectorsForIssue(issueKey: string): Promise<Selector[] | 
 }
 
 export interface CheckOptions {
-  /** 'action' for Rovo/MCP callers, 'panel' for the issue panel. */
-  surface: 'action' | 'panel';
+  /** 'action' for Rovo/MCP callers, 'panel' for the issue panel,
+   *  'use-cases' for the console's scenario runner, 'validator' for the
+   *  workflow validator's own path. */
+  surface: 'action' | 'panel' | 'use-cases' | 'validator';
 }
 
 export async function runCheck(

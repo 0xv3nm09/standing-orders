@@ -1,32 +1,32 @@
 /**
- * FR-12 — the Teamwork Graph mirror, best effort by design. Each confirmed
- * commitment is pushed as an `atlassian:document` (the only shape a
- * connector can emit for this content) so Rovo Search can find it without
+ * FR-12 — the Teamwork Graph mirror, best effort by design. Site-wide
+ * commitments are pushed as `atlassian:document` objects (the only shape a
+ * connector can emit for this content) so Rovo Search can find them without
  * the app being open.
  *
  * Honest limitation, documented in the README: the mirror is a readable
- * document, not a typed object. Supersession reasoning lives in the app.
+ * document, not a typed object — supersession reasoning lives in the app.
+ * And it mirrors **site-wide commitments only**: the connector API cannot
+ * reproduce per-scope ACLs, so a scoped commitment stays in the app, where
+ * the permission filter already governs who sees it. Scoped records that a
+ * previous sync pushed are deleted on the next sync — the graph is brought
+ * in line, not abandoned.
+ *
  * If the connector is not connected, or a sync fails, the app is fully
  * functional and the Settings tab says the mirror is stale — never hides it.
  */
-import { graph } from '@forge/teamwork-graph';
+import { graph, types } from '@forge/teamwork-graph';
 import type { Commitment } from '../core/types';
 import { displayId } from '../core/types';
 import * as store from '../store/store';
 
-interface DocumentObject {
-  schemaVersion: '1.0';
-  id: string;
-  objectType: 'atlassian:document';
-  displayName: string;
-  url: string;
-  'atlassian:document': {
-    type: 'text/plain';
-    content: string;
-  };
-}
+type GraphDocument = types.DocumentObject;
 
-export function toDocument(c: Commitment, baseUrl: string): DocumentObject {
+/** Only site-wide commitments reach the graph — see the module comment. */
+export const isMirrorable = (c: Commitment): boolean =>
+  (c.status === 'active' || c.status === 'superseded') && c.scope.length === 0;
+
+export function toDocument(c: Commitment, baseUrl: string): GraphDocument {
   const label = displayId(c.id);
   const lines = [
     `${label} — ${c.statement}`,
@@ -35,21 +35,31 @@ export function toDocument(c: Commitment, baseUrl: string): DocumentObject {
     `status: ${c.status}${c.superseded_by ? ` (replaced by ${displayId(c.superseded_by)})` : ''}`,
     `scope: ${c.scope.length ? c.scope.join(', ') : 'site-wide'}`,
     `effective from: ${c.effective_from}`,
+    c.review_by ? `review by: ${c.review_by}` : ``,
     `confirmed: ${c.confirmed_at ?? 'not confirmed'}`,
     `evidence: ${c.evidence.join(', ') || 'none recorded'}`,
-  ];
+  ].filter(Boolean);
   const url = c.evidence[0]?.startsWith('http')
     ? c.evidence[0]
     : `${baseUrl.replace(/\/$/, '')}/browse/${c.evidence[0] ?? ''}`;
+  // Site-wide commitments carry no source ACL, so the object is visible to
+  // the whole workspace — which is exactly why only site-wide records are
+  // mirrored. See the module comment.
   return {
     schemaVersion: '1.0',
     id: c.id,
-    objectType: 'atlassian:document',
+    updateSequenceNumber: Date.parse(c.confirmed_at ?? c.created_at) || 0,
     displayName: `${label}: ${c.statement.slice(0, 80)}`,
+    description: c.statement,
     url,
+    createdAt: c.created_at,
+    lastUpdatedAt: c.confirmed_at ?? c.created_at,
+    permissions: {
+      accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }],
+    },
     'atlassian:document': {
-      type: 'text/plain',
-      content: lines.join('\n'),
+      type: { mimeType: 'text/plain' },
+      content: { mimeType: 'text/plain', text: lines.join('\n') },
     },
   };
 }
@@ -57,6 +67,7 @@ export function toDocument(c: Commitment, baseUrl: string): DocumentObject {
 export interface MirrorRunResult {
   ok: boolean;
   pushed?: number;
+  deleted?: number;
   skipped?: string;
   error?: string;
 }
@@ -69,26 +80,49 @@ export async function syncMirror(baseUrl = ''): Promise<MirrorRunResult> {
     return result;
   }
 
-  let commitments: Commitment[];
+  let all: Commitment[];
   try {
-    // Mirror confirmed (active or superseded) commitments — history stays readable.
-    commitments = (await store.listAllCommitments()).filter(
-      (c) => c.status === 'active' || c.status === 'superseded'
-    );
+    all = await store.listAllCommitments();
   } catch (e) {
     const error = `store read failed: ${String(e)}`;
     await store.setMirrorStatus({ ok: false, ts: new Date().toISOString(), error }).catch(() => undefined);
     return { ok: false, error };
   }
 
+  const keep = all.filter(isMirrorable);
+  const drop = all.filter((c) => !isMirrorable(c)).map((c) => c.id);
+
   try {
-    const response = await graph.setObjects({
-      connectionId: connection.connectionId,
-      objects: commitments.map((c) => toDocument(c, baseUrl)) as never,
+    // Deletion first: a scoped record a previous sync pushed must leave the
+    // graph regardless of whether the site-wide push lands.
+    let deleted: number | undefined;
+    if (drop.length > 0) {
+      const response = await graph.deleteObjectsByExternalId({
+        connectionId: connection.connectionId,
+        objectType: 'atlassian:document',
+        externalIds: drop,
+      });
+      deleted = drop.length;
+      if (response && response.success === false) {
+        throw new Error(response.error ?? 'deleteObjectsByExternalId reported failure');
+      }
+    }
+    let pushed: number | undefined;
+    if (keep.length > 0) {
+      await graph.setObjects({
+        connectionId: connection.connectionId,
+        objects: keep.map((c) => toDocument(c, baseUrl)),
+      });
+      pushed = keep.length;
+    }
+    await store.setMirrorStatus({
+      ok: true,
+      ts: new Date().toISOString(),
+      pushed,
+      deleted,
+      skipped: keep.length === 0 ? 'no site-wide commitments to mirror' : undefined,
     });
-    const pushed = commitments.length;
-    await store.setMirrorStatus({ ok: true, ts: new Date().toISOString(), pushed });
-    return { ok: true, pushed };
+    return { ok: true, pushed, deleted };
   } catch (e) {
     const error = String(e);
     await store.setMirrorStatus({ ok: false, ts: new Date().toISOString(), error }).catch(() => undefined);
