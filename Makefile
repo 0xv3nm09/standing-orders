@@ -1,6 +1,6 @@
-.PHONY: check test typecheck manifest preview clean
+.PHONY: check test typecheck manifest bench render dev preview guarantee clean
 
-# Everything a reviewer needs, in one command.
+# Everything CI runs, in one command.
 check: typecheck test manifest
 
 test:
@@ -10,11 +10,36 @@ typecheck:
 	npx tsc --noEmit
 
 manifest:
-	node -e "require('@forge/manifest').validate(false, 'manifest.yml').then(r => { console.log('manifest valid:', r.success); if (!r.success) { for (const [k, v] of Object.entries(r.errors || {})) console.log(k, JSON.stringify(v)); process.exitCode = 1; } })"
+	npm run -s manifest:validate
 
-# Serve the local UI preview (all five product surfaces) on http://localhost:4321
-preview:
-	python3 -m http.server 4321 --directory preview
+# Re-run the benchmark against the committed expectations and rewrite the
+# machine artifact, then re-render the document from it. Run both before any
+# push that touches a number.
+bench:
+	npm run -s bench
+
+render:
+	npm run -s render
+
+# The assertion CI makes: no false allow, every expectation met, receipts reproducible.
+guarantee: bench
+	@node -e 'const b=require("./eval_results/latest.json");const f=b.rows.filter(r=>r.expected!=="allow"&&r.got==="allow");if(f.length){console.error("FAIL false allow:",f.map(r=>r.name).join(", "));process.exit(1)}if(!b.all_ok){console.error("FAIL all_ok=false");process.exit(1)}console.log("OK —",b.rows.length,"cases, false allows:",b.metrics.false_allows,", determinism:",b.metrics.receipt_determinism)'
+
+# The zero-key demo: all six surfaces, no Jira site, no credentials.
+# Builds the same _site that GitHub Pages serves, so localhost and the hosted
+# snapshot are the same bytes, then serves it.
+site:
+	@node scripts/build_site.mjs
+
+dev preview: site
+	@echo ""
+	@echo "  Standing Orders → http://localhost:4321"
+	@echo ""
+	python3 -m http.server 4321 --directory _site
+
+# Live reload against an installed development site (requires forge login).
+tunnel:
+	npx forge tunnel
 
 clean:
-	rm -rf coverage
+	rm -rf coverage _site

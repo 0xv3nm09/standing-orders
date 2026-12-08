@@ -13,7 +13,12 @@
     "deploy:production": "forge deploy -e production",
     "tunnel": "forge tunnel",
     "lint:forge": "forge lint",
-    "manifest:validate": "node -e \"require('@forge/manifest').validate(false, 'manifest.yml').then(r => { console.log('manifest valid:', r.success); process.on('exit', () => {}); if (!r.success) { for (const [k, v] of Object.entries(r.errors || {})) console.log(k, JSON.stringify(v)); process.exitCode = 1; } })\""
+    "manifest:validate": "node -e \"require('@forge/manifest').validate(false, 'manifest.yml').then(r => { console.log('manifest valid:', r.success); process.on('exit', () => {}); if (!r.success) { for (const [k, v] of Object.entries(r.errors || {})) console.log(k, JSON.stringify(v)); process.exitCode = 1; } })\"",
+    "bench": "RECORD=1 vitest run tests/benchmark.spec.ts",
+    "render": "node scripts/render_results_md.mjs",
+    "check": "npm run typecheck && npm test && npm run manifest:validate",
+    "site": "node scripts/build_site.mjs",
+    "screenshots": "node scripts/capture_screenshots.mjs"
   },
   "dependencies": {
     "@forge/api": "^8.4.0",

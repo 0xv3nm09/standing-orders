@@ -1,0 +1,100 @@
+# CI asserts the guarantee, not just the formatting.
+#
+# Lint/typecheck/test are table stakes. The two jobs that matter are:
+#   * guarantee — re-runs the benchmark and fails the build if a single false
+#     allow appears, or if any committed expectation stops being met.
+#   * numbers-in-sync — regenerates docs/RESULTS.md from the artifact and fails
+#     if it differs from what is committed, so a hand-edited figure cannot survive.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: typecheck · tests · manifest
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 24 is the Forge runtime (nodejs24.x in manifest.yml); 22 is the floor the README states.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Tests
+        run: npx vitest run
+      - name: Validate the Forge manifest against the official schema
+        run: npm run manifest:validate
+
+  guarantee:
+    name: guarantee · zero false allows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Record the benchmark against the committed expectations
+        run: npm run bench
+
+      - name: Assert the core invariant
+        run: |
+          node -e '
+            const b = require("./eval_results/latest.json");
+            const fails = b.rows.filter(r => !r.verdict_ok);
+            const falseAllows = b.rows.filter(r => r.expected !== "allow" && r.got === "allow");
+            console.log("cases:", b.rows.length, "| false allows:", b.metrics.false_allows,
+                        "| determinism:", b.metrics.receipt_determinism);
+            if (falseAllows.length) {
+              console.error("FAIL: a constraint stopped binding:", falseAllows.map(r => r.name).join(", "));
+              process.exit(1);
+            }
+            if (fails.length) {
+              console.error("FAIL: expectation(s) not met:", fails.map(r => `${r.name} expected ${r.expected} got ${r.got}`).join("; "));
+              process.exit(1);
+            }
+            if (b.metrics.receipt_determinism !== "100/100 identical") {
+              console.error("FAIL: receipts are not reproducible:", b.metrics.receipt_determinism);
+              process.exit(1);
+            }
+            if (!b.all_ok) { console.error("FAIL: all_ok is false"); process.exit(1); }
+            console.log("OK — no false allow, every expectation met, receipts reproducible.");
+          '
+
+      - name: Architecture guard — no model on the verdict path
+        run: npx vitest run tests/architecture.spec.ts
+
+  numbers-in-sync:
+    name: numbers · docs match the artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Re-render RESULTS.md from the committed artifact
+        run: npm run render
+      - name: Fail if a number was hand-edited
+        run: |
+          if ! git diff --quiet -- docs/RESULTS.md; then
+            echo "docs/RESULTS.md does not match eval_results/latest.json."
+            echo "Run: npm run bench && npm run render"
+            git diff -- docs/RESULTS.md
+            exit 1
+          fi
+          echo "OK — every figure in docs/RESULTS.md traces to the artifact."
