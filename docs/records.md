@@ -1,8 +1,8 @@
 # Records
 
 The ledger: gates, review history, and the decisions that shaped the build.
-Newest first. This file is the running record; [evaluation](evaluation.md)
-holds the proof, [architecture](architecture.md) the design.
+Newest first. This file is the running record; [evaluation](EVALUATION.md)
+holds the proof, [architecture](ARCHITECTURE.md) the design.
 
 ## Gate ledger
 

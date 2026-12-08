@@ -108,7 +108,7 @@ several tracks is allowed.
 | Forge platform + ≥1 Atlassian capability | ✅ | manifest: Jira, Rovo, Teamwork Graph modules |
 | Category | ✅ | Apps for Software Teams |
 | Originality window | ✅ | created inside the period; never published before |
-| Judge-environment install | ⏳ | blocked on `forge register` + distribution link — see [records](records.md) |
+| Judge-environment install | ⏳ | blocked on `forge register` + distribution link — see [records](RECORDS.md) |
 | Video | ⏳ | script drafted in the build plan; not yet recorded |
 | Bonus tracks | ✅ eligible ×3, optional 4th | modules present; demonstrated in the local preview |
 | Third-party assets | ✅ | icons reference app-owned resources only |

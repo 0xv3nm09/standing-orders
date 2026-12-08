@@ -1,0 +1,96 @@
+# Run guide
+
+Two paths. The first needs no credentials, no Atlassian site and no network beyond `npm install`;
+start there. The second deploys into a real Jira site and is what a judge will ultimately do.
+
+## Prerequisites
+
+| | |
+| --- | --- |
+| Node | 22 or newer (24 matches the Forge runtime declared in `manifest.yml`) |
+| Python | 3.x — only to serve the static preview on localhost |
+| Disk | ~180 MB after `npm install` |
+| Network | the npm registry only, for the zero-key path |
+
+## Path A — zero-key, about 90 seconds
+
+```bash
+git clone <this-repo> && cd standing-orders
+npm install
+make check        # typecheck · 151 tests · Forge manifest schema validation
+make dev          # the preview → http://localhost:4321
+```
+
+`make check` is exactly what CI runs. `make dev` serves a static build of all five product
+surfaces — issue panel, register console, audit log, MCP response shape and the workflow validator
+refusal — against the same seed data and the same flow logic as the app, with no Jira site involved.
+
+To reproduce the measured results:
+
+```bash
+make guarantee    # re-runs the benchmark, asserts zero false allows and reproducible receipts
+npm run render    # rewrites docs/RESULTS.md from the artifact; git diff should be empty
+```
+
+Expected final line from `make guarantee`:
+
+```
+OK — 15 cases, false allows: 0 , determinism: 100/100 identical
+```
+
+### What to look at, in order
+
+1. **Issue panel** tab — the three decisions binding SHIP-4, each with owner, effective date,
+   evidence link and what it replaced. A model draft, if present, is dashed and explicitly
+   non-binding.
+2. **Use cases** tab — run `blocked-by-june-decision`. Verdict `block`, citing `CMT-0007`. Expand
+   the receipt: eight deterministic trace steps.
+3. **Access simulation** — switch the viewer. Records the second user cannot see vanish from the
+   panel, the register, the audit statements and the receipt, leaving only a count.
+4. **Audit** tab — every create, confirm, discard, supersede, block and override with its actor and
+   a UTC timestamp.
+
+## Path B — a real Jira site
+
+Requires a Jira Cloud site; a free [developer site](https://www.atlassian.com/developer) is enough.
+
+```bash
+npm install -g @forge/cli@latest
+forge login
+
+forge register                 # first run only — writes the app id into manifest.yml
+forge lint
+forge deploy -e development
+forge install -e development --site <your-site>.atlassian.net --product jira
+```
+
+Then, in the site:
+
+1. **Apps → Standing Orders → Load the example team.** One click seeds a project (SHIP), 20 issues
+   and 6 standing decisions including 2 supersession chains. Each step reports progress and retries
+   are idempotent, so a half-finished seed can simply be re-run.
+2. Open **SHIP-4**. The panel already lists the three decisions that bind it.
+3. **Remove example data** undoes the seed in one click.
+
+`forge tunnel` gives live reload against the installed development app.
+
+> **Status:** this path has not been run. The app id in `manifest.yml` is still
+> `00000000-0000-0000-0000-000000000000`, so no distribution link exists yet. Tracked as
+> [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1. Everything in Path A is real and reproducible today;
+> Path B is the documented procedure, not a recorded one.
+
+## Costs
+
+Nothing in Path A. In Path B, Forge's free tier covers a development site, and the two advisory
+model calls go through the platform's own `llm` module rather than a billed API key of your own.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `Cannot find module @rollup/rollup-<platform>` on `npm test` | `node_modules` was installed on a different OS/arch than the one running the tests (a shared folder, a container, a mounted volume) | `npm i --no-save @rollup/rollup-<your-platform>`, or delete `node_modules` and re-run `npm install` locally. Not a defect in this project. |
+| `make dev` fails with "command not found: python3" | no Python on PATH | `npx http-server preview -p 4321`, or open `preview/index.html` directly — it needs no server |
+| `npm run manifest:validate` fails after editing `manifest.yml` | the official `@forge/manifest` schema rejected the change | the error names the failing key path; `rovo:mcp` allows at most one module, and `jira:workflowValidator` must use the function form — the expression form cannot read app storage |
+| `forge install` reports missing scopes | scopes changed since the last deploy | `forge deploy` again, then `forge install --upgrade` |
+| The panel is empty on a fresh site | the seed has not been run | **Apps → Standing Orders → Load the example team** |
+| CI's `numbers-in-sync` job fails | a figure in `docs/RESULTS.md` was edited by hand, or the artifact changed without re-rendering | `npm run bench && npm run render`, then commit both |

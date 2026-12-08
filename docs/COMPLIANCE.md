@@ -1,0 +1,66 @@
+# Compliance
+
+Rule-by-rule, with the evidence in the "where" cell. **Every "where" is checkable in this repo.**
+
+**Legend** — ✅ met · ⚠️ partial, with the gap named in the same cell · ❌ not met
+
+The brief is quoted verbatim in [`COMPETITION.md`](COMPETITION.md); nothing below paraphrases a
+requirement into something easier to satisfy.
+
+## Platform and category
+
+| Rule | Status | Where |
+| --- | --- | --- |
+| A Forge app "integrating at least one of Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph, or Rovo" | ✅ | [`manifest.yml`](../manifest.yml) declares **three** of the six: Jira (`jira:issuePanel` `so-issue-panel`, `jira:globalPage` `so-console`, `jira:workflowValidator` `so-validator`), Rovo (`rovo:agent` `so-capture-agent`, `rovo:mcp` `so-mcp`), Teamwork Graph (`graph:connector` `so-graph-mirror`). Verify: `npm run manifest:validate` |
+| Stage One — "unmistakably a Forge app using the platform" | ✅ | 10 module types; storage is Forge KVS via [`src/store/store.ts`](../src/store/store.ts) and nothing else; no external backend, no own database, no own HTTP server. `grep -rln '@forge/kvs' src/` returns exactly one file |
+| Category — Apps for Software Teams | ✅ | [`COMPETITION.md`](COMPETITION.md) §The mandate |
+| "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **the implementation is non-trivial and tested, but has never executed on a real Jira site** | One resolver — [`src/core/resolve.ts`](../src/core/resolve.ts) — serves all five callers: the issue panel, the MCP tool, the Rovo agent, the workflow validator and the console. 151 tests across 13 suites, including a 15-case adversarial corpus. No branch of the check is demo-only: the Use-cases tab runs the same `runCheck` the MCP tool calls, which is why running it writes real audit entries. Gap: [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 |
+
+## Submission artifacts
+
+| Rule | Status | Where |
+| --- | --- | --- |
+| Installation link for a judge's test environment | ❌ | blocked on `forge register` + `forge deploy`, deliberately held. `manifest.yml:6` still reads `app/00000000-0000-0000-0000-000000000000` |
+| "all instructions for judges to test" | ⚠️ **written and rehearsed against the preview; the link they begin with does not exist yet** | `../../submission/judge-instructions.md` (kept outside the repo) |
+| Demo video "under 5 minutes", public on YouTube | ❌ | not recorded — [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G2 |
+| "must function as depicted in the video" | ❌ | depends on the two rows above |
+| Category + bonus selections with supporting materials | ✅ | this document and the README's Atlassian surface table |
+| "Explanation of how the project meets the technology requirement" | ✅ | this document, §Platform and category |
+| All materials in English | ✅ | every document in `docs/`, every UI string in `src/frontend/` |
+| Devpost form complete before Dec 22, 2026 12:00 pm PT | ❌ | not submitted |
+
+## Bonus tracks
+
+Only one Bonus Prize is winnable per submission; three are qualified on module evidence.
+
+| Track | Requirement (from the page) | Status | Where |
+| --- | --- | --- | --- |
+| Best Agents — Rovo/Assignable agents | "`rovo:agent` module, `rovo:agentConnector`, or reusable `rovo:skill`/`rovo:action` modules other agents invoke as tools" | ✅ | `rovo:agent` `so-capture-agent` with the committed prompt [`src/agent/capture-prompt.md`](../src/agent/capture-prompt.md), plus three `action` modules — `check-commitment`, `propose-commitment`, `record-override` — which other agents can invoke as tools |
+| Best app with Atlassian MCP | "a Forge app exposing an MCP server" | ✅ | `rovo:mcp` `so-mcp`, exposing `check_commitment`. `record-override` is deliberately **not** exposed — asserted by `tests/architecture.spec.ts` ("the MCP surface never exposes record-override"), because a remote caller should not be able to grant itself a bypass |
+| Best apps with Teamwork Graph integration | "connects data into the graph and/or consumes data from the TWG API" | ✅ | `graph:connector` `so-graph-mirror` pushes confirmed decisions as `atlassian:document` objects — [`src/connector/mirror.ts`](../src/connector/mirror.ts), [`tests/connector.spec.ts`](../tests/connector.spec.ts). The **write** path was chosen because it is GA; the read API was still in Preview as of 11 Nov 2026, so building on it would have put the track's qualification behind an access gate |
+| Best Marketplace published app | "published to the Marketplace or submitted for listing" | ❌ | not submitted. Optional, and off the critical path since B1–B3 already qualify |
+
+## Rules that bind the entry
+
+| Rule | Status | Where |
+| --- | --- | --- |
+| Originality — "newly created during the submission period" | ✅ | submission period opened Oct 27, 2026; first commit **2026-11-08**. Verify: `git log --reverse --date=iso --format='%ad %s' \| head -1` |
+| Sole original work; no sponsor support | ✅ | single-author history; `git log --format='%an' \| sort -u` |
+| No infringing third-party material | ✅ | no bundled fonts, images or audio: `git ls-files \| grep -Ei '\.(png\|jpg\|ttf\|woff\|mp3\|mp4)$'` returns nothing. The one icon, [`src/agent/icon.svg`](../src/agent/icon.svg), is original. Full accounting in [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) |
+| No malware | ✅ | no network egress outside `@forge/*`; no `eval`, no dynamic `import()` of remote code, no shell execution anywhere in `src/` |
+| Open source not required; licence permitted | ✅ | Apache-2.0 at repo root — [`../LICENSE`](../LICENSE) |
+| Entrant retains IP; sponsor gets a judging licence | ✅ | Apache-2.0 grants more than the judging licence requires; ownership is retained |
+| Winner verification within 10 business days if requested | ✅ | understood; no repo action |
+
+## What a reviewer should distrust
+
+Stated plainly, because a submission that claims everything is verified is harder to believe:
+
+- **No result in this repo comes from a live Atlassian site.** All 15 recorded cases run the real
+  resolver, matcher, verdict and receipt code against a seeded store with the Forge platform calls
+  mocked. Mocked platform calls are a weaker claim than a live install, and the honest reading of
+  `docs/RESULTS.md` is "the engine is correct", not "the app is proven in production".
+- **The permission filter is tested against a mocked `@forge/api`.** Its definitive-no / inconclusive
+  distinction is asserted in tests, not observed against real Jira permission responses.
+- **The Teamwork Graph mirror has never been accepted by the real graph.** The object shape and the
+  connector contract are tested; the round trip is not.
