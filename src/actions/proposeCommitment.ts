@@ -50,7 +50,10 @@ function commentText(comment: JiraComment): string {
 
 export async function proposeCommitment(
   payload: ProposeInput,
-  context: { accountId?: string }
+  // siteUrl is read below to build the evidence link. It is declared here
+  // rather than cast in at the use site: the signature should say what the
+  // function reads.
+  context: { accountId?: string; siteUrl?: string }
 ): Promise<ProposeResult> {
   const issueKey = payload?.issueKey?.trim();
   if (!issueKey) {
@@ -106,9 +109,7 @@ export async function proposeCommitment(
     return { ok: false, error: 'no_decision', message: String(e) };
   }
 
-  const evidenceUrl = await getSiteBaseUrl(
-    (context as { siteUrl?: string }).siteUrl
-  ).then((base) => (base ? `${base}/browse/${issueKey}` : `jira-issue:${issueKey}`));
+  const evidenceUrl = await getSiteBaseUrl(context.siteUrl).then((base) => (base ? `${base}/browse/${issueKey}` : `jira-issue:${issueKey}`));
   const evidence = [evidenceUrl];
   let record: Commitment;
   try {

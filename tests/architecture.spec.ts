@@ -81,6 +81,21 @@ describe('architecture guard — enforceable by inspection', () => {
     expect(resolveImports.some((i) => i.includes('@forge/llm') || i.includes('assist/'))).toBe(false);
   });
 
+  // B6 in SYSTEM_CARD.md: the caller's free-text `intent` is accepted for the
+  // audit trail and never consulted by the decision. Stated as a boundary, so
+  // it is enforced here rather than trusted. Comments are stripped first — the
+  // rule is about code, and the files legitimately discuss the invariant in prose.
+  it('the decision never reads the caller intent string: no code in src/core touches it', () => {
+    const stripComments = (src: string) =>
+      src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    const offenders: string[] = [];
+    for (const f of files.filter((f) => relative(SRC, f).startsWith('core'))) {
+      const code = stripComments(readFileSync(f, 'utf8'));
+      if (/\bintent\b/.test(code)) offenders.push(relative(SRC, f));
+    }
+    expect(offenders, 'src/core must not reference intent in code').toEqual([]);
+  });
+
   it('the MCP surface never exposes record-override', () => {
     const manifest = readFileSync(join(ROOT, 'manifest.yml'), 'utf8');
     const mcp = manifest.slice(manifest.indexOf('rovo:mcp:'), manifest.indexOf('jira:workflowValidator:'));

@@ -237,7 +237,7 @@ resolver.define('proposeFromThread', async ({ payload, context }) => {
   return proposeCommitment({ issueKey: String(payload?.issueKey || '') }, {
     accountId: ctx.accountId,
     siteUrl: ctx.siteUrl,
-  } as never);
+  });
 });
 
 // ── Console ────────────────────────────────────────────────────────────────
