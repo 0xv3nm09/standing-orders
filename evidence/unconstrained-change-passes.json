@@ -1,0 +1,51 @@
+{
+  "id": "unconstrained-change-passes",
+  "group": "engine",
+  "title": "An unconstrained change passes",
+  "proves": "The gate is not a blanket refusal",
+  "expected": "allow",
+  "got": "allow",
+  "why_expected": "Guards against a blanket-refusal gate. A gate that blocks everything is useless and would still score 'no false allows'.",
+  "receipt": {
+    "schema": "standing-orders/receipt@1",
+    "checkedAt": "2026-12-08T19:57:40.595Z",
+    "verdict": "allow",
+    "advisory": false,
+    "selectors": [
+      "repo:unrelated-repo"
+    ],
+    "binding": [],
+    "unresolved": [],
+    "trace": [
+      {
+        "step": "context",
+        "detail": "repo:unrelated-repo @ 2026-12-08"
+      },
+      {
+        "step": "index",
+        "detail": "2 keys → 0 candidate ids"
+      },
+      {
+        "step": "records",
+        "detail": "0 loaded"
+      },
+      {
+        "step": "permissions",
+        "detail": "0/0 visible"
+      },
+      {
+        "step": "ignored",
+        "detail": "0 draft/retired"
+      },
+      {
+        "step": "binding",
+        "detail": "none"
+      },
+      {
+        "step": "citation",
+        "detail": "none"
+      }
+    ]
+  },
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

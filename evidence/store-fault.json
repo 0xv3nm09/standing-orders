@@ -1,0 +1,10 @@
+{
+  "id": "store-fault",
+  "group": "failure",
+  "fault": "index_read",
+  "expected": "unavailable",
+  "got": "unavailable",
+  "reason": "store_read_failed",
+  "why_expected": "An unreadable store must never produce allow. A gate that fails open under load manufactures false confidence exactly when the system is stressed.",
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

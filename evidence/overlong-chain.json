@@ -1,0 +1,58 @@
+{
+  "id": "overlong-chain",
+  "group": "invariant",
+  "state": "chain_13",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "Past the hop cap the walk is surfaced as unresolved, never silently truncated; the head still binds.",
+  "binding": [
+    "C12"
+  ],
+  "unresolved": [
+    "C0",
+    "C1"
+  ],
+  "dropped": [
+    {
+      "id": "C10",
+      "reason": "superseded"
+    },
+    {
+      "id": "C11",
+      "reason": "superseded"
+    },
+    {
+      "id": "C2",
+      "reason": "superseded"
+    },
+    {
+      "id": "C3",
+      "reason": "superseded"
+    },
+    {
+      "id": "C4",
+      "reason": "superseded"
+    },
+    {
+      "id": "C5",
+      "reason": "superseded"
+    },
+    {
+      "id": "C6",
+      "reason": "superseded"
+    },
+    {
+      "id": "C7",
+      "reason": "superseded"
+    },
+    {
+      "id": "C8",
+      "reason": "superseded"
+    },
+    {
+      "id": "C9",
+      "reason": "superseded"
+    }
+  ],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

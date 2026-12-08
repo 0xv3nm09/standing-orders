@@ -1,0 +1,16 @@
+{
+  "id": "corrupt-draft-successor",
+  "group": "invariant",
+  "state": "draft_successor",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "A half-finished supersession: the old record marked, the replacement never confirmed. Must fail closed.",
+  "binding": [
+    "A"
+  ],
+  "unresolved": [
+    "A"
+  ],
+  "dropped": [],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

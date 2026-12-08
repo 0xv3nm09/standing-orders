@@ -1,0 +1,16 @@
+{
+  "id": "corrupt-retired-successor",
+  "group": "invariant",
+  "state": "retired_successor",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "Same shape as above with a retired successor — the gap must not open.",
+  "binding": [
+    "A"
+  ],
+  "unresolved": [
+    "A"
+  ],
+  "dropped": [],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

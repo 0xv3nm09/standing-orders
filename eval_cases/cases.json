@@ -1,0 +1,55 @@
+{
+  "//": "Hand-authored expectations. Version-controlled and committed BEFORE any run, so a benchmark can only ever be scored against a commitment made in advance. Never machine-edited — results live in eval_results/latest.json.",
+  "//format": "JSON rather than YAML: the project has no YAML dependency and adding one for the case library would be a new failure surface for no gain. Deviation recorded in REPO-SPEC.md §2.3.",
+
+  "engine_cases": [
+    { "name": "blocked-by-june-decision", "scenario": "blocked",
+      "expected_verdict": "block", "expected_citation": "CMT-0007",
+      "why": "The product's core moment. A context the seed binds must cite a named owner and a date — provenance, not a bare refusal." },
+    { "name": "unconstrained-change-passes", "scenario": "allowed",
+      "expected_verdict": "allow", "expected_citation": null,
+      "why": "Guards against a blanket-refusal gate. A gate that blocks everything is useless and would still score 'no false allows'." },
+    { "name": "superseded-no-longer-binds", "scenario": "superseded",
+      "expected_verdict": "block", "expected_citation": null,
+      "why": "The replaced record must be dropped from the binding set while staying readable. The trace must show the drop." },
+    { "name": "narrowest-scope-cited", "scenario": "narrowest",
+      "expected_verdict": "block", "expected_citation": null,
+      "why": "When several decisions bind, the citation rule is narrowest-scope-wins; component beats project." }
+  ],
+
+  "invariant_cases": [
+    { "name": "healthy-active", "state": "healthy",
+      "expected_verdict": "block", "expected_unresolved": 0,
+      "why": "Baseline: a single active commitment binds." },
+    { "name": "proper-supersession", "state": "superseded_active",
+      "expected_verdict": "block", "expected_unresolved": 0,
+      "why": "The successor binds, the predecessor is dropped cleanly — no anomaly reported." },
+    { "name": "corrupt-cycle", "state": "cycle",
+      "expected_verdict": "block", "expected_unresolved": 2,
+      "why": "THE failure this project exists to prevent. A→B→A must not empty the binding set; dropping both would silently revoke a constraint and return allow." },
+    { "name": "corrupt-dangling", "state": "dangling",
+      "expected_verdict": "block", "expected_unresolved": 1,
+      "why": "A pointer to a record that does not exist must keep the old constraint binding, not vacate it." },
+    { "name": "corrupt-draft-successor", "state": "draft_successor",
+      "expected_verdict": "block", "expected_unresolved": 1,
+      "why": "A half-finished supersession: the old record marked, the replacement never confirmed. Must fail closed." },
+    { "name": "corrupt-retired-successor", "state": "retired_successor",
+      "expected_verdict": "block", "expected_unresolved": 1,
+      "why": "Same shape as above with a retired successor — the gap must not open." },
+    { "name": "future-replacement-no-gap", "state": "future_successor",
+      "expected_verdict": "block", "expected_unresolved": 1,
+      "why": "If the replacement is not yet effective, naive logic leaves a window where neither binds. There must be no window." },
+    { "name": "overlong-chain", "state": "chain_13",
+      "expected_verdict": "block", "expected_unresolved": 2,
+      "why": "Past the hop cap the walk is surfaced as unresolved, never silently truncated; the head still binds." }
+  ],
+
+  "failure_mode_cases": [
+    { "name": "store-fault", "fault": "index_read",
+      "expected_verdict": "unavailable", "expected_reason": "store_read_failed",
+      "why": "An unreadable store must never produce allow. A gate that fails open under load manufactures false confidence exactly when the system is stressed." },
+    { "name": "identity-unverified", "fault": "no_account_id",
+      "expected_verdict": "unavailable", "expected_reason": "bad_request",
+      "why": "With no verified caller the permission filter cannot run, so nothing can be proven visible. Refuse rather than guess." }
+  ]
+}

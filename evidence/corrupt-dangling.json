@@ -1,0 +1,16 @@
+{
+  "id": "corrupt-dangling",
+  "group": "invariant",
+  "state": "dangling",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "A pointer to a record that does not exist must keep the old constraint binding, not vacate it.",
+  "binding": [
+    "A"
+  ],
+  "unresolved": [
+    "A"
+  ],
+  "dropped": [],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

@@ -1,0 +1,118 @@
+{
+  "id": "blocked-by-june-decision",
+  "group": "engine",
+  "title": "An agent is blocked by a decision made in June",
+  "proves": "Provenance: the refusal names a person and a date",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "The product's core moment. A context the seed binds must cite a named owner and a date — provenance, not a bare refusal.",
+  "receipt": {
+    "schema": "standing-orders/receipt@1",
+    "checkedAt": "2026-12-08T19:57:40.591Z",
+    "verdict": "block",
+    "advisory": false,
+    "selectors": [
+      "SHIP-4"
+    ],
+    "citing": {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "displayId": "CMT-0007",
+      "kind": "decision",
+      "statement": "Payments writes go through the ledger service only.",
+      "owner": "installer",
+      "effective_from": "2026-06-21",
+      "evidence": [
+        "https://site.atlassian.net/browse/SHIP-18"
+      ],
+      "scope": [
+        "project:SHIP",
+        "component:payments"
+      ],
+      "review_by": "2026-10-01"
+    },
+    "binding": [
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "displayId": "CMT-0011",
+        "kind": "decision",
+        "statement": "Event bus publishing is allowed only for services the platform team owns.",
+        "owner": "installer",
+        "effective_from": "2026-09-15",
+        "evidence": [
+          "https://site.atlassian.net/browse/SHIP-20"
+        ],
+        "scope": [
+          "project:SHIP"
+        ],
+        "review_by": "2027-01-15"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "displayId": "CMT-0007",
+        "kind": "decision",
+        "statement": "Payments writes go through the ledger service only.",
+        "owner": "installer",
+        "effective_from": "2026-06-21",
+        "evidence": [
+          "https://site.atlassian.net/browse/SHIP-18"
+        ],
+        "scope": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "review_by": "2026-10-01"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "displayId": "CMT-0009",
+        "kind": "decision",
+        "statement": "All new APIs are JSON first; XML endpoints stay read-only.",
+        "owner": "installer",
+        "effective_from": "2026-05-30",
+        "evidence": [
+          "https://site.atlassian.net/browse/SHIP-14"
+        ],
+        "scope": [
+          "project:SHIP"
+        ],
+        "review_by": null
+      }
+    ],
+    "unresolved": [],
+    "trace": [
+      {
+        "step": "context",
+        "detail": "project:SHIP, component:payments @ 2026-12-08"
+      },
+      {
+        "step": "index",
+        "detail": "3 keys → 5 candidate ids"
+      },
+      {
+        "step": "records",
+        "detail": "5 loaded"
+      },
+      {
+        "step": "permissions",
+        "detail": "5/5 visible"
+      },
+      {
+        "step": "ignored",
+        "detail": "0 draft/retired"
+      },
+      {
+        "step": "dropped",
+        "detail": "superseded: 00000000-0000-4000-8000-000000000003, 00000000-0000-4000-8000-000000000005"
+      },
+      {
+        "step": "binding",
+        "detail": "00000000-0000-4000-8000-000000000011, 00000000-0000-4000-8000-000000000007, 00000000-0000-4000-8000-000000000009"
+      },
+      {
+        "step": "citation",
+        "detail": "CMT-0007 (narrowest scope of 3)"
+      }
+    ]
+  },
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

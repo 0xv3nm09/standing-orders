@@ -1,0 +1,10 @@
+{
+  "id": "identity-unverified",
+  "group": "failure",
+  "fault": "no_account_id",
+  "expected": "unavailable",
+  "got": "unavailable",
+  "reason": "bad_request",
+  "why_expected": "With no verified caller the permission filter cannot run, so nothing can be proven visible. Refuse rather than guess.",
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

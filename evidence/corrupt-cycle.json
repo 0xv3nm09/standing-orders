@@ -1,0 +1,18 @@
+{
+  "id": "corrupt-cycle",
+  "group": "invariant",
+  "state": "cycle",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "THE failure this project exists to prevent. A→B→A must not empty the binding set; dropping both would silently revoke a constraint and return allow.",
+  "binding": [
+    "A",
+    "B"
+  ],
+  "unresolved": [
+    "A",
+    "B"
+  ],
+  "dropped": [],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

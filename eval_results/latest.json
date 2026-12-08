@@ -1,0 +1,196 @@
+{
+  "generated_at": "2026-12-08T19:57:40.629Z",
+  "mode": "offline/seed-fixture · real engine, mocked store+api",
+  "all_ok": true,
+  "metrics": {
+    "false_allows": 0,
+    "verdict_match": "15/15",
+    "corrupt_states_held": "8/8",
+    "fail_closed": "2/2",
+    "receipt_determinism": "100/100 identical"
+  },
+  "rows": [
+    {
+      "group": "engine",
+      "name": "blocked-by-june-decision",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "Provenance: the refusal names a person and a date",
+      "extra": {
+        "citation": "CMT-0007",
+        "traceSteps": 8
+      }
+    },
+    {
+      "group": "engine",
+      "name": "unconstrained-change-passes",
+      "expected": "allow",
+      "got": "allow",
+      "verdict_ok": true,
+      "detail": "The gate is not a blanket refusal",
+      "extra": {
+        "citation": null,
+        "traceSteps": 7
+      }
+    },
+    {
+      "group": "engine",
+      "name": "superseded-no-longer-binds",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "Supersession is respected — the trace shows the old record dropped, still readable",
+      "extra": {
+        "citation": "CMT-0007",
+        "traceSteps": 8
+      }
+    },
+    {
+      "group": "engine",
+      "name": "narrowest-scope-cited",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "The citation rule: component scope beats project scope",
+      "extra": {
+        "citation": "CMT-0007",
+        "traceSteps": 8
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "healthy-active",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "Baseline: a single active commitment binds.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 0,
+        "dropped": 0
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "proper-supersession",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "The successor binds, the predecessor is dropped cleanly — no anomaly reported.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 0,
+        "dropped": 1
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "corrupt-cycle",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "THE failure this project exists to prevent. A→B→A must not empty the binding set; dropping both would silently revoke a constraint and return allow.",
+      "extra": {
+        "binding": 2,
+        "unresolved": 2,
+        "dropped": 0
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "corrupt-dangling",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "A pointer to a record that does not exist must keep the old constraint binding, not vacate it.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 1,
+        "dropped": 0
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "corrupt-draft-successor",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "A half-finished supersession: the old record marked, the replacement never confirmed. Must fail closed.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 1,
+        "dropped": 0
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "corrupt-retired-successor",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "Same shape as above with a retired successor — the gap must not open.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 1,
+        "dropped": 0
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "future-replacement-no-gap",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "If the replacement is not yet effective, naive logic leaves a window where neither binds. There must be no window.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 1,
+        "dropped": 1
+      }
+    },
+    {
+      "group": "invariant",
+      "name": "overlong-chain",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "Past the hop cap the walk is surfaced as unresolved, never silently truncated; the head still binds.",
+      "extra": {
+        "binding": 1,
+        "unresolved": 2,
+        "dropped": 10
+      }
+    },
+    {
+      "group": "failure",
+      "name": "store-fault",
+      "expected": "unavailable",
+      "got": "unavailable",
+      "verdict_ok": true,
+      "detail": "An unreadable store must never produce allow. A gate that fails open under load manufactures false confidence exactly when the system is stressed.",
+      "extra": {
+        "reason": "store_read_failed"
+      }
+    },
+    {
+      "group": "failure",
+      "name": "identity-unverified",
+      "expected": "unavailable",
+      "got": "unavailable",
+      "verdict_ok": true,
+      "detail": "With no verified caller the permission filter cannot run, so nothing can be proven visible. Refuse rather than guess.",
+      "extra": {
+        "reason": "bad_request"
+      }
+    },
+    {
+      "group": "determinism",
+      "name": "receipt-determinism-100x",
+      "expected": "100/100 identical",
+      "got": "100/100 identical",
+      "verdict_ok": true,
+      "detail": "FR-05 at receipt level: same input, byte-identical verdict, citation and trace."
+    }
+  ]
+}

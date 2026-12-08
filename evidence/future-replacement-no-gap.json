@@ -1,0 +1,21 @@
+{
+  "id": "future-replacement-no-gap",
+  "group": "invariant",
+  "state": "future_successor",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "If the replacement is not yet effective, naive logic leaves a window where neither binds. There must be no window.",
+  "binding": [
+    "A"
+  ],
+  "unresolved": [
+    "A"
+  ],
+  "dropped": [
+    {
+      "id": "B",
+      "reason": "not_effective"
+    }
+  ],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

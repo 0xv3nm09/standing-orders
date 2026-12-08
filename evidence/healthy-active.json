@@ -1,0 +1,14 @@
+{
+  "id": "healthy-active",
+  "group": "invariant",
+  "state": "healthy",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "Baseline: a single active commitment binds.",
+  "binding": [
+    "A"
+  ],
+  "unresolved": [],
+  "dropped": [],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}

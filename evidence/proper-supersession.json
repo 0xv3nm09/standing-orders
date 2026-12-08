@@ -1,0 +1,19 @@
+{
+  "id": "proper-supersession",
+  "group": "invariant",
+  "state": "superseded_active",
+  "expected": "block",
+  "got": "block",
+  "why_expected": "The successor binds, the predecessor is dropped cleanly — no anomaly reported.",
+  "binding": [
+    "B"
+  ],
+  "unresolved": [],
+  "dropped": [
+    {
+      "id": "A",
+      "reason": "superseded"
+    }
+  ],
+  "ranAt": "2026-12-08T19:57:40.629Z"
+}
