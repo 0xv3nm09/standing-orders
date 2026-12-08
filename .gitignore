@@ -7,3 +7,7 @@ coverage/
 # Forge CLI local state, if any lands here
 .forge/
 dist/
+
+# built demo snapshot (scripts/build_site.mjs); CI rebuilds it for Pages
+_site/
+_site.broken/

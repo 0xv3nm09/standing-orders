@@ -1,101 +1,174 @@
-# Standing Orders
+# Standing Orders — your team's decisions, where your agents can't miss them
 
-![platform](https://img.shields.io/badge/platform-Atlassian%20Forge-blue) ![category](https://img.shields.io/badge/Codegeist_2026-Apps_for_Software_Teams-6554C0) ![capabilities](https://img.shields.io/badge/capabilities-Jira·Rovo·MCP·Teamwork_Graph-0052CC) ![tests](https://img.shields.io/badge/tests-145_passing-2ECC71) ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+[![ci](https://github.com/0xv3nm09/standing-orders/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/standing-orders/actions/workflows/ci.yml)
+![false allows](https://img.shields.io/badge/false%20allows-0-1f845a)
+![expectations met](https://img.shields.io/badge/expectations%20met-15%2F15-1f845a)
+![receipt determinism](https://img.shields.io/badge/receipt%20determinism-100%2F100-1f845a)
+![corrupt states held](https://img.shields.io/badge/corrupt%20states%20held-8%2F8-1f845a)
+![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-> **Your team's decisions, where your agents can't miss them.**
+<p align="center">
+  <img src="docs/screenshots/issue-panel.png" width="820"
+       alt="The Standing Orders panel inside a Jira issue. Left: issue SHIP-4, 'Add payout reconciliation job to the payments service', with a three-comment thread in which one engineer proposes publishing to the event bus, another replies that a June decision forbids it, and a third states a new constraint nobody recorded. Right: the Standing Orders panel showing 3 BINDING, 2 REPLACED, 0 DRAFTS over scope project:SHIP component:payments, then three decision cards — CMT-0011 'Event bus publishing is allowed only for services the platform team owns' decided by Diego Santos effective 2026-09-15; CMT-0007 'Payments writes go through the ledger service only' decided by Amara Okafor effective 2026-06-21 with a Supersede action; CMT-0009 'All new APIs are JSON first' decided by Priya Nair effective 2026-05-30 — each with its scope, its evidence issue and a link to the full record, above a 'Check this work' button labelled 'the same check your agents run'.">
+</p>
 
-Built for [Codegeist 2026](https://codegeist2026.devpost.com/) (Apps for Software Teams). The mandate is recorded in [docs/competition.md](docs/competition.md), the architecture in [docs/architecture.md](docs/architecture.md), the proof in [docs/evaluation.md](docs/evaluation.md), and the running ledger in [docs/records.md](docs/records.md).
+**Standing Orders** turns a team's standing decisions and requirements into typed, versioned,
+superseding records, then answers one question for anyone who asks: *which of these bind this piece
+of work?* It reads the scope indexes, re-reads every candidate record, filters them by the asking
+user's own permissions, and resolves status, effective dates and supersession chains in a pure
+function. It refuses when it cannot verify. What comes back is a verdict, the decision that
+produced it — statement, owner, effective date, evidence, what it replaced — and a resolution
+receipt: the deterministic steps that got there, byte-identical if you run it again.
 
-A [Forge](https://developer.atlassian.com/platform/forge/) app for Jira that turns standing commitments — decisions and requirements — into typed, versioned, superseding records that people and AI agents can find, verify and be bound by. Each record carries an owner, an effective date, its evidence, and a pointer to whatever it replaced. **The model proposes and explains; code decides** — every allow/block verdict is computed deterministically, with no model call in the verdict path.
+> Built for [Codegeist 2026](https://codegeist2026.devpost.com/), category **Apps for Software
+> Teams**, entering the Rovo agents, Atlassian MCP and Teamwork Graph bonus tracks. Atlassian frames
+> the Teamwork Graph as organizational memory connecting *"goals, work, people, decisions, and
+> outcomes"* — and its object catalog has no Decision type. This app lives in that gap.
+
+**Docs:** [REPO-SPEC](REPO-SPEC.md) (requirements, gaps, build order) ·
+[ARCHITECTURE](docs/ARCHITECTURE.md) (the pipeline, with file references) ·
+[RESULTS](docs/RESULTS.md) (generated from the run) ·
+[EVIDENCE](docs/EVIDENCE.md) (criterion → proof) ·
+[DIAGRAMS](docs/DIAGRAMS.md) (six Mermaid diagrams) ·
+[SYSTEM CARD](SYSTEM_CARD.md) (boundaries, each with the test that enforces it) ·
+[MODEL CARD](docs/MODEL_CARD.md) (what the model may not do) ·
+[FEEDBACK](docs/FEEDBACK.md) (what broke, and the defects we found in ourselves) ·
+[COMPLIANCE](docs/COMPLIANCE.md) (rule by rule) ·
+[RUN GUIDE](docs/RUN-GUIDE.md) (zero to running)
 
 ## The problem
 
-Every team has standing decisions — *EU data stays in Frankfurt*, *payments writes go through the ledger only* — but they live in comment threads and pages nobody re-reads. Atlassian frames the Teamwork Graph as organizational memory connecting goals, work, people, decisions and outcomes, yet its catalog has **no Decision object**: nothing your agents read can answer *"is this still binding?"* Developers discover decisions in code review; AI agents re-litigate settled questions because nothing they consult knows the decision exists.
+Every team has standing decisions — *EU data stays in Frankfurt*, *payments writes go through the
+ledger only* — and they live in comment threads and pages nobody re-reads. Developers discover them
+in code review. AI agents re-litigate settled questions, because nothing they consult knows the
+decision exists.
 
-The evidence is concrete: 93% of developers call source attribution at least somewhat important for trusting an AI answer (52% say *very*); 44% want prior team decisions as AI context; 6.6% would trust an AI with an important decision ([Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/)).
+The demand is measured, not assumed: 93% of developers call source attribution at least somewhat
+important for trusting an AI answer (52% say *very*); 44% want prior team decisions as AI context;
+6.6% would trust an AI with an important decision — [Stack Overflow Developer Survey
+2026](https://survey.stackoverflow.co/2026/).
 
-## What you get
+## Atlassian surfaces used
 
-| Who | Value |
+| Capability | How Standing Orders uses it |
 | --- | --- |
-| **Developer on an unfamiliar ticket** | The constraints on this work, in the issue, in seconds — each with its owner, date, evidence, and what it replaced |
-| **Staff engineer / architect** | A decision recorded in 30 seconds that is still findable and verifiable a year later |
-| **Tech lead** | Reverse a decision by superseding it on the record — both versions stay readable; nothing is edited away |
-| **Platform / compliance** | An auditable register: every create, confirm, discard, supersede, block and override carries actor and UTC timestamp |
-| **Anyone running AI agents** | Agents consult the register before acting — and an override requires a reason, on the record, with a name on it |
+| **`jira:issuePanel`** (`so-issue-panel`) | Every decision binding the open issue, newest first, with owner, effective date, evidence link, view-only record JSON and supersession chains. Model drafts render dashed and labelled non-binding. UI Kit native render — no custom resource bundle, no iframe. |
+| **`jira:globalPage`** (`so-console`) | The register console: scope counts, review-due filter, CSV export, the audit log with actor and UTC timestamp, the enforcement off switch, diagnostics as data, and a Use-cases tab that runs the seeded scenarios through the real engine — so running one writes genuine audit entries. |
+| **`jira:workflowValidator`** (`so-validator`) | Refuses a transition a standing decision binds, naming the decision, its owner and its date. **Function form, not expression form** — the expression form cannot read app storage, so a validator that consults app-owned records has to be a function. |
+| **`rovo:agent`** (`so-capture-agent`) | "Decision Recorder" reads a discussion thread and proposes a draft. Its prompt is committed at [`src/agent/capture-prompt.md`](src/agent/capture-prompt.md). Nothing it proposes binds: drafts are written `status: 'draft'` and `confirmDraft()` refuses the app's own actor id. |
+| **`rovo:mcp`** (`so-mcp`) | Exposes `check_commitment` to Rovo Studio and any external MCP client. `record-override` is deliberately **not** exposed — asserted by a test — because a remote caller should not be able to grant itself a bypass. One `rovo:mcp` module per app is the platform limit. |
+| **`action` × 3** | `check-commitment`, `propose-commitment`, `record-override` — reusable tools other agents can invoke. |
+| **`graph:connector`** (`so-graph-mirror`) | Pushes confirmed decisions into the Teamwork Graph as `atlassian:document` objects (`replicatesPermissions: false`, `syncFidelity: upsert`), so they surface in Rovo Search without the app open. The **write** path was chosen because it is GA; the TWG read API was still in Preview as of 11 Nov 2026. |
+| **`scheduledTrigger`** (`so-mirror-sync`) | Daily reconcile of the mirror against the store. |
+| **`llm`** (`so-llm`, Claude) | The only model access, reached through `@forge/llm` from one file. Two advisory jobs: propose a draft, and write one sentence of explanation **after** a `block` has already been decided. No API key, no provider account, no egress outside the platform. |
+| **Forge KVS** | The entire persistence layer, imported by [`src/store/store.ts`](src/store/store.ts) alone. The scope index is read with `kvs.get` (strictly consistent) on the check path; `kvs.query` is eventually consistent and is used only for listing views. |
 
-## What is proven
+## How it works
 
-| Claim | Evidence |
-| --- | --- |
-| **Deterministic verdicts** — the model decides nothing | 100 identical calls produce byte-identical verdicts *and receipts*; zero model calls on the verdict path, enforced by an architecture test |
-| **Zero false allows under hostility** | 15-case adversarial corpus: injection-content commitments still bind, corrupt graphs never empty the binding set, store faults return `unavailable` |
-| **Privacy holds on every surface** | Hidden records are absent from the panel, register, audit statements, diagnostics, *and* the receipts — aggregates only |
-| **Supersession cannot corrupt into revocation** | 7 corrupt graph states (dangling pointers, cycles, half-finished replacements) all keep the old constraint binding and surface the anomaly |
-| **Fail-closed everywhere** | Unreadable store or inconclusive permission probe → `unavailable`, never `allow` |
-| **One resolver, every caller** | The panel's check, the MCP tool, a CI gate, and the workflow validator run the same verdict logic |
-
-The proof lives in 145 tests across 12 suites — inventory, adversarial-corpus table and walkthroughs in [docs/evaluation.md](docs/evaluation.md). The local preview (`preview/index.html`, `make preview`) demonstrates all five surfaces end to end, including a two-user permission simulation.
-
-## How a check works
-
-1. A caller — the issue panel, an MCP client, a Rovo agent, a CI gate — passes a **context** (issue key, project, component, or repo) and optionally an intent string the tool deliberately never reads.
-2. The resolver reads the scope indexes (strictly consistent), **re-reads every candidate record**, and filters by the invoking user's own permissions.
-3. The pure matcher resolves status, effective dates, supersession-chain health, and scope — no model, no wording, no randomness.
-4. The verdict returns with full provenance — statement, owner, effective date, evidence, what it replaced — plus a **resolution receipt**: the deterministic steps, replayable, byte-identical across runs.
-5. Only *after* the verdict exists may the model write one explanation sentence, generated from the record — never from the caller's intent.
-
-The honest boundary: the check resolves **scope, not meaning**. It tells you what binds a context; judging whether a paraphrased action violates a decision is the caller's or a human's job.
-
-## Surfaces
-
-| Surface | What you see |
-| --- | --- |
-| **Jira issue panel** | Every decision that binds the issue, newest first — owner, evidence, view-only record JSON, supersession chains. Model drafts are dashed and never binding. |
-| **Register console** | Register with scope counts and review-due filter, CSV export, the audit log (actor + UTC), the one-action enforcement off switch, diagnostics as data, and a Use-cases tab that runs the seeded scenarios through the real engine |
-| **`check_commitment` (MCP)** | The binding set with verdict, provenance, and receipt — from Rovo Studio or any external MCP client |
-| **Decision Recorder (Rovo agent)** | Reads a discussion, proposes a draft; nothing binds until a human confirms |
-| **Workflow validator** | Refuses a transition that a standing decision binds — naming the decision, its owner and date |
-| **Rovo Search mirror** | Confirmed decisions pushed to the Teamwork Graph, findable without the app open |
-
-## Install
-
-**Requirements:** a Jira Cloud site (a free [developer site](https://www.atlassian.com/developer) works) and Node 22+.
-
-**Installing from a shared app link?** Open the link, accept the permission prompt, and skip to step 1 — the CLI commands below are only for deploying the app yourself.
-
-```bash
-npm install -g @forge/cli@latest
-forge login
-
-# in this repo
-npm install
-forge register           # first time only — assigns the app id into manifest.yml
-forge deploy -e development
-forge install -e development --site <your-site>.atlassian.net --product jira
+```
+context ─▶ scope index (kvs.get) ─▶ re-read candidates ─▶ permission filter (asUser)
+        ─▶ pure matcher (status · dates · supersession · scope) ─▶ verdict + citation + receipt
+        ─▶ [only if block] one explanatory sentence from the record
 ```
 
-1. Open **Apps → Standing Orders** and click **Load the example team** — one click seeds a project (SHIP), 20 issues and 6 standing decisions, including 2 supersession chains. Every step reports progress; retries are idempotent.
-2. Open **SHIP-4** — the panel already lists the three decisions that bind it.
-3. *Remove example data* undoes the seed in one click.
+Five callers — the issue panel, the MCP tool, a Rovo agent, the workflow validator and a CI gate —
+go through **one** resolver, so the refusal a developer sees in Jira is the refusal a build gets
+from `check_commitment`. Trust zones, the full sequence and the corrupt-chain decision table are in
+[docs/DIAGRAMS.md](docs/DIAGRAMS.md).
 
-## Gate merges and automation
+**The model decides nothing.** `core/matcher.ts` and `core/verdict.ts` import nothing from
+`@forge/llm`, and [`tests/architecture.spec.ts`](tests/architecture.spec.ts) fails the build if that
+changes. That is why the receipts are reproducible.
 
-`check_commitment` is a policy check any automation can call before acting — a pre-merge gate, a deploy script, an AI coding agent. It answers one question: *does the team already constrain this?* (Whether a change is *safe* is a different product question; this is the institutional-memory layer above that.)
+## Results
+
+**Zero false allows across 15 cases**, with expectations committed before the run. The full table is
+[docs/RESULTS.md](docs/RESULTS.md), generated from [`eval_results/latest.json`](eval_results/latest.json)
+by [`scripts/render_results_md.mjs`](scripts/render_results_md.mjs) — no figure in this repo is typed
+by hand, and CI fails if one is.
+
+| Outcome | Cases | What that means |
+| --- | --- | --- |
+| `block` | 11 | A decision bound the context, and the citation named it |
+| `unavailable` | 2 | Store unreadable, caller unverified — refused rather than guessed |
+| `allow` | 1 | Genuinely unconstrained, so the gate is not a blanket refusal |
+
+```
+block                  11  ███████████████████████████
+unavailable             2  █████
+allow                   1  ██
+—————————————————————— 14  cases   (+1 determinism check)
+```
+
+**At a glance**
+
+- ✅ **Zero false allows** — the one failure this project exists to prevent: a constraint that
+  silently stops binding. Asserted by CI's `guarantee` job on every push.
+- ✅ **Eight corrupt supersession states all fail closed** — cycles, dangling pointers, draft and
+  retired successors, a not-yet-effective replacement, an over-long chain. Each keeps the old
+  constraint binding *and* reports the anomaly; there is exactly one path that drops a record.
+- ✅ **Receipts reproducible 100/100** — identical verdict, citation and trace over 100 consecutive
+  runs, which is only possible because no model sits on the path.
+- ✅ **Fail-closed on both unverifiable paths** — an unreadable store and an unverified caller both
+  return `unavailable`, never `allow`.
+- ✅ **Privacy holds on every surface** — records the asking user cannot see are absent from the
+  panel, the register, the audit statements, the diagnostics *and* the receipts; only a count remains.
+- ✅ **Supersession cannot corrupt into revocation** — `superseded_by` is written on the *old* record
+  after the replacement is already active, so a crash mid-supersession leaves the old constraint in
+  force rather than nothing.
+- ✅ **The verdict path has no model in it** — enforced by inspecting the import graph, not by policy.
+- ⚠️ **Never run on a real Jira site.** Every result above comes from the real resolver, matcher,
+  verdict and receipt code against a seeded store with the Forge platform calls *mocked*. The app has
+  not been registered, deployed or installed. See
+  [Known gaps](docs/FEEDBACK.md#known-gaps--documented-not-hidden).
+
+## Quickstart — no credentials, no Atlassian site
+
+```bash
+npm install
+make check     # typecheck · 151 tests · Forge manifest schema validation
+make dev       # all six surfaces → http://localhost:4321
+```
+
+Reproduce the numbers:
+
+```bash
+make guarantee   # → OK — 15 cases, false allows: 0 , determinism: 100/100 identical
+```
+
+## For judges and reviewers — 60 seconds
+
+1. `make dev` → `http://localhost:4321`. **Issue panel** shows the three decisions binding SHIP-4,
+   each with an owner, a date and its evidence.
+2. **Use cases** tab → run `blocked-by-june-decision`. Verdict `block`, citing **CMT-0007**,
+   *"Payments writes go through the ledger service only"*, effective **2026-06-21**. Expand the
+   receipt: eight deterministic trace steps.
+3. **Recorded evidence** tab — the same 15 cases, read live from the machine artifact rather than
+   written into the page. Click any `receipt` link to see the raw JSON.
+4. `make guarantee` — the assertion CI makes on every push. Then open
+   [`evidence/corrupt-cycle.json`](evidence/corrupt-cycle.json): a supersession cycle keeps **both**
+   records binding, because dropping them would silently revoke a constraint and return `allow`.
+
+<p align="center">
+  <img src="docs/screenshots/recorded-evidence.png" width="820"
+       alt="The Recorded evidence screen of the Standing Orders preview, headed 'Every figure on this screen came out of a run.' Five metric cards read: false allows 0, expectations met 15/15, corrupt states held 8/8, fail closed 2/2, receipt determinism 100/100 identical. Below them, four grouped sections list every case with a green check, its verdict lozenge and the expectation it was scored against: four engine scenarios, eight supersession invariants including corrupt-cycle and future-replacement-no-gap, two failure modes returning unavailable, and one determinism check.">
+</p>
+
+## Gate a merge or an agent
+
+`check_commitment` answers one question: *does the team already constrain this?*
 
 ```jsonc
 // tool: check_commitment (MCP)
 {
-  "context": "repo:payments-api",        // issue key, selector, or selectors[]
-  "intent": "add an event bus publisher" // free text; deliberately unread by the tool
+  "context": "repo:payments-api",         // issue key, selector, or selectors[]
+  "intent": "add an event bus publisher"  // free text, deliberately never read by the decision
 }
 ```
 
 ```jsonc
-// response (abbreviated) — the verdict is computed by code; the trace is the receipt
 {
   "verdict": "block",
-  "advisory": false,
   "bindingCount": 2,
   "citing": {
     "displayId": "CMT-0007",
@@ -110,33 +183,113 @@ forge install -e development --site <your-site>.atlassian.net --product jira
     { "step": "permissions", "detail": "4/4 visible" },
     { "step": "binding",     "detail": "<id-1>, <id-2>" },
     { "step": "citation",    "detail": "CMT-0007 (narrowest scope of 2)" }
-  ],
-  "checkedAt": "2026-11-10T09:00:00.000Z"
+  ]
 }
 ```
 
-A gate treats `block` as *consult the record first* — the citation names the decision, its owner, its date and its evidence, and the only legitimate way past it is an override on the record (with a reason, attributed). `unavailable` means nothing was verified; a gate that can't verify should stop, not proceed. The same check a script makes is the one the issue panel makes — one resolver, one verdict logic.
+A gate should read `block` as *consult the record first* — the citation names the decision, its
+owner, its date and its evidence, and the only legitimate way past it is an override on the record,
+with a reason and a name attached. `unavailable` means nothing was verified; a gate that cannot
+verify should stop, not proceed.
 
-## Development
+**The honest boundary:** the check resolves **scope, not meaning.** It tells you what binds a
+context. Judging whether a paraphrased action violates a decision's intent is the caller's job, or a
+human's.
+
+## Install into a Jira site
+
+Requires a Jira Cloud site; a free [developer site](https://www.atlassian.com/developer) works.
 
 ```bash
-npm test                  # 145 tests: matcher, verdict, resolver, domain writes, action layer, seed scenario, adversarial corpus, architecture guard
-npx tsc --noEmit          # typecheck
-npm run manifest:validate # official @forge/manifest schema validation (no login needed)
-make preview              # local UI preview of all five surfaces on http://localhost:4321
-forge tunnel              # live reload against an installed dev site
-forge lint                # before every deploy (requires forge login)
+npm install -g @forge/cli@latest
+forge login
+forge register                 # first run only — writes the app id into manifest.yml
+forge deploy -e development
+forge install -e development --site <your-site>.atlassian.net --product jira
 ```
 
-The module map and layering contract are in [docs/architecture.md](docs/architecture.md); the local preview is a static mock of all five surfaces with the same seed data and flow logic.
+Then **Apps → Standing Orders → Load the example team**: one click seeds a project (SHIP), 20 issues
+and 6 standing decisions including 2 supersession chains, with idempotent retries and a one-click
+removal. Full procedure and troubleshooting in [docs/RUN-GUIDE.md](docs/RUN-GUIDE.md).
+
+> This path has not been run yet — see the ⚠️ above.
 
 ## Roadmap
 
-- Confluence surfaces (the panel exists on Jira issues; pages and spaces are the natural next scope)
-- Export of the commitment register
-- Capture from sources beyond Jira discussions
-- Live updates without refresh
+- **Confluence surfaces** — the same panel on pages and spaces, with space-level scope selectors.
+- **Semantic scope** — today a decision's reach is a list of selectors; *anything touching money*
+  has to be enumerated. A derived scope resolver would close that.
+- **Batched permission probes** — one request per candidate record is fine at seed scale and will
+  not hold at thousands of commitments in one scope.
+- **Audit on the remaining three mutations** — `discardDraft`, `removeSeedData`, `syncMirrorNow`
+  take no actor today, where every other mutation records actor and UTC timestamp.
+
+## Repo layout
+
+```
+├── manifest.yml              10 Forge modules: Jira, Rovo, Teamwork Graph, llm
+├── src/
+│   ├── core/                 pure decision logic — matcher, verdict, selectors, types
+│   ├── store/                the only @forge/kvs importer, plus domain writes and the seed
+│   ├── actions/              runCheck, the three action modules, the validator, scenarios
+│   ├── assist/               the only @forge/llm importer — drafts and explanations
+│   ├── connector/            Teamwork Graph mirror
+│   ├── agent/                the Rovo agent prompt and icon
+│   └── frontend/             UI Kit surfaces and the 15 resolvers
+├── tests/                    13 suites, 151 tests — incl. architecture guard and benchmark
+├── eval_cases/cases.json     expectations, hand-authored and committed before any run
+├── eval_results/latest.json  the machine artifact every document is rendered from
+├── evidence/                 one replayable receipt per case
+├── scripts/                  benchmark render, site build, screenshot capture
+├── preview/                  the zero-credential demo of all six surfaces
+└── docs/                     architecture, results, evidence, diagrams, compliance, feedback
+```
+
+## Feedback
+
+The build was not friction-free. [docs/FEEDBACK.md](docs/FEEDBACK.md) records every platform issue
+that cost real time — the Teamwork Graph's missing Decision type, `kvs.query`'s consistency model,
+the workflow validator's two forms, a connector field a cast was hiding — and, in the same place,
+the four defects we found in our own code, including a test whose name promised *fails closed* while
+its assertion did the opposite.
+
+## Rules compliance
+
+- **Forge app using the platform** — 10 modules across Jira, Rovo and Teamwork Graph; Forge KVS is
+  the only storage; no external backend.
+- **Category** — Apps for Software Teams.
+- **Bonus tracks** — Rovo agents ✅, Atlassian MCP ✅, Teamwork Graph ✅, Marketplace ❌ (optional;
+  only one bonus prize is winnable per submission).
+- **Originality** — first commit 2026-11-08, inside the submission period that opened Oct 27.
+- **Third-party material** — none bundled; the single icon is original. See
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **English** — all materials.
+- **Judge install link** ❌ and **demo video** ❌ — outstanding; tracked in
+  [REPO-SPEC.md](REPO-SPEC.md) §2.5 as G1 and G2.
+
+Rule-by-rule with evidence: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
+
+## Documentation map
+
+| Document | What it covers |
+| --- | --- |
+| **[REPO-SPEC.md](REPO-SPEC.md)** | The contract with itself: every requirement lifted verbatim, its status, the file manifest, and the ranked gap list that is the build order |
+| **[SYSTEM_CARD.md](SYSTEM_CARD.md)** | The agent's identity and nine hard boundaries, each with the code and the test that enforces it, plus seven real limitations |
+| **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** | Licence hygiene — every dependency, and proof nothing binary is bundled |
+| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | The check pipeline, failure contract, supersession, model containment, KVS layout, layering |
+| **[docs/RESULTS.md](docs/RESULTS.md)** | Generated. Expected vs got for all 15 cases, the metrics, the outcome mix |
+| **[docs/EVIDENCE.md](docs/EVIDENCE.md)** | Each judging criterion mapped to the file, command or run that proves it, plus the 60-second tour |
+| **[docs/DIAGRAMS.md](docs/DIAGRAMS.md)** | Trust zones, the check sequence, record lifecycle, the corrupt-chain decision table, module map, write path |
+| **[docs/MODEL_CARD.md](docs/MODEL_CARD.md)** | Per-role model use, what is forbidden and the mechanism that makes it impossible |
+| **[docs/COMPLIANCE.md](docs/COMPLIANCE.md)** | Rule by rule, with a closing section on what a reviewer should distrust |
+| **[docs/FEEDBACK.md](docs/FEEDBACK.md)** | Platform findings, our own defects, tooling friction, known gaps |
+| **[docs/RUN-GUIDE.md](docs/RUN-GUIDE.md)** | Prerequisites, the zero-key path, the Jira path, costs, troubleshooting |
+| **[docs/EVALUATION.md](docs/EVALUATION.md)** | Test inventory, the adversarial corpus, scenario walkthroughs |
+| **[docs/COMPETITION.md](docs/COMPETITION.md)** | The brief of record — dates, judging weights, bonus tracks, rules, quoted |
+| **[docs/DESIGN.md](docs/DESIGN.md)** | The design system: surfaces, the four panel states, colour, accessibility |
+| **[docs/RECORDS.md](docs/RECORDS.md)** | Running ledger of gates, reviews and decisions |
+| **[evidence/README.md](evidence/README.md)** | What each receipt proves, and how to verify it independently |
 
 ## License
 
-Apache-2.0
+Apache-2.0 — see [LICENSE](LICENSE).
