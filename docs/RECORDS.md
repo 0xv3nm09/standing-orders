@@ -51,3 +51,12 @@ holds the proof, [architecture](ARCHITECTURE.md) the design.
 The git history was intentionally re-initialized on Nov 8 to a single clean
 commit; earlier history exists as a private bundle outside this repository.
 Commits since then are additive and product-focused.
+
+On Dec 9, ahead of the first push, every commit's author and committer metadata
+was normalised to a single identity — `0xv3nm09 <0xv3nm09@users.noreply.github.com>`.
+The repository had been using `v3nm@users.noreply.github.com`, which matches no
+GitHub account, so commits did not link to the author's profile. Author and
+committer dates were preserved unchanged (the first commit remains
+2026-11-08 01:45:02 +0500, inside the submission window) and the content tree is
+byte-identical to the pre-rewrite tree: only metadata changed. Verify with
+`git log --format='%an <%ae>' | sort -u`, which returns exactly one identity.
