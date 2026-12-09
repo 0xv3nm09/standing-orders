@@ -1,0 +1,101 @@
+/**
+ * Manifest wiring — the chain between the frontend and the backend.
+ *
+ * This suite exists because the resolver was orphaned and nothing caught it:
+ * the frontend called invoke() nineteen times, resolver.ts defined all
+ * nineteen, and the two were never connected. No `resolver` key on either Jira
+ * module, no `function` entry pointing at it, no export from src/index.ts. In a
+ * real site every call would have failed and both surfaces would have rendered
+ * and done nothing.
+ *
+ * Unit tests could not see it because they import the resolver module directly,
+ * which skips Forge's wiring entirely — the part that was broken. Schema
+ * validation could not see it either: the manifest was valid YAML against the
+ * official schema the whole time. Only a deploy would have shown it, and the
+ * app had never been deployed.
+ *
+ * So the wiring is asserted here, statically, against the real files.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(__dirname, '..');
+const manifest = readFileSync(join(ROOT, 'manifest.yml'), 'utf8');
+const indexTs = readFileSync(join(ROOT, 'src', 'index.ts'), 'utf8');
+const resolverTs = readFileSync(join(ROOT, 'src', 'frontend', 'resolver.ts'), 'utf8');
+
+function frontendFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...frontendFiles(p));
+    else if (/\.(jsx?|tsx?)$/.test(name)) out.push(p);
+  }
+  return out;
+}
+const frontendSrc = frontendFiles(join(ROOT, 'src', 'frontend'))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n');
+
+const uniq = (xs: string[]) => [...new Set(xs)].sort();
+const invoked = uniq([...frontendSrc.matchAll(/invoke\(\s*'([A-Za-z0-9_]+)'/g)].map((m) => m[1]));
+const defined = uniq([...resolverTs.matchAll(/resolver\.define\(\s*'([A-Za-z0-9_]+)'/g)].map((m) => m[1]));
+const manifestFnKeys = uniq([...manifest.matchAll(/^\s*-\s*key:\s*(\S+)\s*\n\s*handler:\s*(\S+)/gm)].map((m) => m[1]));
+const handlers = [...manifest.matchAll(/handler:\s*index\.(\w+)/g)].map((m) => m[1]);
+const exported = uniq([
+  ...[...indexTs.matchAll(/export\s*\{\s*([^}]+)\}/g)]
+    .flatMap((m) => m[1].split(','))
+    .map((part) => {
+      const t = part.trim();
+      const as = t.match(/\bas\s+(\w+)$/);
+      return as ? as[1] : t;
+    })
+    .filter(Boolean),
+]);
+
+describe('manifest wiring — the frontend can actually reach the backend', () => {
+  it('every invoke() the frontend makes has a matching resolver.define()', () => {
+    expect(invoked.length).toBeGreaterThan(0);
+    expect(invoked.filter((n) => !defined.includes(n))).toEqual([]);
+  });
+
+  it('every resolver.define() is reachable — no dead backend functions', () => {
+    expect(defined.filter((n) => !invoked.includes(n))).toEqual([]);
+  });
+
+  it('EVERY UI module that renders a resource declares a resolver function', () => {
+    // The bug: `resource:` present, `resolver:` absent, so invoke() had nowhere
+    // to land. Checked per module block rather than by counting keys.
+    const uiModules = [...manifest.matchAll(/^ {2}(jira:\w+):\n((?: {4}.*\n|\n)*)/gm)];
+    const offenders: string[] = [];
+    for (const [, moduleType, body] of uiModules) {
+      for (const block of body.split(/^ {4}- /m).slice(1)) {
+        if (!/\bresource:/.test(block)) continue;
+        const key = block.match(/key:\s*(\S+)/)?.[1] ?? '(unknown)';
+        if (!/resolver:\s*\n\s*function:\s*\S+/.test(block)) {
+          offenders.push(`${moduleType}/${key}`);
+        }
+      }
+    }
+    expect(offenders, 'these surfaces render a resource but declare no resolver').toEqual([]);
+  });
+
+  it('every resolver function named by a module is declared in the function list', () => {
+    const named = uniq(
+      [...manifest.matchAll(/resolver:\s*\n\s*function:\s*(\S+)/g)].map((m) => m[1])
+    );
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.filter((n) => !manifestFnKeys.includes(n))).toEqual([]);
+  });
+
+  it('every manifest handler resolves to a real export of src/index.ts', () => {
+    expect(handlers.length).toBeGreaterThan(0);
+    expect(handlers.filter((h) => !exported.includes(h))).toEqual([]);
+  });
+
+  it('the resolver handler is exported and points at the resolver module', () => {
+    expect(exported).toContain('resolver');
+    expect(indexTs).toMatch(/export\s*\{\s*default as resolver\s*\}\s*from\s*'\.\/frontend\/resolver'/);
+  });
+});

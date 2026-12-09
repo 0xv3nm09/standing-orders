@@ -88,9 +88,20 @@ Kept here because the diagnosis is the interesting part.
 | --- | --- | --- | --- |
 | D1 | The Teamwork Graph connector omitted the required `permissions` field, hidden by an `as never` cast | reading the code against the published schema | field added, cast removed, shape asserted in a test |
 | H1 | The register console listed commitments without applying the per-user permission filter the panel applies — the privacy guarantee held on one surface and not the other | auditing every read path against FR-13 rather than testing the surfaces separately | the console resolver now uses the same filter and surfaces `hiddenCount` |
+| **D3** | **The resolver was never wired to Forge.** The frontend called `invoke()` for 19 functions, `resolver.ts` defined all 19, and nothing connected them: no `resolver` key on either Jira module, no `function` entry pointing at it, no export from `src/index.ts`. Every call would have failed in a real site and both surfaces would have rendered and done nothing | Starting the Custom UI conversion and reading the manifest's module wiring against the frontend's calls | `export { default as resolver }` added to `src/index.ts`, a `resolver` function key added, and `resolver: function: resolver` attached to both surfaces. `tests/wiring.spec.ts` now asserts the whole chain and fails with the offending module named |
 | D2 | `proposeCommitment`'s signature declared `context: { accountId?: string }` while the body read `context.siteUrl` through a second cast, and the call site passed the extra property through `as never`. Two casts hiding one missing field | grepping `src/` to check the claim in this document that no `as never` remained — the claim was false | `siteUrl` declared on the signature; both casts deleted. `src/` now contains no `as never`: `grep -rn 'as never' src/` returns nothing |
 | F2 | Three paths in the supersession matcher could empty the binding set on a corrupt chain, which returns `allow` | running the real matcher against hand-built corrupt graphs instead of reasoning about it | all three closed; the eight states are now permanent benchmark cases, and CI fails on a regression |
 | F3 | A test named *"corrupt supersession fails closed"* asserted that the old record was **dropped** — the opposite of its name. It had passed since it was written | reading the assertions, not the test names | assertion corrected to keep the record binding and report it unresolved. A green suite is only worth what its assertions say |
+
+D3 is the most serious defect found in this repo, and the most instructive. Three
+layers of checking all reported green while the app was unusable: 159 unit tests
+passed, because they import the resolver module directly and skip the Forge
+wiring that was broken; `@forge/manifest` reported `valid: true`, because the
+manifest was correct YAML against the official schema the whole time; and the
+typechecker was satisfied, because nothing was type-incorrect. Only a deploy
+would have revealed it, and the app had never been deployed. A test suite can
+only fail on something it actually exercises, and none of ours exercised the
+seam between the two halves of the app.
 
 The F2/F3 pair is the reason this repo has a benchmark at all: a passing test suite had been
 asserting the wrong thing, and the only way to stop that recurring was to write the expectations
@@ -122,7 +133,9 @@ down separately, commit them before the run, and have CI compare them.
 ## Known gaps — documented not hidden
 
 1. **The app has never been deployed.** No `forge register`, no distribution link; the app id in
-   `manifest.yml` is still all zeros. Every result in this repo comes from the real engine against a
+   `manifest.yml` is still all zeros. This gap hid D3 above — a defect that made every surface
+   non-functional — for the whole build, which is the strongest argument there is for closing it
+   first. Every result in this repo comes from the real engine against a
    seeded store with the platform calls mocked. This is the largest gap in the submission and it
    caps the Technological Implementation criterion. Fix: [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
 2. **No demo video** — 20% of the score, entirely unaddressed until the deploy lands. §2.5 G2.

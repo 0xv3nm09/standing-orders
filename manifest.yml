@@ -27,12 +27,16 @@ modules:
     - key: so-issue-panel
       resource: panel
       render: native
+      resolver:
+        function: resolver
       title: Standing Orders
       icon: resource:so-agent-assets;icon.svg
   jira:globalPage:
     - key: so-console
       resource: console
       render: native
+      resolver:
+        function: resolver
       title: Standing Orders
       icon: resource:so-agent-assets;icon.svg
 
@@ -123,6 +127,9 @@ modules:
 
   # ── Functions ────────────────────────────────────────────────────────────
   function:
+    # Backs both Jira surfaces: every invoke() from @forge/bridge lands here.
+    - key: resolver
+      handler: index.resolver
     - key: checkCommitment
       handler: index.checkCommitment
     - key: proposeCommitment
