@@ -1,7 +1,7 @@
-.PHONY: check test typecheck manifest bench render dev preview guarantee clean
+.PHONY: check test typecheck manifest links bench render dev preview site guarantee tunnel clean
 
 # Everything CI runs, in one command.
-check: typecheck test manifest
+check: typecheck test manifest links
 
 test:
 	npx vitest run
@@ -11,6 +11,10 @@ typecheck:
 
 manifest:
 	npm run -s manifest:validate
+
+# Case-sensitive link check: macOS hides broken docs links that GitHub will 404.
+links:
+	npm run -s check:links
 
 # Re-run the benchmark against the committed expectations and rewrite the
 # machine artifact, then re-render the document from it. Run both before any

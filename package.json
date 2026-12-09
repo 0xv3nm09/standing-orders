@@ -18,7 +18,8 @@
     "render": "node scripts/render_results_md.mjs",
     "check": "npm run typecheck && npm test && npm run manifest:validate",
     "site": "node scripts/build_site.mjs",
-    "screenshots": "node scripts/capture_screenshots.mjs"
+    "screenshots": "node scripts/capture_screenshots.mjs",
+    "check:links": "node scripts/check_links.mjs"
   },
   "dependencies": {
     "@forge/api": "^8.4.0",

@@ -36,6 +36,12 @@ jobs:
       - name: Validate the Forge manifest against the official schema
         run: npm run manifest:validate
 
+      # Runs on Linux, where the filesystem is case-sensitive like GitHub's
+      # renderer. A docs link that resolves on the author's macOS can still 404
+      # here, which has happened once already.
+      - name: Check every relative link resolves (case-sensitively)
+        run: npm run check:links
+
   guarantee:
     name: guarantee · zero false allows
     runs-on: ubuntu-latest
