@@ -6,17 +6,23 @@
     <title>Standing Orders — preview</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f845a'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='15' font-weight='700' fill='white' text-anchor='middle'%3ESO%3C/text%3E%3C/svg%3E">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
     <meta name="description" content="Standing Orders — decisions and requirements as typed, versioned, superseding records that bind people and AI agents. Static preview of all five surfaces." />
+    <!-- The redirect target is a separate document, so a browser caches it
+         independently of this stub: republish the preview and a returning
+         reader can still be served the old one. BUILD is bumped by
+         scripts/build_site.mjs on every build to force a fresh fetch. -->
     <script>
-      location.replace('preview/index.html' + (location.hash || ''));
+      var BUILD = '__BUILD__';
+      location.replace('preview/index.html?v=' + BUILD + (location.hash || ''));
     </script>
-    <meta http-equiv="refresh" content="0; url=preview/index.html" />
+    <noscript><meta http-equiv="refresh" content="0; url=preview/index.html?v=__BUILD__" /></noscript>
     <style>
       body { background: #0b0d12; color: #c7cbd4; font: 15px/1.6 ui-sans-serif, system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; }
       a { color: #7aa2ff; }
     </style>
   </head>
   <body>
-    <p>Opening the <a href="preview/index.html">Standing Orders preview</a>&hellip;</p>
+    <p>Opening the <a href="preview/index.html?v=__BUILD__">Standing Orders preview</a>&hellip;</p>
   </body>
 </html>

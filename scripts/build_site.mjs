@@ -9,7 +9,7 @@
  *
  *   node scripts/build_site.mjs [outDir]    # default: _site
  */
-import { copyFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,7 +54,15 @@ function copyTree(rel) {
   walk(rel);
 }
 
-copyFile('index.html');
+// The entry stub carries a build id so a republished preview is never served
+// from a stale cache. Stamped here rather than committed, so the source stays
+// a template and the id always matches the build that produced the site.
+{
+  const stub = readFileSync(join(ROOT, 'index.html'), 'utf8')
+    .replaceAll('__BUILD__', String(Date.now()));
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, 'index.html'), stub);
+}
 copyTree('preview');
 copyTree('evidence');
 copyTree('eval_results');
