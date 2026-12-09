@@ -1,32 +1,129 @@
 /*
- * Standing Orders — state tokens (docs/DESIGN.md)
+ * Standing Orders — design system
  *
- * The four workbook state colours, with the measured contrast ratios they
- * were checked at. UI Kit lozenges and section messages carry their own
- * platform appearance tokens in the live app; this file exists for surfaces
- * we style ourselves — the local preview consumes it, and it is the single
- * place these values are defined.
+ * One source of truth for the preview and, after the Custom UI conversion, for
+ * the Forge surfaces themselves. Previously this file held four state colours
+ * and the real styling lived in an inline <style> block that had grown eight
+ * border-radius values and no focus states. This is the system those were
+ * missing.
  *
- * Colour never carries meaning alone: every state also has a text label and
- * a border treatment, so the UI reads in greyscale and to screen readers.
+ * The product is a register: a ledger of standing decisions with provenance.
+ * So the interface is built to be read and scanned, not watched. Colour is
+ * spent almost entirely on state — whether something binds — and almost nowhere
+ * else. The primary action is near-black rather than a brand blue, because in a
+ * register the decisions are the subject and the controls should recede.
  */
 
 :root {
-  /* Binding — active commitments (4.6:1 on surface) */
-  --so-bind: #1f845a;
-  /* Replaced — superseded records (4.8:1) */
-  --so-replaced: #974f0c;
-  /* Blocked — refused actions (5.1:1) */
-  --so-block: #ae2e24;
-  /* Draft — model-proposed, not binding (4.5:1) */
-  --so-draft: #626f86;
+  /* ── Neutrals. One ramp, used for every surface, border and text level. ── */
+  --n-0:   #ffffff;
+  --n-25:  #fcfcfd;
+  --n-50:  #f8f8f9;
+  --n-100: #f1f1f3;
+  --n-150: #e9e9ec;
+  --n-200: #e2e2e6;
+  --n-300: #cbcbd2;
+  --n-400: #9a9aa5;
+  --n-500: #71717a;
+  --n-600: #52525b;
+  --n-700: #3f3f46;
+  --n-800: #27272a;
+  --n-900: #18181b;
+  --n-950: #0b0b0e;
+
+  /* ── Semantic state. The only saturated colour in the interface. ──
+     Each is paired with a tint for fills and a foreground that meets 4.5:1. */
+  --bind:        #047857;  --bind-tint:     #ecfdf5;  --bind-fg:     #065f46;
+  --replaced:    #b45309;  --replaced-tint: #fffbeb;  --replaced-fg: #92400e;
+  --blocked:     #dc2626;  --blocked-tint:  #fef2f2;  --blocked-fg:  #b91c1c;
+  --draft:       #9a9aa5;  --draft-tint:    #f8f8f9;  --draft-fg:    #52525b;
+  --info:        #2563eb;  --info-tint:     #eff6ff;  --info-fg:     #1d4ed8;
+
+  /* Back-compat aliases: the preview's state classes were written against
+     these names before the system existed. */
+  --so-bind: var(--bind);
+  --so-replaced: var(--replaced);
+  --so-block: var(--blocked);
+  --so-draft: var(--draft);
+
+  /* ── Applied roles ── */
+  --bg:            var(--n-50);
+  --surface:       var(--n-0);
+  --surface-sunk:  var(--n-25);
+  --surface-alt:   var(--n-100);
+  --border:        var(--n-200);
+  --border-strong: var(--n-300);
+  --text:          var(--n-900);
+  --text-muted:    var(--n-500);
+  --text-subtle:   var(--n-400);
+  --accent:        var(--n-900);   /* primary actions: near-black, not a brand blue */
+  --accent-fg:     var(--n-0);
+  --link:          var(--info);
+  --focus:         var(--info);
+
+  /* ── Type. System stack first; Inter only if the reader already has it. ── */
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px;
+  --fs-lg: 16px;  --fs-xl: 20px; --fs-2xl: 24px; --fs-3xl: 30px;
+
+  --lh-tight: 1.25; --lh-snug: 1.4; --lh-normal: 1.55;
+  /* Display type tightens as it grows; body text never does. */
+  --tr-tight: -0.02em; --tr-snug: -0.011em; --tr-normal: 0;
+
+  /* ── Space. 4px base. ── */
+  --s-0: 0; --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
+  --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+
+  /* ── Radius ── */
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-full: 999px;
+
+  /* ── Elevation. Deliberately shallow: a register is paper, not a stack of
+     floating cards. The hairline does most of the work. ── */
+  --sh-xs: 0 1px 2px rgba(16, 18, 27, .04);
+  --sh-sm: 0 1px 2px rgba(16, 18, 27, .06), 0 1px 1px rgba(16, 18, 27, .04);
+  --sh-md: 0 4px 10px -2px rgba(16, 18, 27, .08), 0 2px 4px -2px rgba(16, 18, 27, .04);
+  --sh-lg: 0 12px 28px -6px rgba(16, 18, 27, .14), 0 4px 8px -4px rgba(16, 18, 27, .06);
+  --ring:  0 0 0 3px rgba(37, 99, 235, .28);
+
+  /* ── Motion. Only ever answers an action. ── */
+  --dur-1: 90ms; --dur-2: 150ms;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --ease-out: cubic-bezier(0, 0, .2, 1);
+
+  --control-h: 32px;
+  --control-h-sm: 26px;
+  --measure: 68ch;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --so-bind: #4bce97;
-    --so-replaced: #f5cd47;
-    --so-block: #ff9c8f;
-    --so-draft: #8c9bab;
+    --bind:     #34d399;  --bind-tint:     #052e22;  --bind-fg:     #6ee7b7;
+    --replaced: #fbbf24;  --replaced-tint: #2e1f05;  --replaced-fg: #fcd34d;
+    --blocked:  #f87171;  --blocked-tint:  #2d0f0f;  --blocked-fg:  #fca5a5;
+    --draft:    #71717a;  --draft-tint:    #1a1a1e;  --draft-fg:    #a1a1aa;
+    --info:     #60a5fa;  --info-tint:     #0c1a33;  --info-fg:     #93c5fd;
+
+    --bg:            #09090b;
+    --surface:       #121215;
+    --surface-sunk:  #0e0e11;
+    --surface-alt:   #1a1a1f;
+    --border:        #27272e;
+    --border-strong: #3a3a44;
+    --text:          #ededf0;
+    --text-muted:    #a1a1ab;
+    --text-subtle:   #71717a;
+    --accent:        #ededf0;
+    --accent-fg:     #09090b;
+    --link:          var(--info);
+
+    /* Shadows read as grime on dark surfaces; the border carries hierarchy. */
+    --sh-xs: none;
+    --sh-sm: 0 1px 2px rgba(0, 0, 0, .5);
+    --sh-md: 0 4px 12px rgba(0, 0, 0, .55);
+    --sh-lg: 0 16px 36px rgba(0, 0, 0, .6);
+    --ring:  0 0 0 3px rgba(96, 165, 250, .35);
   }
 }
