@@ -18,7 +18,27 @@
     --blue-bg: #e9f2ff; --blue-fg: #0055cc;
     --amber-bg: #fff7d6; --amber-fg: #a54800; --amber-border: #e2b203;
     --red-bg: #ffedeb; --red-fg: #ae2e24; --red-border: #f87462;
-    --radius: 8px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Radius: three steps, not the eight ad-hoc values this file grew.
+       sm = inline markers, md = controls, lg = surfaces. */
+    --r-sm: 3px; --r-md: 6px; --r-lg: 8px;
+    --radius: var(--r-lg);
+
+    /* Space: 4px base. Every gap and pad below resolves to one of these. */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+
+    /* Type scale. Atlassian product sizing: 11/12/14/16/20/24 on a 14px body. */
+    --fs-micro: 11px; --fs-sm: 12px; --fs-body: 14px;
+    --fs-md: 16px; --fs-lg: 20px; --fs-xl: 24px;
+
+    /* Elevation, Atlassian's two-shadow form: a contact shadow plus a hairline.
+       Used sparingly — a surface that lifts should be doing so for a reason. */
+    --e-raised: 0 1px 1px rgba(9,30,66,.18), 0 0 1px rgba(9,30,66,.26);
+    --e-overlay: 0 8px 16px -4px rgba(9,30,66,.22), 0 0 1px rgba(9,30,66,.28);
+
+    --focus: var(--link);
+    --control-h: 32px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -30,6 +50,8 @@
       --blue-bg: #1c2a3a; --blue-fg: #85b8ff;
       --amber-bg: #332e1d; --amber-fg: #f5cd47; --amber-border: #8f6f14;
       --red-bg: #3b1f1d; --red-fg: #ff9c8f; --red-border: #ae2e24;
+      --e-raised: 0 1px 1px rgba(3,6,12,.5), 0 0 1px rgba(3,6,12,.6);
+      --e-overlay: 0 8px 16px -4px rgba(3,6,12,.55), 0 0 1px rgba(3,6,12,.6);
     }
   }
   * { box-sizing: border-box; }
@@ -218,6 +240,101 @@
   .rules .r { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
     padding: 10px 12px; font-size: 12px; color: var(--subtle); }
   .rules .r b { display: block; color: var(--text); font-size: 12.5px; margin-bottom: 3px; }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     Refinement layer. The rules above grew organically; these normalise the
+     result against the token scale and close the accessibility gaps. Kept at
+     the end so specificity is predictable rather than a fight.
+     ───────────────────────────────────────────────────────────────────────── */
+
+  /* Radius: collapse every ad-hoc value onto the three-step scale. */
+  .btn, .toolbar select, .form input, .form textarea, .form select,
+  .override-box textarea, .steps .st, .okline, .errline,
+  .msg .who, .switcher button, .logo { border-radius: var(--r-md); }
+  .lozenge, .chip, .trace .tstep .no { border-radius: var(--r-sm); }
+  .card, .panel, .issue-main, .client, .modal-mock, .sectionmsg, .override-box,
+  .statbar, .bubble, .toolcall, .threadlist, .jblock, .trace, .flow .fbox,
+  .rules .r, table.audit { border-radius: var(--r-lg); }
+
+  /* Keyboard focus. There was none: every interactive element was invisible to
+     anyone not using a mouse. One ring, consistent, never removed. */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
+  /* Inputs showed focus by swapping border colour, which fails at 2px borders
+     on a tinted background. Keep the colour change AND add the ring. */
+  .override-box textarea:focus-visible, .form input:focus-visible,
+  .form textarea:focus-visible, .form select:focus-visible {
+    border-color: var(--focus);
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .toggle input:focus-visible ~ .track {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+  }
+
+  /* Motion answers an action here (toggles, disclosure) and is never decorative,
+     but it is still switched off on request. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+  }
+
+  /* Elevation. Cards sat flat on a grey page, so hierarchy came only from a
+     1px border. Surfaces that hold content now lift by one step; nested blocks
+     stay flat so the lift still means something. */
+  .card, .panel, .issue-main, .statbar, .client, .threadlist, table.audit {
+    box-shadow: var(--e-raised);
+  }
+  .card, .statbar, .rules .r, .flow .fbox { background: var(--surface); }
+  .modal-mock { box-shadow: var(--e-overlay); }
+  .jblock, .trace, .toolcall, .bubble, .card .jblock { box-shadow: none; }
+  .switcher button[aria-pressed="true"] { box-shadow: var(--e-raised); }
+
+  /* Controls on one height, so a row of them lines up. */
+  .btn, .toolbar select, .form input, .form select {
+    min-height: var(--control-h);
+    padding-block: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .form input, .form select, .toolbar select { justify-content: flex-start; }
+  .btn-quiet { min-height: auto; }
+
+  /* Type scale: replaces the inline font-size overrides scattered in markup. */
+  h1, .h1 { font-size: var(--fs-xl); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+  h2, .h2 { font-size: var(--fs-lg); line-height: 1.3; font-weight: 600; letter-spacing: -.005em; margin: 0; }
+  h3, .h3 { font-size: var(--fs-md); line-height: 1.35; font-weight: 600; margin: 0; }
+  .hero h1 { font-size: var(--fs-lg); }
+
+  /* The topbar stays put: with seven surfaces the switcher must remain reachable
+     without scrolling back up. */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    padding-inline: var(--s-5);
+    backdrop-filter: saturate(180%) blur(8px);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+  }
+  @supports not (backdrop-filter: blur(1px)) { .topbar { background: var(--surface); } }
+
+  /* Tables read denser and quieter; the header is a label, not a heading. */
+  table.audit { box-shadow: var(--e-raised); }
+  table.audit th { font-weight: 600; background: var(--neutral); }
+  table.audit tbody tr:hover td { background: color-mix(in srgb, var(--link) 4%, transparent); }
+
+  /* Six metric cards: a fixed 3-up grid, so they land 3x2 instead of 5+1 with
+     the last one orphaned on its own row. */
+  .ev-metrics { display: grid; gap: var(--s-3); grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 860px) { .ev-metrics { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .ev-metrics { grid-template-columns: 1fr; } }
+  .ev-metrics .card { gap: var(--s-1); padding: var(--s-3) var(--s-4); }
+
+  /* Long prose stays inside a comfortable measure. */
+  .issue-main p, .sectionmsg p { max-width: 68ch; }
+
   [hidden] { display: none !important; }
   .sr-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -426,7 +543,7 @@
       </p>
     </div>
 
-    <div id="ev-metrics" class="legend" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"></div>
+    <div id="ev-metrics" class="ev-metrics"></div>
     <div id="ev-body"></div>
 
     <div id="ev-fallback" hidden class="sectionmsg sm-error">
@@ -1142,7 +1259,7 @@ const EV_METRICS = [
 ];
 
 async function renderEvidence() {
-  let bundle;
+  let bundle, lifecycle = null;
   try {
     const res = await fetch('../eval_results/latest.json', { cache: 'no-store' });
     if (!res.ok) throw new Error(String(res.status));
@@ -1151,10 +1268,18 @@ async function renderEvidence() {
     $('#ev-fallback').hidden = false;
     return;
   }
+  // The lifecycle bundle is a second, independent run; absent is not an error.
+  try {
+    const res2 = await fetch('../eval_results/lifecycle.json', { cache: 'no-store' });
+    if (res2.ok) lifecycle = await res2.json();
+  } catch { /* leave it null */ }
   const esc = (v) => String(v).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
-  $('#ev-metrics').innerHTML = EV_METRICS.map(([key, label, note]) => {
-    const value = bundle.metrics?.[key];
+  const metricList = lifecycle
+    ? [['__uc', 'End-to-end use cases', 'full lifecycle, real write path'], ...EV_METRICS]
+    : EV_METRICS;
+  $('#ev-metrics').innerHTML = metricList.map(([key, label, note]) => {
+    const value = key === '__uc' ? lifecycle?.metrics?.use_cases : bundle.metrics?.[key];
     if (value === undefined) return '';
     const good = key === 'false_allows' ? Number(value) === 0 : true;
     return `<div class="card" style="padding:10px 12px">
@@ -1166,6 +1291,26 @@ async function renderEvidence() {
 
   const rows = Array.isArray(bundle.rows) ? bundle.rows : [];
   const out = [`<p class="muted" style="margin:0 0 12px">Run <code>${esc(bundle.generated_at)}</code> · mode <code>${esc(bundle.mode)}</code> · all expectations met: <b>${bundle.all_ok ? 'yes' : 'NO'}</b></p>`];
+
+  if (lifecycle) {
+    out.push(`<div class="card" style="padding:12px 14px;margin-bottom:12px">
+      <div class="micro">END-TO-END USE CASES</div>
+      <p class="muted" style="margin:3px 0 10px;font-size:12.5px">The product, not the matcher: a decision recorded, confirmed, binding real work, replaced, overridden, with every mutation checked in the audit log — through the real write path.</p>
+      <div style="display:flex;flex-direction:column;gap:7px">`);
+    for (const r of lifecycle.rows) {
+      const ok = r.verdict_ok;
+      out.push(`<div class="evidence-row" style="display:flex;gap:10px;align-items:flex-start">
+        <span aria-hidden="true" style="color:var(--so-${ok ? 'bind' : 'block'});font-weight:700">${ok ? '✓' : '✗'}</span>
+        <div style="flex:1">
+          <div><code>${esc(r.name)}</code> <span class="lozenge lz-blue">${esc(r.got)}</span>
+            <span class="muted" style="font-size:11.5px">expected ${esc(r.expected)} · <a href="../evidence/${encodeURIComponent(r.name)}.json" target="_blank" rel="noopener">trace</a></span></div>
+          <div class="muted" style="font-size:12px">${esc(r.detail || '')}</div>
+          ${r.extra ? `<div class="micro">${esc(r.extra.steps)} steps · ${esc(r.extra.auditEntries)} audit entries</div>` : ''}
+        </div>
+      </div>`);
+    }
+    out.push('</div></div>');
+  }
 
   for (const [group, title, blurb] of EV_GROUPS) {
     const gr = rows.filter((r) => r.group === group);

@@ -57,7 +57,7 @@ function copyTree(rel) {
 copyFile('index.html');
 copyTree('preview');
 copyTree('evidence');
-copyFile('eval_results/latest.json');
+copyTree('eval_results');
 // The expectations ship too, so a reader can check them against the results
 // without cloning the repo.
 copyFile('eval_cases/cases.json');
