@@ -61,6 +61,7 @@ for (const [route, name, clipH] of SHOTS) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(650); // let the page-enter animation settle
   if (!(await page.locator('main h1').count())) problems.push(`${route}: no main heading rendered`);
+  if (await page.locator('[data-missing-packs]').count()) problems.push(`${route}: built from an incomplete evidence set`);
   await page.screenshot({ path: join(OUT, `${name}.png`), ...(clipH ? { clip: { x: 0, y: 0, width: 1440, height: clipH } } : {}) });
   console.log(`  docs/screenshots/${name}.png`);
 }

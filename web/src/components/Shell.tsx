@@ -3,7 +3,7 @@ import {
   Home, PanelRight, Library, FlaskConical, TerminalSquare, Bot, GitPullRequestClosed,
   Network, ListChecks, Layers, Github, Menu, X, ShieldCheck,
 } from 'lucide-react';
-import { FACTS } from '../lib/data';
+import { FACTS, MISSING_PACKS } from '../lib/data';
 
 export type Page = 'home' | 'panel' | 'register' | 'evidence' | 'mcp' | 'rovo' | 'validator' | 'how' | 'usecases' | 'stack';
 
@@ -125,6 +125,11 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
         </div>
       </header>
 
+      {MISSING_PACKS.length > 0 && (
+        <div data-missing-packs className="border-b border-blocked/30 bg-blocked-tint px-5 py-2.5 text-center text-[13px] text-blocked-fg sm:px-8">
+          <b>Incomplete build:</b> {MISSING_PACKS.length} recorded case{MISSING_PACKS.length > 1 ? 's have' : ' has'} no receipt in evidence/ ({MISSING_PACKS.join(', ')}). Run <code className="font-mono">npm run bench</code>, then rebuild.
+        </div>
+      )}
       <main className="mx-auto max-w-[1180px] px-5 pb-20 pt-8 sm:px-8">{children}</main>
 
       <footer className="border-t border-edge/80 py-7">

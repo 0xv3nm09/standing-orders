@@ -43,3 +43,13 @@ export const FACTS = {
 };
 
 export const SURVEY_SOURCE = 'https://survey.stackoverflow.co/2026/';
+
+/**
+ * Rows the artifacts recorded but whose receipt pack is absent from evidence/.
+ * The interface shows this loudly rather than rendering a dash, and the
+ * screenshot script refuses to capture while it is non-empty — a build from a
+ * partial evidence set once produced plausible pages with missing outcomes.
+ */
+export const MISSING_PACKS: string[] = [...MATCHER.rows, ...LIFECYCLE.rows]
+  .filter((r) => r.group !== 'determinism' && !PACKS[r.name])
+  .map((r) => r.name);
