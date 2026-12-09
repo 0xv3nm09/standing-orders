@@ -1,4 +1,4 @@
-.PHONY: check test typecheck manifest links bench render dev preview site guarantee tunnel clean
+.PHONY: check test typecheck manifest links bench render web dev preview site guarantee tunnel clean
 
 # Everything CI runs, in one command.
 check: typecheck test manifest links
@@ -29,30 +29,33 @@ render:
 guarantee: bench
 	@node -e 'const b=require("./eval_results/latest.json");const f=b.rows.filter(r=>r.expected!=="allow"&&r.got==="allow");if(f.length){console.error("FAIL false allow:",f.map(r=>r.name).join(", "));process.exit(1)}if(!b.all_ok){console.error("FAIL all_ok=false");process.exit(1)}console.log("OK —",b.rows.length,"cases, false allows:",b.metrics.false_allows,", determinism:",b.metrics.receipt_determinism)'
 
-# The zero-key demo: all six surfaces, no Jira site, no credentials.
-# Builds the same _site that GitHub Pages serves, so localhost and the hosted
-# snapshot are the same bytes, then serves it.
-site:
-	@node scripts/build_site.mjs
+# The interface: web/ (React + Vite + Tailwind). It imports the shipped matcher
+# from src/core and the recorded artifacts, so the demo runs the real engine.
+web/node_modules:
+	cd web && npm ci
 
-# PORT is overridable: `make dev PORT=4400` when something already holds the default.
+web: web/node_modules
+	cd web && npm run build
+
+# The zero-key demo, with hot reload: every page, no Jira site, no credentials.
 PORT ?= 4321
-
-dev preview: site
+dev: web/node_modules
 	@echo ""
 	@echo "  Standing Orders → http://localhost:$(PORT)"
 	@echo ""
-	@python3 -m http.server $(PORT) --directory _site || { \
-	  echo ""; \
-	  echo "  Could not bind port $(PORT). Something else is using it:"; \
-	  echo "    lsof -nP -iTCP:$(PORT) -sTCP:LISTEN"; \
-	  echo "  Either stop that process, or pick another port:"; \
-	  echo "    make dev PORT=4400"; \
-	  exit 1; }
+	cd web && npx vite --port $(PORT)
+
+# The exact site GitHub Pages serves, built and served locally.
+site: web
+	@node scripts/build_site.mjs
+
+preview: site
+	@echo "  Standing Orders (built) → http://localhost:$(PORT)"
+	python3 -m http.server $(PORT) --directory _site
 
 # Live reload against an installed development site (requires forge login).
 tunnel:
 	npx forge tunnel
 
 clean:
-	rm -rf coverage _site
+	rm -rf coverage _site web/dist

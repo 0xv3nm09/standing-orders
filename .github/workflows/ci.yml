@@ -42,6 +42,25 @@ jobs:
       - name: Check every relative link resolves (case-sensitively)
         run: npm run check:links
 
+  web:
+    name: interface · typecheck and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # The interface imports src/core directly, so this also proves the
+      # shipped matcher still compiles under the browser build.
+      - name: Install
+        working-directory: web
+        run: npm ci
+      - name: Typecheck and build
+        working-directory: web
+        run: npm run build
+
   guarantee:
     name: guarantee · zero false allows
     runs-on: ubuntu-latest

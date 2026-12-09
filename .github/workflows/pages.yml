@@ -1,9 +1,9 @@
 # The demo outlives the event.
 #
 # The Forge app only runs inside a Jira site, which a reviewer may not have.
-# preview/ is a static, dependency-free build of all five surfaces running the
-# same seed data and the same flow logic — so the demo stays openable after any
-# development site is gone. Deployed to Pages on every push to main.
+# web/ is a React build of every surface that runs the shipped matcher from
+# src/core against the seed — so the demo stays openable after any development
+# site is gone. Deployed to Pages on every push to main.
 #
 # Note: Pages on a private repo requires a paid plan. This workflow is in place
 # and goes live the moment the repo is public.
@@ -36,8 +36,14 @@ jobs:
         with:
           node-version: 24
 
-      # The same script `make dev` runs, so the hosted snapshot and the local
-      # preview are assembled identically.
+      - name: Build the interface (React + Vite)
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      # The same script `make site` runs, so the hosted snapshot and the local
+      # build are assembled identically.
       - name: Assemble the snapshot site
         run: node scripts/build_site.mjs
 

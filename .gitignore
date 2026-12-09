@@ -11,3 +11,8 @@ dist/
 # built demo snapshot (scripts/build_site.mjs); CI rebuilds it for Pages
 _site/
 _site.broken/
+
+# interface build
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
