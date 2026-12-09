@@ -31,11 +31,20 @@ guarantee: bench
 site:
 	@node scripts/build_site.mjs
 
+# PORT is overridable: `make dev PORT=4400` when something already holds the default.
+PORT ?= 4321
+
 dev preview: site
 	@echo ""
-	@echo "  Standing Orders → http://localhost:4321"
+	@echo "  Standing Orders → http://localhost:$(PORT)"
 	@echo ""
-	python3 -m http.server 4321 --directory _site
+	@python3 -m http.server $(PORT) --directory _site || { \
+	  echo ""; \
+	  echo "  Could not bind port $(PORT). Something else is using it:"; \
+	  echo "    lsof -nP -iTCP:$(PORT) -sTCP:LISTEN"; \
+	  echo "  Either stop that process, or pick another port:"; \
+	  echo "    make dev PORT=4400"; \
+	  exit 1; }
 
 # Live reload against an installed development site (requires forge login).
 tunnel:

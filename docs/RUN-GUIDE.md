@@ -89,7 +89,8 @@ model calls go through the platform's own `llm` module rather than a billed API 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `Cannot find module @rollup/rollup-<platform>` on `npm test` | `node_modules` was installed on a different OS/arch than the one running the tests (a shared folder, a container, a mounted volume) | `npm i --no-save @rollup/rollup-<your-platform>`, or delete `node_modules` and re-run `npm install` locally. Not a defect in this project. |
-| `make dev` fails with "command not found: python3" | no Python on PATH | `npx http-server preview -p 4321`, or open `preview/index.html` directly — it needs no server |
+| `make dev` fails with `OSError: [Errno 48] Address already in use` | another process already holds port 4321 | `make dev PORT=4400`. To see what has it: `lsof -nP -iTCP:4321 -sTCP:LISTEN` |
+| `make dev` fails with "command not found: python3" | no Python on PATH | `npx http-server _site -p 4321`. Opening `preview/index.html` straight from disk also works, except the Recorded-evidence screen, which needs the site root to fetch the artifact |
 | `npm run manifest:validate` fails after editing `manifest.yml` | the official `@forge/manifest` schema rejected the change | the error names the failing key path; `rovo:mcp` allows at most one module, and `jira:workflowValidator` must use the function form — the expression form cannot read app storage |
 | `forge install` reports missing scopes | scopes changed since the last deploy | `forge deploy` again, then `forge install --upgrade` |
 | The panel is empty on a fresh site | the seed has not been run | **Apps → Standing Orders → Load the example team** |
