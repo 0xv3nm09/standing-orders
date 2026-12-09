@@ -1,4 +1,4 @@
-.PHONY: check test typecheck manifest links bench render web dev preview site guarantee tunnel clean
+.PHONY: check test typecheck manifest links bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
 check: typecheck test manifest links
@@ -39,17 +39,33 @@ web: web/node_modules
 
 # The zero-key demo, with hot reload: every page, no Jira site, no credentials.
 PORT ?= 4321
-dev: web/node_modules
+
+# Refuse to start on a port something else already holds, and say what holds it.
+# (A stale server left on the port answers 404 and looks like a broken app.)
+port-free:
+	@pid=$$(lsof -ti tcp:$(PORT) -sTCP:LISTEN 2>/dev/null | head -1); \
+	if [ -n "$$pid" ]; then \
+	  echo ""; \
+	  echo "  Port $(PORT) is already in use by PID $$pid:"; \
+	  echo "    $$(ps -o command= -p $$pid)"; \
+	  echo ""; \
+	  echo "  Stop it:        kill $$pid"; \
+	  echo "  Or use another: make $(MAKECMDGOALS) PORT=4400"; \
+	  echo ""; \
+	  exit 1; \
+	fi
+
+dev: web/node_modules port-free
 	@echo ""
 	@echo "  Standing Orders → http://localhost:$(PORT)"
 	@echo ""
-	cd web && npx vite --port $(PORT)
+	cd web && npx vite --port $(PORT) --strictPort
 
 # The exact site GitHub Pages serves, built and served locally.
 site: web
 	@node scripts/build_site.mjs
 
-preview: site
+preview: site port-free
 	@echo "  Standing Orders (built) → http://localhost:$(PORT)"
 	python3 -m http.server $(PORT) --directory _site
 
