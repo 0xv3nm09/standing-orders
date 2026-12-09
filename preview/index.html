@@ -420,6 +420,66 @@
   .topbar .switcher { align-self: flex-start; max-width: 100%; }
   @media (max-width: 720px) { .rail-sub { display: none; } }
 
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     The record row.
+
+     A decision used to be a ~230px card with six stacked label rows — DECIDED
+     BY, SCOPE, EVIDENCE each on their own line with a tracked-out caps label in
+     front. Six decisions became an endless scroll with no hierarchy between one
+     that binds and one that was replaced.
+
+     Now: the statement leads, because that is the sentence a person has to
+     read. Identity and qualifiers go on one wrapped line beneath it. State is
+     carried by a coloured rail down the left edge, so you can tell binding from
+     replaced down the whole column without reading a word.
+     ───────────────────────────────────────────────────────────────────────── */
+  .rec {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-3) var(--s-4) var(--s-3) var(--s-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--r-lg);
+    box-shadow: var(--e-raised);
+  }
+  .rec + .rec { margin-top: var(--s-2); }
+  .rec--binding  { border-left-color: var(--so-bind); }
+  .rec--replaced { border-left-color: var(--so-replaced); background: var(--card); }
+  .rec--draft    { border-left-color: var(--so-draft); border-style: dashed; border-left-style: solid; }
+
+  .rec__main { min-width: 0; }
+  .rec__statement {
+    margin: 0 0 var(--s-2);
+    font-size: 15px; line-height: 1.4; font-weight: 600;
+    color: var(--text); letter-spacing: -.005em;
+    max-width: 62ch;
+  }
+  .rec--replaced .rec__statement { font-weight: 500; color: var(--subtle); text-decoration: line-through; }
+
+  .rec__meta {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--s-1) var(--s-2);
+    font-size: var(--fs-sm); color: var(--subtle);
+  }
+  .rec__meta time { font-variant-numeric: tabular-nums; }
+  .rec__who { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--text); font-weight: 500; }
+  .rec__repl { color: var(--so-replaced); }
+  .rec__ev { font-weight: 500; }
+
+  .rec__aside { display: inline-flex; align-items: center; gap: var(--s-2); align-self: start; }
+  .rec__id { color: var(--subtlest); font-size: var(--fs-micro); letter-spacing: .02em; }
+  .rec__toggle { padding-inline: var(--s-2); }
+  .rec__json { grid-column: 1 / -1; margin-top: var(--s-2); }
+  .rec .actions { margin-top: var(--s-2); }
+
+  /* The panel column is 400px, so the identifier drops under the statement
+     rather than squeezing it. */
+  .panel .rec { grid-template-columns: 1fr; }
+  .panel .rec__aside { justify-content: flex-start; margin-top: var(--s-1); }
+  .panel .rec__statement { max-width: none; }
+
   [hidden] { display: none !important; }
   .sr-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -872,24 +932,32 @@ function loz(c) {
   return `<span class="lozenge lz-grey">Draft — not binding</span>`;
 }
 function cardHtml(c, opts = {}) {
-  const draft = c.status === 'draft';
-  const sup = c.status === 'superseded';
+  const state = c.status === 'active' ? 'binding' : c.status === 'superseded' ? 'replaced' : 'draft';
+  const short = P(c.id);
+  const open = expandedRecords.has(c.id);
+  // The statement is the thing a person reads, so it leads. Everything that
+  // identifies or qualifies it sits on one quiet line underneath — six stacked
+  // label rows per record made a register you had to scroll rather than scan.
   return `
-  <div class="card${draft ? ' draft' : ''}">
-    <div class="head">
-      ${loz(c)}
-      <span class="micro">${c.kind === 'requirement' ? 'Requirement' : 'Decision'}</span>
-      <code>CMT-${P(c.id)}</code>
-      <span class="right"><span class="micro">Effective</span> <code>${c.eff}</code></span>
+  <article class="rec rec--${state}">
+    <div class="rec__main">
+      <p class="rec__statement">${c.statement}</p>
+      <div class="rec__meta">
+        ${loz(c)}
+        <span class="rec__who">${person(c.owner)}</span>
+        <time datetime="${c.eff}">${c.eff}</time>
+        ${c.scope.map((x) => `<span class="chip">${x}</span>`).join('')}
+        <a href="#" onclick="return false" class="rec__ev">${c.ev}</a>
+        ${c.status === 'superseded' && c.by ? `<span class="rec__repl">replaced by <code>CMT-${P(c.by)}</code></span>` : ''}
+      </div>
+      ${opts.actions || ''}
     </div>
-    <div class="statement${sup ? ' struck' : ''}">${c.statement}</div>
-    <div class="meta"><span class="micro">Decided by</span> ${person(c.owner)}
-      ${sup ? `<span class="micro">· Replaced by</span> <code>CMT-${P(c.by)}</code>` : ''}</div>
-    <div class="scope-row"><span class="micro">Scope</span> ${c.scope.map((s) => `<span class="chip">${s}</span>`).join('')}</div>
-    <div class="evidence-row"><span class="micro">Evidence</span> <a href="#" onclick="return false">${c.ev}</a></div>
-    ${opts.actions || ''}
-    ${opts.noRecord ? '' : recordBlock(c)}
-  </div>`;
+    <div class="rec__aside">
+      <code class="rec__id">CMT-${short}</code>
+      ${opts.noRecord ? '' : `<button class="btn-quiet btn rec__toggle" data-record="${c.id}" aria-expanded="${open}">${open ? 'Hide' : 'Record'}</button>`}
+    </div>
+    ${opts.noRecord ? '' : `<pre class="jblock rec__json" id="rec-${short}" ${open ? '' : 'hidden'}>${hiJson(JSON.stringify(recordObj(c), null, 2))}</pre>`}
+  </article>`;
 }
 
 // ── issue panel ─────────────────────────────────────────────────────────────
@@ -1053,7 +1121,7 @@ function renderRegister() {
       <span class="right"><button class="btn btn-primary" id="reg-new">New decision</button></span>
     </div>
     ${createOpen ? createFormHtml() : ''}
-    <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="rec-list">
       ${[...act, ...dr].map((c) => cardHtml(c)).join('')}
       ${sup.length ? `<button class="btn-quiet btn" id="reg-sup">${sup.length} replaced decision${sup.length > 1 ? 's' : ''} — shown below</button>
         ${sup.map((c) => cardHtml(c)).join('')}` : ''}
