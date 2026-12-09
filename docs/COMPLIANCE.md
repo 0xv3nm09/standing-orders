@@ -44,7 +44,7 @@ Only one Bonus Prize is winnable per submission; three are qualified on module e
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| Originality — "newly created during the submission period" | ✅ | submission period opened Oct 27, 2026; first commit **2026-11-08**. Verify: `git log --reverse --date=iso --format='%ad %s' \| head -1` |
+| Originality — "newly created during the submission period" | ✅ | Submission period opened Oct 27, 2026; first commit **2026-11-08**. The history was deliberately re-initialised on Nov 8 to a single clean commit — the earlier lineage is kept as a private bundle outside this repo and starts **2026-11-07**, also inside the window, so the claim does not depend on the rewrite. Verify: `git log --reverse --date=iso --format='%ad %s' \| head -1`, and [`RECORDS.md`](RECORDS.md) §Repo history note |
 | Sole original work; no sponsor support | ✅ | single-author history; `git log --format='%an' \| sort -u` |
 | No infringing third-party material | ✅ | no bundled fonts, images or audio: `git ls-files \| grep -Ei '\.(png\|jpg\|ttf\|woff\|mp3\|mp4)$'` returns nothing. The one icon, [`src/agent/icon.svg`](../src/agent/icon.svg), is original. Full accounting in [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) |
 | No malware | ✅ | no network egress outside `@forge/*`; no `eval`, no dynamic `import()` of remote code, no shell execution anywhere in `src/` |

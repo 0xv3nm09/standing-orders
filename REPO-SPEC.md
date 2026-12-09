@@ -33,7 +33,7 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 | R7 | Demo video "under 5 minutes", public on YouTube, "no third-party trademarks or copyrighted music" | ❌ | — | — |
 | R8 | Installation link **plus all instructions** for judges to test | ⚠️ **partial — instructions written and rehearsed against the preview; the link itself needs R5** | `../submission/judge-instructions.md` | read it cold and follow it |
 | R9 | "Explanation of how the project meets the technology requirement" | ✅ | `docs/COMPLIANCE.md`, README §Atlassian surface table | — |
-| R10 | Originality — "newly created during the submission period", sole original work | ✅ | first commit inside the window; no prior publication | `git log --reverse --date=iso --format='%ad %s' \| head -1` |
+| R10 | Originality — "newly created during the submission period", sole original work | ✅ | First commit **2026-11-08**, inside the period that opened Oct 27. The history was deliberately re-initialised on Nov 8 to one clean commit; the earlier lineage is preserved as a private bundle outside this repo and itself begins **2026-11-07**, also inside the window. Stated here so the date is not taken on trust. Never published anywhere. | `git log --reverse --date=iso --format='%ad %s' \| head -1`; the re-init is recorded in [`docs/RECORDS.md`](docs/RECORDS.md) §Repo history note |
 | R11 | "All materials in English" | ✅ | every document and every UI string | — |
 | R12 | IP: no infringing third-party assets | ✅ | `src/agent/icon.svg` is app-owned; no bundled fonts, images or audio | `git ls-files \| grep -Ei '\.(png\|jpg\|ttf\|woff\|mp3\|mp4)$'` → empty |
 | R13 | Complete the Devpost form before the deadline | ❌ | — | — |
