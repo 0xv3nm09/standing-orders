@@ -16,5 +16,5 @@
     "baseUrl": ".",
     "paths": { "@core/*": ["../src/core/*"], "@repo/*": ["../*"] }
   },
-  "include": ["src", "../src/core"]
+  "include": ["src"]
 }

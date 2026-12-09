@@ -5,8 +5,9 @@
 # src/core against the seed — so the demo stays openable after any development
 # site is gone. Deployed to Pages on every push to main.
 #
-# Note: Pages on a private repo requires a paid plan. This workflow is in place
-# and goes live the moment the repo is public.
+# Pages on a private repo needs a paid plan, so while the repo is private the
+# build job still runs (proving the snapshot builds) and the deploy job is
+# skipped. Once the repo is public: Settings → Pages → Source: GitHub Actions.
 name: pages
 
 on:
@@ -24,10 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,9 +45,18 @@ jobs:
       - name: Assemble the snapshot site
         run: node scripts/build_site.mjs
 
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
