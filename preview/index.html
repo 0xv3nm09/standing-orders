@@ -335,6 +335,91 @@
   /* Long prose stays inside a comfortable measure. */
   .issue-main p, .sectionmsg p { max-width: 68ch; }
 
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     The instrument and the record.
+
+     A register is a ledger of record — standing orders, provenance, a thing you
+     consult rather than a dashboard you watch. So the chrome reads as an
+     instrument you operate (dark, precise, fixed) and everything below it reads
+     as the record (light, quiet, documentary). The split is also honest: the
+     rail is our demo harness, the surfaces under it are Jira.
+
+     The green is not a brand colour invented for this page — it is already the
+     app's semantic "binding" colour, reused so the one saturated thing on the
+     rail means something.
+     ───────────────────────────────────────────────────────────────────────── */
+  :root { --rail: #101418; --rail-2: #1a2026; --rail-line: #2a333c; --rail-text: #c3ccd6; }
+
+  .topbar {
+    background: var(--rail);
+    border-bottom: 1px solid var(--rail-line);
+    backdrop-filter: none;
+    color: #fff;
+    padding-block: var(--s-3);
+    gap: var(--s-4);
+    box-shadow: 0 1px 0 rgba(0,0,0,.4);
+  }
+  .topbar .title { color: #fff; letter-spacing: -.01em; }
+  .topbar .logo { box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+
+  /* The switcher is the instrument's primary control: a recessed track with one
+     raised, lit segment. */
+  .topbar .switcher { background: rgba(255,255,255,.05); padding: var(--s-1); gap: 2px; }
+  .topbar .switcher button { color: var(--rail-text); padding: 6px 12px; font-weight: 500; }
+  .topbar .switcher button:hover { color: #fff; background: rgba(255,255,255,.07); }
+  .topbar .switcher button[aria-pressed="true"] {
+    background: var(--rail-2); color: #fff; font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--rail-line), 0 1px 2px rgba(0,0,0,.4);
+  }
+  .topbar .switcher button[aria-pressed="true"]::after {
+    content: ""; display: block; height: 2px; margin: 5px -4px -3px;
+    background: var(--so-bind); border-radius: 1px;
+  }
+
+  /* Instrument settings sit together at the right, quieter than the switcher. */
+  .topbar .advisory-chip { color: var(--rail-text); font-size: var(--fs-sm); }
+  .topbar select {
+    background: rgba(255,255,255,.06); color: #fff;
+    border: 1px solid var(--rail-line) !important; border-radius: var(--r-md) !important;
+    padding: 5px 8px !important;
+  }
+  .topbar select option { color: #172b4d; }
+  .topbar .toggle .track { background: rgba(255,255,255,.22); }
+  .topbar :where(a, button, input, select):focus-visible {
+    outline: 2px solid var(--so-bind); outline-offset: 2px;
+  }
+
+  /* The record: a measured column with a steady vertical rhythm. */
+  .page { padding-top: var(--s-6); }
+  #screen-evidence > div:first-child,
+  #screen-arch > div:first-child { max-width: 72ch; }
+  .page h1 { font-size: var(--fs-xl); letter-spacing: -.015em; margin: 0 0 var(--s-2); }
+  .page h1 + p { margin-top: 0; }
+
+  /* Group headings on our own screens: a title, not a tracked-out label. */
+  .group-title {
+    font-size: var(--fs-body); font-weight: 600; letter-spacing: -.005em;
+    margin: 0 0 var(--s-1); color: var(--text);
+  }
+
+  /* Stat band: the figures are the point, so the number leads and the label
+     stays out of its way. */
+  .ev-metrics .card { padding: var(--s-4); gap: 2px; }
+  .stat-label { font-size: var(--fs-sm); color: var(--subtle); font-weight: 500; }
+  .ev-metrics .card > div:nth-child(2) { letter-spacing: -.02em; }
+
+
+  /* The rail is two deliberate rows: who and how on top, where below. One row
+     of seven surfaces wrapped badly and left half the bar empty. */
+  .topbar { flex-direction: column; align-items: stretch; gap: var(--s-3); padding-inline: var(--s-5); }
+  .rail-row { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+  .rail-sub { color: #7d8893; font-size: var(--fs-sm); }
+  .rail-controls { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; }
+  .topbar .advisory-chip { margin-left: 0; }
+  .topbar .switcher { align-self: flex-start; max-width: 100%; }
+  @media (max-width: 720px) { .rail-sub { display: none; } }
+
   [hidden] { display: none !important; }
   .sr-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -342,8 +427,25 @@
 <body>
 
 <div class="topbar">
-  <span class="logo" aria-hidden="true">SO</span>
-  <span class="title">Standing Orders</span>
+  <div class="rail-row">
+    <span class="logo" aria-hidden="true">SO</span>
+    <span class="title">Standing Orders</span>
+    <span class="rail-sub">Static preview &middot; seven surfaces &middot; no Jira site required</span>
+    <div class="rail-controls">
+  <label class="advisory-chip">
+        <span class="toggle"><input type="checkbox" id="advisory-toggle"><span class="track"></span><span class="knob"></span></span>
+    Advisory mode
+  </label>
+      <label class="advisory-chip" style="margin-left:0">
+    View as
+        <select id="viewer-role" aria-label="Simulate viewer access" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:5px;padding:4px 6px;font:inherit">
+          <option value="full">Full access</option>
+          <option value="no-ship">No SHIP project access</option>
+        </select>
+  </label>
+    </div>
+  </div>
+
   <div class="switcher" role="group" aria-label="Surface">
     <button data-screen="panel" aria-pressed="true">Issue panel · SHIP-4</button>
     <button data-screen="console" aria-pressed="false">Register console</button>
@@ -353,17 +455,6 @@
     <button data-screen="arch" aria-pressed="false">Architecture</button>
     <button data-screen="evidence" aria-pressed="false">Recorded evidence</button>
   </div>
-  <label class="advisory-chip">
-    <span class="toggle"><input type="checkbox" id="advisory-toggle"><span class="track"></span><span class="knob"></span></span>
-    Advisory mode
-  </label>
-  <label class="advisory-chip" style="margin-left:0">
-    View as
-    <select id="viewer-role" aria-label="Simulate viewer access" style="border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:5px;padding:4px 6px;font:inherit">
-      <option value="full">Full access</option>
-      <option value="no-ship">No SHIP project access</option>
-    </select>
-  </label>
 </div>
 
 <div class="page">
@@ -381,7 +472,6 @@
       <div class="meta"><span class="micro">Components</span> <span class="chip">payments</span></div>
 
       <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
-        <div class="micro">DESCRIPTION</div>
         <p style="margin:6px 0 10px">
           Nightly job to reconcile settled payouts against the provider statement and raise a
           discrepancy ticket when the two disagree by more than one cent.
@@ -431,8 +521,7 @@
   <section id="screen-console" class="console" hidden aria-label="Register console preview">
     <div class="hero">
       <div>
-        <div class="micro">REGISTER</div>
-        <h1>Standing Orders</h1>
+          <h1>Standing Orders</h1>
         <p class="muted" style="margin:4px 0 0">Your team’s decisions, where your agents can’t miss them.</p>
       </div>
     </div>
@@ -533,8 +622,7 @@
   -->
   <section id="screen-evidence" hidden aria-label="Recorded evidence" style="display:flex;flex-direction:column;gap:18px;max-width:1020px">
     <div>
-      <div class="micro">RECORDED EVIDENCE</div>
-      <h1 style="margin:2px 0;font-size:22px;font-weight:600">Every figure on this screen came out of a run.</h1>
+      <h1>Every figure on this screen came out of a run.</h1>
       <p class="muted" style="margin:4px 0 0">
         Expectations are hand-authored in <code>eval_cases/cases.json</code> and committed before the run, so each
         <em>expected</em> below predates the <em>got</em> beside it. This screen reads
@@ -557,8 +645,7 @@
   <!-- ══ Architecture surface ══ -->
   <section id="screen-arch" hidden aria-label="Architecture preview" style="display:flex;flex-direction:column;gap:18px;max-width:1020px">
     <div>
-      <div class="micro">ARCHITECTURE</div>
-      <h1 style="margin:2px 0;font-size:22px;font-weight:600">The model proposes and explains; code decides.</h1>
+      <h1>The model proposes and explains; code decides.</h1>
       <p class="muted" style="margin:4px 0 0">Zone 3 holds no model call, so the same proposed action always returns the same verdict — FR-05 expressed as architecture rather than as a promise.</p>
     </div>
 
@@ -1283,7 +1370,7 @@ async function renderEvidence() {
     if (value === undefined) return '';
     const good = key === 'false_allows' ? Number(value) === 0 : true;
     return `<div class="card" style="padding:10px 12px">
-      <div class="micro">${esc(label)}</div>
+      <div class="stat-label">${esc(label)}</div>
       <div style="font-size:${String(value).length > 7 ? 16 : 21}px;font-weight:650;margin:2px 0;line-height:1.3;color:var(--so-${good ? 'bind' : 'block'})">${esc(value)}</div>
       <div class="muted" style="font-size:11.5px">${esc(note)}</div>
     </div>`;
@@ -1294,7 +1381,7 @@ async function renderEvidence() {
 
   if (lifecycle) {
     out.push(`<div class="card" style="padding:12px 14px;margin-bottom:12px">
-      <div class="micro">END-TO-END USE CASES</div>
+      <h3 class="group-title">End-to-end use cases</h3>
       <p class="muted" style="margin:3px 0 10px;font-size:12.5px">The product, not the matcher: a decision recorded, confirmed, binding real work, replaced, overridden, with every mutation checked in the audit log — through the real write path.</p>
       <div style="display:flex;flex-direction:column;gap:7px">`);
     for (const r of lifecycle.rows) {
