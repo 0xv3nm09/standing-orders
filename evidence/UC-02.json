@@ -1,0 +1,87 @@
+{
+  "id": "UC-02",
+  "title": "Provenance on the refusal",
+  "outcome": "block",
+  "proves": "A block carries statement, owner, effective date and evidence — enough to act on without opening another tab.",
+  "headline": "BLOCKED citing a named owner and a June date, with a replayable receipt behind it",
+  "steps": [
+    {
+      "n": 1,
+      "label": "An active decision exists",
+      "status": "info",
+      "detail": "Payments writes go through the ledger service only.",
+      "data": {
+        "owner": "amara",
+        "effective_from": "2026-06-21"
+      }
+    },
+    {
+      "n": 2,
+      "label": "Check returns a citation, not a bare refusal",
+      "status": "block",
+      "detail": "CMT-C0BB: \"Payments writes go through the ledger service only.\" — owner amara, effective 2026-06-21",
+      "data": {
+        "citing": {
+          "id": "c631c8ff-2a68-47f4-a360-f8c50006c0bb",
+          "displayId": "CMT-C0BB",
+          "kind": "decision",
+          "statement": "Payments writes go through the ledger service only.",
+          "owner": "amara",
+          "effective_from": "2026-06-21",
+          "evidence": [
+            "https://site.atlassian.net/browse/SHIP-18"
+          ],
+          "scope": [
+            "project:SHIP",
+            "component:payments"
+          ],
+          "review_by": null
+        },
+        "traceSteps": 7
+      }
+    },
+    {
+      "n": 3,
+      "label": "The receipt replays the resolution",
+      "status": "ok",
+      "detail": "7 deterministic steps",
+      "data": {
+        "trace": [
+          {
+            "step": "context",
+            "detail": "project:SHIP, component:payments @ 2026-12-09"
+          },
+          {
+            "step": "index",
+            "detail": "3 keys → 1 candidate ids"
+          },
+          {
+            "step": "records",
+            "detail": "1 loaded"
+          },
+          {
+            "step": "permissions",
+            "detail": "1/1 visible"
+          },
+          {
+            "step": "ignored",
+            "detail": "0 draft/retired"
+          },
+          {
+            "step": "binding",
+            "detail": "c631c8ff-2a68-47f4-a360-f8c50006c0bb"
+          },
+          {
+            "step": "citation",
+            "detail": "CMT-C0BB (narrowest scope of 1)"
+          }
+        ]
+      }
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

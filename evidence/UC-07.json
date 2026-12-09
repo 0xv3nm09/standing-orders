@@ -1,0 +1,77 @@
+{
+  "id": "UC-07",
+  "title": "The audit log",
+  "outcome": "verified",
+  "proves": "A register nobody can check is not a register. Every mutation carries who and when.",
+  "headline": "VERIFIED — 5 entries across four mutation types, each with an actor and a UTC timestamp",
+  "steps": [
+    {
+      "n": 1,
+      "label": "Four mutations through the real write path",
+      "status": "info",
+      "detail": "create → confirm → supersede → override"
+    },
+    {
+      "n": 2,
+      "label": "The audit log, verbatim",
+      "status": "ok",
+      "detail": "5 entries, every one attributed",
+      "data": {
+        "entries": [
+          {
+            "seq": 0,
+            "action": "create",
+            "actor": "app",
+            "ts": "2026-12-09T06:13:21.092Z"
+          },
+          {
+            "seq": 1,
+            "action": "confirm",
+            "actor": "amara",
+            "ts": "2026-12-09T06:13:21.092Z"
+          },
+          {
+            "seq": 2,
+            "action": "supersede",
+            "actor": "diego",
+            "ts": "2026-12-09T06:13:21.092Z"
+          },
+          {
+            "seq": 3,
+            "action": "supersede",
+            "actor": "priya",
+            "ts": "2026-12-09T06:13:21.092Z"
+          },
+          {
+            "seq": 4,
+            "action": "override",
+            "actor": "priya",
+            "ts": "2026-12-09T06:13:21.092Z"
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "label": "Timestamps are UTC and ordered",
+      "status": "ok",
+      "detail": "app, amara, diego, priya",
+      "data": {
+        "actors": [
+          "app",
+          "amara",
+          "diego",
+          "priya"
+        ]
+      }
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "UC-04",
+  "title": "Crash mid-supersession",
+  "outcome": "block",
+  "proves": "The write order is the mechanism: the replacement goes active first, so a failure can never leave a scope unconstrained.",
+  "headline": "BLOCKED despite a failed write — a half-finished supersession fails closed, and the caller gets a resume path rather than a silent revocation",
+  "steps": [
+    {
+      "n": 1,
+      "label": "An active constraint is in force",
+      "status": "info",
+      "detail": "Payments writes go through the ledger service only."
+    },
+    {
+      "n": 2,
+      "label": "The second write fails mid-supersession",
+      "status": "error",
+      "detail": "SupersessionIncompleteError: supersession incomplete: the old commitment still binds and the new record is a draft",
+      "data": {
+        "error": "supersession incomplete: the old commitment still binds and the new record is a draft"
+      }
+    },
+    {
+      "n": 3,
+      "label": "The old record was never marked",
+      "status": "ok",
+      "detail": "status=active, superseded_by=null",
+      "data": {
+        "status": "active",
+        "superseded_by": null
+      }
+    },
+    {
+      "n": 4,
+      "label": "The constraint is still in force",
+      "status": "block",
+      "detail": "verdict=block — the failure left MORE binding, not less",
+      "data": {
+        "verdict": "block"
+      }
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1,
+    2
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

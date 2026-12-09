@@ -1,0 +1,53 @@
+{
+  "id": "UC-03",
+  "title": "Supersession",
+  "outcome": "block",
+  "proves": "A reversal is a new record pointing at the old one. Both versions stay readable; nothing is edited away.",
+  "headline": "BLOCKED by the successor — the predecessor stopped binding but remains in the store, readable and linked",
+  "steps": [
+    {
+      "n": 1,
+      "label": "The original decision",
+      "status": "info",
+      "detail": "Payments writes go through the ledger service only."
+    },
+    {
+      "n": 2,
+      "label": "Replaced on the record",
+      "status": "ok",
+      "detail": "new 2d92 active; old f48c status=superseded",
+      "data": {
+        "newStatus": "active",
+        "oldStatus": "superseded",
+        "superseded_by": "6c8e01bd-57cb-4635-9034-f54b8afc2d92",
+        "supersedes": "309f38fb-87e1-45a2-8f04-eb3c6f20f48c"
+      }
+    },
+    {
+      "n": 3,
+      "label": "Nothing was deleted",
+      "status": "ok",
+      "detail": "the superseded record is still in the store and still readable",
+      "data": {
+        "present": true,
+        "statement": "Payments writes go through the ledger service only."
+      }
+    },
+    {
+      "n": 4,
+      "label": "The check now cites the successor",
+      "status": "block",
+      "detail": "cites CMT-2D92 effective 2026-10-28",
+      "data": {
+        "citing": "CMT-2D92",
+        "effective_from": "2026-10-28"
+      }
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1,
+    2
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

@@ -17,6 +17,8 @@ Expectations are hand-authored in [`eval_cases/cases.json`](../eval_cases/cases.
 | Corrupt states held | 8/8 | Cycles, dangling pointers, draft and retired successors, a not-yet-effective replacement, an over-long chain. |
 | Fail-closed | 2/2 | Unreadable store and unverified identity both return `unavailable`. |
 | Receipt determinism | 100/100 identical | Identical verdict, citation and trace over 100 consecutive runs. |
+| **End-to-end use cases** | **8/8** | Full lifecycle through the real write path: create · confirm · supersede · override · crash recovery. |
+| Mutations audited | 4/4 types — create, confirm, supersede, override | Every mutation type lands in the audit log with an actor and a UTC timestamp. |
 
 ## Engine scenarios — the real check path
 
@@ -72,12 +74,51 @@ allow                   1  ██
 
 No case produced `allow` where a constraint was in force. The single `allow` row is the unconstrained-change case — present deliberately, because a gate that refuses everything would also score zero false allows and be useless.
 
+## End-to-end use cases
+
+These run the **product**, not the matcher: a decision is recorded, confirmed, binds real work, is replaced, is overridden, and every mutation is checked in the audit log — through the real write APIs against an in-memory KVS, with nothing stubbed between `runCheck` and the store. Each emits a replayable trace with numbered steps and the audit sequence numbers the run produced.
+
+| | Use case | Expected | Got | What it proves |
+| --- | --- | --- | --- | --- |
+| ✅ | [`UC-01`](../evidence/UC-01.json) | `block` | `block` | A draft never binds; only a human confirmation makes a record binding. |
+| ✅ | [`UC-02`](../evidence/UC-02.json) | `block` | `block` | A block carries statement, owner, effective date and evidence — enough to act on without opening another tab. |
+| ✅ | [`UC-03`](../evidence/UC-03.json) | `block` | `block` | A reversal is a new record pointing at the old one. Both versions stay readable; nothing is edited away. |
+| ✅ | [`UC-04`](../evidence/UC-04.json) | `block` | `block` | The write order is the mechanism: the replacement goes active first, so a failure can never leave a scope unconstrained. |
+| ✅ | [`UC-05`](../evidence/UC-05.json) | `recorded` | `recorded` | There is no silent path past a block. An override is a record, with a reason and a name on it. |
+| ✅ | [`UC-06`](../evidence/UC-06.json) | `refused` | `refused` | The human-in-the-loop is enforced by the writer, not by the UI. |
+| ✅ | [`UC-07`](../evidence/UC-07.json) | `verified` | `verified` | A register nobody can check is not a register. Every mutation carries who and when. |
+| ✅ | [`UC-08`](../evidence/UC-08.json) | `unavailable` | `unavailable` | A gate that fails open manufactures false confidence exactly when the system is stressed. |
+
+**UC-01 · Recording a decision** — BLOCKED after confirmation, ALLOW before it — the draft→active transition is the only thing that changes, and only a human can make it
+
+**UC-02 · Provenance on the refusal** — BLOCKED citing a named owner and a June date, with a replayable receipt behind it
+
+**UC-03 · Supersession** — BLOCKED by the successor — the predecessor stopped binding but remains in the store, readable and linked
+
+**UC-04 · Crash mid-supersession** — BLOCKED despite a failed write — a half-finished supersession fails closed, and the caller gets a resume path rather than a silent revocation
+
+**UC-05 · Override with attribution** — REFUSED without a reason, RECORDED with one — the bypass is itself a decision on the register, not a config flag
+
+**UC-06 · No self-confirmation** — REFUSED for the app actor — a model-proposed draft can only be made binding by a named person
+
+**UC-07 · The audit log** — VERIFIED — 5 entries across four mutation types, each with an actor and a UTC timestamp
+
+**UC-08 · Store unavailable** — UNAVAILABLE on an unreadable store — a distinct outcome from allow, so a caller can tell "nothing binds" from "nothing was checked"
+
 ## The receipts
 
 One file per case, each replayable rather than summarised:
 
 | File | Group | Expected | Got |
 | --- | --- | --- | --- |
+| [`UC-01.json`](../evidence/UC-01.json) | undefined | `undefined` | `undefined` |
+| [`UC-02.json`](../evidence/UC-02.json) | undefined | `undefined` | `undefined` |
+| [`UC-03.json`](../evidence/UC-03.json) | undefined | `undefined` | `undefined` |
+| [`UC-04.json`](../evidence/UC-04.json) | undefined | `undefined` | `undefined` |
+| [`UC-05.json`](../evidence/UC-05.json) | undefined | `undefined` | `undefined` |
+| [`UC-06.json`](../evidence/UC-06.json) | undefined | `undefined` | `undefined` |
+| [`UC-07.json`](../evidence/UC-07.json) | undefined | `undefined` | `undefined` |
+| [`UC-08.json`](../evidence/UC-08.json) | undefined | `undefined` | `undefined` |
 | [`blocked-by-june-decision.json`](../evidence/blocked-by-june-decision.json) | engine | `block` | `block` |
 | [`corrupt-cycle.json`](../evidence/corrupt-cycle.json) | invariant | `block` | `block` |
 | [`corrupt-dangling.json`](../evidence/corrupt-dangling.json) | invariant | `block` | `block` |

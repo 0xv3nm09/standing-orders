@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-09T06:13:21.093Z",
+  "mode": "offline/in-memory KVS · real write path, real check path",
+  "all_ok": true,
+  "metrics": {
+    "use_cases": "8/8",
+    "mutations_audited": "4/4 types — create, confirm, supersede, override",
+    "false_allows": 0,
+    "write_path_covered": "create · confirm · supersede · override · crash recovery"
+  },
+  "rows": [
+    {
+      "group": "lifecycle",
+      "name": "UC-01",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "A draft never binds; only a human confirmation makes a record binding.",
+      "extra": {
+        "steps": 4,
+        "auditEntries": 2
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-02",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "A block carries statement, owner, effective date and evidence — enough to act on without opening another tab.",
+      "extra": {
+        "steps": 3,
+        "auditEntries": 2
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-03",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "A reversal is a new record pointing at the old one. Both versions stay readable; nothing is edited away.",
+      "extra": {
+        "steps": 4,
+        "auditEntries": 3
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-04",
+      "expected": "block",
+      "got": "block",
+      "verdict_ok": true,
+      "detail": "The write order is the mechanism: the replacement goes active first, so a failure can never leave a scope unconstrained.",
+      "extra": {
+        "steps": 4,
+        "auditEntries": 3
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-05",
+      "expected": "recorded",
+      "got": "recorded",
+      "verdict_ok": true,
+      "detail": "There is no silent path past a block. An override is a record, with a reason and a name on it.",
+      "extra": {
+        "steps": 3,
+        "auditEntries": 2
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-06",
+      "expected": "refused",
+      "got": "refused",
+      "verdict_ok": true,
+      "detail": "The human-in-the-loop is enforced by the writer, not by the UI.",
+      "extra": {
+        "steps": 3,
+        "auditEntries": 2
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-07",
+      "expected": "verified",
+      "got": "verified",
+      "verdict_ok": true,
+      "detail": "A register nobody can check is not a register. Every mutation carries who and when.",
+      "extra": {
+        "steps": 3,
+        "auditEntries": 5
+      }
+    },
+    {
+      "group": "lifecycle",
+      "name": "UC-08",
+      "expected": "unavailable",
+      "got": "unavailable",
+      "verdict_ok": true,
+      "detail": "A gate that fails open manufactures false confidence exactly when the system is stressed.",
+      "extra": {
+        "steps": 2,
+        "auditEntries": 2
+      }
+    }
+  ]
+}

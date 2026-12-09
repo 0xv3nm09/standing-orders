@@ -14,12 +14,13 @@
     "tunnel": "forge tunnel",
     "lint:forge": "forge lint",
     "manifest:validate": "node -e \"require('@forge/manifest').validate(false, 'manifest.yml').then(r => { console.log('manifest valid:', r.success); process.on('exit', () => {}); if (!r.success) { for (const [k, v] of Object.entries(r.errors || {})) console.log(k, JSON.stringify(v)); process.exitCode = 1; } })\"",
-    "bench": "RECORD=1 vitest run tests/benchmark.spec.ts",
+    "bench": "RECORD=1 vitest run tests/benchmark.spec.ts tests/lifecycle.spec.ts",
     "render": "node scripts/render_results_md.mjs",
     "check": "npm run typecheck && npm test && npm run manifest:validate",
     "site": "node scripts/build_site.mjs",
     "screenshots": "node scripts/capture_screenshots.mjs",
-    "check:links": "node scripts/check_links.mjs"
+    "check:links": "node scripts/check_links.mjs",
+    "bench:e2e": "RECORD=1 vitest run tests/lifecycle.spec.ts"
   },
   "dependencies": {
     "@forge/api": "^8.4.0",

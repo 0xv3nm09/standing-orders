@@ -1,0 +1,30 @@
+{
+  "id": "UC-08",
+  "title": "Store unavailable",
+  "outcome": "unavailable",
+  "proves": "A gate that fails open manufactures false confidence exactly when the system is stressed.",
+  "headline": "UNAVAILABLE on an unreadable store — a distinct outcome from allow, so a caller can tell \"nothing binds\" from \"nothing was checked\"",
+  "steps": [
+    {
+      "n": 1,
+      "label": "A constraint is in force",
+      "status": "info",
+      "detail": "Payments writes go through the ledger service only."
+    },
+    {
+      "n": 2,
+      "label": "The scope index read fails",
+      "status": "error",
+      "detail": "verdict=unavailable, reason=store_read_failed",
+      "data": {
+        "verdict": "unavailable",
+        "reason": "store_read_failed"
+      }
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

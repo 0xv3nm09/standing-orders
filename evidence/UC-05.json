@@ -1,0 +1,48 @@
+{
+  "id": "UC-05",
+  "title": "Override with attribution",
+  "outcome": "recorded",
+  "proves": "There is no silent path past a block. An override is a record, with a reason and a name on it.",
+  "headline": "REFUSED without a reason, RECORDED with one — the bypass is itself a decision on the register, not a config flag",
+  "steps": [
+    {
+      "n": 1,
+      "label": "A decision blocks the work",
+      "status": "block",
+      "detail": "Payments writes go through the ledger service only."
+    },
+    {
+      "n": 2,
+      "label": "An override with no reason is refused",
+      "status": "error",
+      "detail": "an override requires a reason — there is no silent path",
+      "data": {
+        "error": "an override requires a reason — there is no silent path"
+      }
+    },
+    {
+      "n": 3,
+      "label": "An attributed override is recorded as a new record",
+      "status": "ok",
+      "detail": "9bba supersedes 429e, actor diego",
+      "data": {
+        "newStatement": "Override: Ledger is down; incident INC-42 authorises a direct write.",
+        "audit": [
+          {
+            "action": "supersede",
+            "actor": "diego"
+          },
+          {
+            "action": "override",
+            "actor": "diego"
+          }
+        ]
+      }
+    }
+  ],
+  "auditSeqs": [
+    1,
+    2
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

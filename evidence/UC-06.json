@@ -1,0 +1,35 @@
+{
+  "id": "UC-06",
+  "title": "No self-confirmation",
+  "outcome": "refused",
+  "proves": "The human-in-the-loop is enforced by the writer, not by the UI.",
+  "headline": "REFUSED for the app actor — a model-proposed draft can only be made binding by a named person",
+  "steps": [
+    {
+      "n": 1,
+      "label": "The app writes a draft",
+      "status": "info",
+      "detail": "created_by=app, status=draft"
+    },
+    {
+      "n": 2,
+      "label": "The app tries to confirm it",
+      "status": "error",
+      "detail": "the app cannot confirm its own draft — a human must",
+      "data": {
+        "error": "the app cannot confirm its own draft — a human must"
+      }
+    },
+    {
+      "n": 3,
+      "label": "A named human confirms",
+      "status": "ok",
+      "detail": "status=active, confirmed_by=amara"
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}

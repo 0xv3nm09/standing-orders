@@ -11,12 +11,15 @@
  *
  *   npm run bench && npm run render
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bundle = JSON.parse(readFileSync(join(ROOT, 'eval_results', 'latest.json'), 'utf8'));
+const lifecycle = existsSync(join(ROOT, 'eval_results', 'lifecycle.json'))
+  ? JSON.parse(readFileSync(join(ROOT, 'eval_results', 'lifecycle.json'), 'utf8'))
+  : null;
 
 /** Case titles and the one-line meaning of each group. Structure, not figures. */
 const GROUPS = {
@@ -69,6 +72,11 @@ w(`| Expectations met | ${M.verdict_match} | Every committed expectation matched
 w(`| Corrupt states held | ${M.corrupt_states_held} | Cycles, dangling pointers, draft and retired successors, a not-yet-effective replacement, an over-long chain. |`);
 w(`| Fail-closed | ${M.fail_closed} | Unreadable store and unverified identity both return \`unavailable\`. |`);
 w(`| Receipt determinism | ${M.receipt_determinism} | Identical verdict, citation and trace over 100 consecutive runs. |`);
+if (lifecycle) {
+  const L = lifecycle.metrics;
+  w(`| **End-to-end use cases** | **${L.use_cases}** | Full lifecycle through the real write path: ${L.write_path_covered}. |`);
+  w(`| Mutations audited | ${L.mutations_audited} | Every mutation type lands in the audit log with an actor and a UTC timestamp. |`);
+}
 w();
 
 for (const [group, meta] of Object.entries(GROUPS)) {
@@ -115,6 +123,26 @@ w(
   `No case produced \`allow\` where a constraint was in force. The ${allows === 1 ? 'single `allow`' : `${allows} \`allow\``} row${allows === 1 ? '' : 's'} ${allows === 1 ? 'is' : 'are'} the unconstrained-change case — present deliberately, because a gate that refuses everything would also score zero false allows and be useless.`
 );
 w();
+
+if (lifecycle) {
+  w('## End-to-end use cases');
+  w();
+  w(
+    'These run the **product**, not the matcher: a decision is recorded, confirmed, binds real work, is replaced, is overridden, and every mutation is checked in the audit log — through the real write APIs against an in-memory KVS, with nothing stubbed between `runCheck` and the store. Each emits a replayable trace with numbered steps and the audit sequence numbers the run produced.'
+  );
+  w();
+  w('| | Use case | Expected | Got | What it proves |');
+  w('| --- | --- | --- | --- | --- |');
+  for (const r of lifecycle.rows) {
+    w(`| ${icon(r.verdict_ok)} | [\`${r.name}\`](../evidence/${r.name}.json) | \`${r.expected}\` | \`${r.got}\` | ${r.detail} |`);
+  }
+  w();
+  for (const f of readdirSync(join(ROOT, 'evidence')).filter((f) => /^UC-\d+\.json$/.test(f)).sort()) {
+    const p = JSON.parse(readFileSync(join(ROOT, 'evidence', f), 'utf8'));
+    w(`**${p.id} · ${p.title}** — ${p.headline}`);
+    w();
+  }
+}
 
 w('## The receipts');
 w();

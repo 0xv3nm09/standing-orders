@@ -1,0 +1,52 @@
+{
+  "id": "UC-01",
+  "title": "Recording a decision",
+  "outcome": "block",
+  "proves": "A draft never binds; only a human confirmation makes a record binding.",
+  "headline": "BLOCKED after confirmation, ALLOW before it — the draft→active transition is the only thing that changes, and only a human can make it",
+  "steps": [
+    {
+      "n": 1,
+      "label": "Model proposes a draft",
+      "status": "info",
+      "detail": "created f465 with status=draft, confirmed_by=null",
+      "data": {
+        "status": "draft",
+        "confirmed_by": null
+      }
+    },
+    {
+      "n": 2,
+      "label": "Check while it is still a draft",
+      "status": "ok",
+      "detail": "verdict=allow — a draft binds nothing",
+      "data": {
+        "verdict": "allow"
+      }
+    },
+    {
+      "n": 3,
+      "label": "A named human confirms",
+      "status": "ok",
+      "detail": "status=active, confirmed_by=amara",
+      "data": {
+        "status": "active",
+        "confirmed_by": "amara"
+      }
+    },
+    {
+      "n": 4,
+      "label": "The same check now blocks",
+      "status": "block",
+      "detail": "verdict=block",
+      "data": {
+        "verdict": "block"
+      }
+    }
+  ],
+  "auditSeqs": [
+    0,
+    1
+  ],
+  "ranAt": "2026-12-09T06:13:21.093Z"
+}
