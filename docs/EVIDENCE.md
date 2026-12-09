@@ -18,7 +18,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | What | Proof |
 | --- | --- |
 | One resolver serves all five callers — panel, MCP tool, Rovo agent, workflow validator, console | [`src/core/resolve.ts`](../src/core/resolve.ts); [`ARCHITECTURE.md`](ARCHITECTURE.md) §The check pipeline |
-| 151 tests across 13 suites, typecheck clean, manifest schema valid | `make check` |
+| 165 tests across 15 suites, typecheck clean, manifest schema valid | `make check` |
 | The verdict is deterministic — no model on the path, enforced by the import graph | [`tests/architecture.spec.ts`](../tests/architecture.spec.ts), 10 assertions |
 | Zero false allows across 15 committed expectations | [`RESULTS.md`](RESULTS.md) §Headline; `make guarantee` |
 | Receipts reproducible 100/100 | [`RESULTS.md`](RESULTS.md) §Determinism |
@@ -34,8 +34,8 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | --- | --- |
 | Five surfaces, one visual language, built on UI Kit native render | [`DESIGN.md`](DESIGN.md); [`src/frontend/`](../src/frontend/) |
 | Four explicit panel states, including the non-binding model draft | [`DESIGN.md`](DESIGN.md) §The four panel states |
-| Design tokens in their own file | [`preview/tokens.css`](../preview/tokens.css) |
-| A complete product experience without a Jira site — all five surfaces, zero credentials | `make dev` → `http://localhost:4321` |
+| A design system as code | [`web/tailwind.config.js`](../web/tailwind.config.js) — palette, type, radius, elevation; [`web/src/index.css`](../web/src/index.css) — component classes |
+| A complete product experience without a Jira site — ten pages, zero credentials, running the shipped matcher | `make dev` → `http://localhost:4321`; 13 interaction flows verified headlessly |
 | Cold start handled: one-click seed of a project, 20 issues, 6 decisions, 2 supersession chains, with idempotent retries and one-click removal | [`src/store/seed.ts`](../src/store/seed.ts); `tests/seed-fixture.spec.ts`, `tests/seed-scenario.spec.ts` |
 | Accessibility — contrast and non-colour status encoding | [`DESIGN.md`](DESIGN.md) §Accessibility |
 | ⚠️ **No screenshots committed** | §2.5 G3 |
@@ -82,8 +82,8 @@ Status carries the honest tense.
 | Deliverable | Status | Where |
 | --- | --- | --- |
 | Forge app, all modules declared and schema-valid | ✅ validated offline on every push | `manifest.yml`; CI `check` job |
-| Working engine | ✅ 151 tests, 15 recorded cases, zero false allows — against a seeded store with platform calls mocked | `make check`; `make guarantee` |
-| Zero-credential demo of all five surfaces | ✅ runs today | `make dev` |
+| Working engine | ✅ 165 tests, 15 recorded cases, zero false allows — against a seeded store with platform calls mocked | `make check`; `make guarantee` |
+| Zero-credential interface — ten pages, the shipped matcher | ✅ runs today | `make dev` |
 | Benchmark with expectations committed before the run | ✅ | `eval_cases/cases.json` → `eval_results/latest.json` |
 | Recorded receipts | ✅ 14 packs | [`../evidence/`](../evidence/) |
 | CI asserting the core guarantee | ✅ | `.github/workflows/ci.yml` |
@@ -97,8 +97,10 @@ Status carries the honest tense.
 
 For a reviewer with no Atlassian site and no credentials.
 
-1. **`make dev`** → `http://localhost:4321`. The **Issue panel** tab shows the three decisions that
-   bind SHIP-4 — each with an owner, an effective date, its evidence link and what it replaced.
+1. **`make dev`** → `http://localhost:4321`. On **Home**, the verdict panel's two checks marked
+   **LIVE** were computed in your browser by the shipped `src/core/matcher.ts`. The **Issue panel**
+   shows the three decisions that bind SHIP-4 — each with an owner, an effective date, its evidence
+   link and what it replaced.
 2. **Use cases** tab → run **`blocked-by-june-decision`**. Verdict `block`, citing **`CMT-0007`**,
    *"Payments writes go through the ledger service only"*, effective **2026-06-21**. Expand the
    receipt: eight deterministic trace steps — context, index, permissions, binding, citation.

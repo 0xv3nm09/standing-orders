@@ -1,6 +1,6 @@
 # Third-party notices
 
-Standing Orders bundles no third-party code, fonts, images, icons or audio into its deliverable.
+The Forge app bundles no third-party code, fonts, images, icons or audio. The interface in `web/` bundles the open-source packages listed below.
 Everything shipped inside the Forge app is either written in this repo or provided by the Atlassian
 Forge platform at runtime.
 
@@ -42,6 +42,22 @@ Not shipped. Present only to typecheck, test and validate.
 
 Exact resolved versions are pinned in `package-lock.json`; a human-readable snapshot is in
 [`docs/pinned-deps.txt`](docs/pinned-deps.txt).
+
+## Interface dependencies (`web/`)
+
+The demo and Pages site. Bundled into `web/dist` by Vite; not part of the Forge app's backend.
+
+| Package | Licence | Used for |
+| --- | --- | --- |
+| `react`, `react-dom` | MIT | the interface |
+| `lucide-react` | ISC | icons |
+| `@fontsource-variable/geist`, `@fontsource-variable/geist-mono` | OFL-1.1 | the typefaces, self-hosted so the site works offline and sends no request to a font CDN |
+| `vite`, `@vitejs/plugin-react` | MIT | build |
+| `tailwindcss`, `postcss`, `autoprefixer` | MIT | styling (build-time only) |
+| `typescript`, `@types/react`, `@types/react-dom` | Apache-2.0 / MIT | typechecking (build-time only) |
+
+The Geist fonts are distributed under the SIL Open Font License 1.1, which permits bundling and
+redistribution with software. Exact versions are pinned in `web/package-lock.json`.
 
 ## This project's licence
 

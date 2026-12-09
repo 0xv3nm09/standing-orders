@@ -8,8 +8,8 @@
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 <p align="center">
-  <img src="docs/screenshots/issue-panel.png" width="820"
-       alt="The Standing Orders panel inside a Jira issue. Left: issue SHIP-4, 'Add payout reconciliation job to the payments service', with a three-comment thread in which one engineer proposes publishing to the event bus, another replies that a June decision forbids it, and a third states a new constraint nobody recorded. Right: the Standing Orders panel showing 3 BINDING, 2 REPLACED, 0 DRAFTS over scope project:SHIP component:payments, then three decision cards — CMT-0011 'Event bus publishing is allowed only for services the platform team owns' decided by Diego Santos effective 2026-09-15; CMT-0007 'Payments writes go through the ledger service only' decided by Amara Okafor effective 2026-06-21 with a Supersede action; CMT-0009 'All new APIs are JSON first' decided by Priya Nair effective 2026-05-30 — each with its scope, its evidence issue and a link to the full record, above a 'Check this work' button labelled 'the same check your agents run'.">
+  <img src="docs/screenshots/poster.png" width="820"
+       alt="The Standing Orders home page. A dark sidebar lists the pages: Home, Issue panel, Register and Recorded evidence; MCP check, Rovo capture and Workflow gate; How it works, Use cases and Atlassian stack, with a badge reading 0 FALSE ALLOWS. The hero card's status strip reads RECORDED ENGINE, 23 CASES, EVERY VERDICT TYPE, DETERMINISTIC REPLAY, beside a Codegeist 2026 Apps for Software Teams badge. The headline reads 'The model proposes. Code decides.' Beside it, a verdict panel shows four checks: SHIP-4 'add an event bus publisher' returns BLOCK citing CMT-0007, owner Amara Okafor, effective 2026-06-21, and repo:unrelated-repo returns ALLOW, both marked LIVE because they were just computed in the browser by the shipped matcher; a supersession cycle returns BLOCK HELD; an unreadable scope index returns UNAVAILABLE. Below them: 0 false allows, 8/8 corrupt states held, 100/100 identical receipts, 8/8 end-to-end cases.">
 </p>
 
 **Standing Orders** turns a team's standing decisions and requirements into typed, versioned,
@@ -126,8 +126,8 @@ allow                   1  ██
 
 ```bash
 npm install
-make check     # typecheck · 151 tests · Forge manifest schema validation
-make dev       # all six surfaces → http://localhost:4321
+make check     # typecheck · 165 tests · manifest schema · links
+make dev       # the interface, hot reload → http://localhost:4321
 ```
 
 Reproduce the numbers:
@@ -138,21 +138,25 @@ make guarantee   # → OK — 15 cases, false allows: 0 , determinism: 100/100 i
 
 ## For judges and reviewers — 60 seconds
 
-1. `make dev` → `http://localhost:4321`. **Issue panel** shows the three decisions binding SHIP-4,
-   each with an owner, a date and its evidence.
-2. **Use cases** tab → run `blocked-by-june-decision`. Verdict `block`, citing **CMT-0007**,
-   *"Payments writes go through the ledger service only"*, effective **2026-06-21**. Expand the
-   receipt: eight deterministic trace steps.
-3. **Recorded evidence** tab — the same 15 cases, read live from the machine artifact rather than
-   written into the page. Click any `receipt` link to see the raw JSON.
+1. `make dev` → `http://localhost:4321`. The **Home** verdict panel shows two checks marked **LIVE**:
+   they were just computed in your browser by the shipped `src/core/matcher.ts`, not rendered from a
+   fixture. SHIP-4 returns **BLOCK** citing **CMT-0007** — owner Amara Okafor, effective
+   **2026-06-21**.
+2. **Issue panel** → **Check this work**. Expand the receipt: eight deterministic steps. Then press
+   **Override** and try to submit without a reason — it is refused. There is no silent path.
+3. **Recorded evidence** → open **UC-04**. A failure is injected into the second write of a
+   supersession, and the old constraint is still in force afterwards. That is the case a decision
+   tool without defined behaviour for broken chains gets wrong — silently.
 4. `make guarantee` — the assertion CI makes on every push. Then open
    [`evidence/corrupt-cycle.json`](evidence/corrupt-cycle.json): a supersession cycle keeps **both**
    records binding, because dropping them would silently revoke a constraint and return `allow`.
 
-<p align="center">
-  <img src="docs/screenshots/recorded-evidence.png" width="820"
-       alt="The Recorded evidence screen of the Standing Orders preview, headed 'Every figure on this screen came out of a run.' Five metric cards read: false allows 0, expectations met 15/15, corrupt states held 8/8, fail closed 2/2, receipt determinism 100/100 identical. Below them, four grouped sections list every case with a green check, its verdict lozenge and the expectation it was scored against: four engine scenarios, eight supersession invariants including corrupt-cycle and future-replacement-no-gap, two failure modes returning unavailable, and one determinism check.">
-</p>
+| | |
+| --- | --- |
+| <img src="docs/screenshots/issue-panel.png" width="400" alt="The issue panel on SHIP-4: the Jira issue with its three-comment thread on the left; on the right, 3 binding, 2 replaced, 0 drafts, three decision rows with green status rails, and a Check this work button."> | <img src="docs/screenshots/recorded-evidence.png" width="400" alt="Recorded evidence: 8/8 end-to-end use cases, 0 false allows, 15/15 expectations met, 8/8 corrupt states held, 2/2 fail closed, 100/100 receipt determinism, read from the committed artifacts."> |
+| **Issue panel** — what binds this work, checked as you | **Recorded evidence** — every figure read from a committed run |
+| <img src="docs/screenshots/mcp-check.png" width="400" alt="The MCP check_commitment page: a request with context SHIP-4 and an intent the decision never reads, and the JSON response with verdict block, the citation and the trace."> | <img src="docs/screenshots/how-it-works.png" width="400" alt="How it works: four trust zones — callers, resolver seam, the pure deterministic core highlighted in green, and the model kept advisory only."> |
+| **MCP** — the response an agent or CI gate gets | **How it works** — the model sits outside the decision |
 
 ## Gate a merge or an agent
 
@@ -236,12 +240,12 @@ removal. Full procedure and troubleshooting in [docs/RUN-GUIDE.md](docs/RUN-GUID
 │   ├── connector/            Teamwork Graph mirror
 │   ├── agent/                the Rovo agent prompt and icon
 │   └── frontend/             UI Kit surfaces and the 15 resolvers
-├── tests/                    13 suites, 151 tests — incl. architecture guard and benchmark
+├── tests/                    15 suites, 165 tests — incl. architecture and wiring guards
 ├── eval_cases/cases.json     expectations, hand-authored and committed before any run
 ├── eval_results/latest.json  the machine artifact every document is rendered from
 ├── evidence/                 one replayable receipt per case
 ├── scripts/                  benchmark render, site build, screenshot capture
-├── preview/                  the zero-credential demo of all six surfaces
+├── web/                      the interface — React + Vite + Tailwind, runs the shipped matcher
 └── docs/                     architecture, results, evidence, diagrams, compliance, feedback
 ```
 

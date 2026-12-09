@@ -17,13 +17,17 @@ start there. The second deploys into a real Jira site and is what a judge will u
 ```bash
 git clone <this-repo> && cd standing-orders
 npm install
-make check        # typecheck · 151 tests · Forge manifest schema validation
-make dev          # the preview → http://localhost:4321
+make check        # typecheck · 165 tests · manifest schema · links
+make dev          # the interface, hot reload → http://localhost:4321
 ```
 
-`make check` is exactly what CI runs. `make dev` serves a static build of all five product
-surfaces — issue panel, register console, audit log, MCP response shape and the workflow validator
-refusal — against the same seed data and the same flow logic as the app, with no Jira site involved.
+`make check` is exactly what CI runs. `make dev` installs and starts the interface in `web/`
+(React + Vite + Tailwind): the home page, the issue panel, the register with its audit log, the MCP
+response, the Rovo capture flow, the workflow gate, and the recorded evidence. It imports the
+**shipped** matcher from `src/core`, so every check you run in it is the production decision logic,
+against the seeded example team, with no Jira site involved.
+
+`make preview` builds and serves the exact site GitHub Pages publishes.
 
 To reproduce the measured results:
 
@@ -89,8 +93,8 @@ model calls go through the platform's own `llm` module rather than a billed API 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `Cannot find module @rollup/rollup-<platform>` on `npm test` | `node_modules` was installed on a different OS/arch than the one running the tests (a shared folder, a container, a mounted volume) | `npm i --no-save @rollup/rollup-<your-platform>`, or delete `node_modules` and re-run `npm install` locally. Not a defect in this project. |
-| `make dev` fails with `OSError: [Errno 48] Address already in use` | another process already holds port 4321 | `make dev PORT=4400`. To see what has it: `lsof -nP -iTCP:4321 -sTCP:LISTEN` |
-| `make dev` fails with "command not found: python3" | no Python on PATH | `npx http-server _site -p 4321`. Opening `preview/index.html` straight from disk also works, except the Recorded-evidence screen, which needs the site root to fetch the artifact |
+| `make dev` reports port 4321 in use | another process already holds port 4321 | `make dev PORT=4400`. To see what has it: `lsof -nP -iTCP:4321 -sTCP:LISTEN` |
+| `make dev` fails installing `web/` with an esbuild or rollup binary error | `web/node_modules` was installed on a different OS or CPU than the one running it | `rm -rf web/node_modules && make dev` reinstalls the right native binaries |
 | `npm run manifest:validate` fails after editing `manifest.yml` | the official `@forge/manifest` schema rejected the change | the error names the failing key path; `rovo:mcp` allows at most one module, and `jira:workflowValidator` must use the function form — the expression form cannot read app storage |
 | `forge install` reports missing scopes | scopes changed since the last deploy | `forge deploy` again, then `forge install --upgrade` |
 | The panel is empty on a fresh site | the seed has not been run | **Apps → Standing Orders → Load the example team** |
