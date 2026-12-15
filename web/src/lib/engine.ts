@@ -20,39 +20,47 @@ export const PEOPLE: Record<string, Person> = {
   app: { name: 'Standing Orders', color: '#0d1220' },
 };
 
-export const TODAY = '2026-12-09';
+/** The check date is the visitor's today, as it is for a check in Jira. */
+export const TODAY = new Date().toISOString().slice(0, 10);
 export const ISSUE_CONTEXT: Record<string, string[]> = {
   'SHIP-4': ['project:SHIP', 'component:payments'],
   'SHIP-7': ['project:SHIP', 'component:payments'],
   'SHIP-12': ['project:SHIP'],
 };
 
-const iso = (d: string) => `${d}T09:00:00.000Z`;
-function rec(p: {
-  n: string; statement: string; scope: string[]; owner: string; eff: string; ev: string;
-  status?: Commitment['status']; by?: string | null; sup?: string | null; kind?: Commitment['kind'];
-}): Commitment {
-  const id = `00000000-0000-4000-8000-0000000000${p.n}`;
-  return {
-    id, kind: p.kind ?? 'decision', statement: p.statement, scope: p.scope,
-    status: p.status ?? 'active', owner: p.owner, effective_from: p.eff,
-    superseded_by: p.by ? `00000000-0000-4000-8000-0000000000${p.by}` : null,
-    supersedes: p.sup ? `00000000-0000-4000-8000-0000000000${p.sup}` : null,
-    evidence: [`https://your-site.atlassian.net/browse/${p.ev}`],
-    serves_goal: null, created_by: p.owner, created_at: iso(p.eff),
-    confirmed_by: p.owner, confirmed_at: iso(p.eff), review_by: null,
-  };
-}
+import seedFixture from '@repo/src/store/seed-data.json';
 
-/** Mirrors src/store/seed-data.json: six decisions, two supersession chains. */
-export const SEED: Commitment[] = [
-  rec({ n: '11', statement: 'Event bus publishing is allowed only for services the platform team owns.', scope: ['project:SHIP'], owner: 'diego', eff: '2026-09-15', ev: 'SHIP-20', sup: '03' }),
-  rec({ n: '07', statement: 'Payments writes go through the ledger service only.', scope: ['project:SHIP', 'component:payments'], owner: 'amara', eff: '2026-06-21', ev: 'SHIP-18' }),
-  rec({ n: '09', statement: 'All new APIs are JSON first; XML endpoints stay read-only.', scope: ['project:SHIP'], owner: 'priya', eff: '2026-05-30', ev: 'SHIP-14', sup: '05' }),
-  rec({ n: '02', statement: 'EU customer data stays in the Frankfurt region.', scope: ['repo:ship-api'], owner: 'priya', eff: '2026-03-14', ev: 'SHIP-2' }),
-  rec({ n: '03', statement: 'Services do not publish to an event bus.', scope: ['project:SHIP'], owner: 'diego', eff: '2026-01-12', ev: 'SHIP-5', status: 'superseded', by: '11' }),
-  rec({ n: '05', kind: 'requirement', statement: 'All public APIs return XML only.', scope: ['project:SHIP'], owner: 'priya', eff: '2026-02-02', ev: 'SHIP-9', status: 'superseded', by: '09' }),
-];
+const iso = (d: string) => `${d}T09:00:00.000Z`;
+
+/**
+ * Who owns each seeded record in the demo. In Jira the installing user owns
+ * the example team; the demo names three people so the citations read as they
+ * would on a real team.
+ */
+const SEED_OWNERS: Record<string, string> = {
+  '02': 'priya', '03': 'diego', '05': 'priya', '07': 'amara', '09': 'priya', '11': 'diego', '13': 'amara',
+};
+
+/**
+ * The demo's register is src/store/seed-data.json — the same fixture the app
+ * seeds into Jira — read at build time, so the two can never drift apart.
+ * Newest effective date first, as the panel lists them.
+ */
+export const SEED: Commitment[] = (seedFixture.commitments as Array<{
+  id: string; kind: Commitment['kind']; statement: string; scope: string[]; status: Commitment['status'];
+  effective_from: string; superseded_by: string | null; supersedes: string | null; evidenceIssue: number;
+}>)
+  .map((r) => {
+    const owner = SEED_OWNERS[r.id.slice(-2)] ?? 'you';
+    return {
+      id: r.id, kind: r.kind, statement: r.statement, scope: r.scope, status: r.status,
+      owner, effective_from: r.effective_from, superseded_by: r.superseded_by, supersedes: r.supersedes,
+      evidence: [`https://your-site.atlassian.net/browse/SHIP-${r.evidenceIssue}`],
+      serves_goal: null, created_by: owner, created_at: iso(r.effective_from),
+      confirmed_by: owner, confirmed_at: iso(r.effective_from), review_by: null,
+    } satisfies Commitment;
+  })
+  .sort((a, b) => (a.status === b.status ? b.effective_from.localeCompare(a.effective_from) : a.status === 'active' ? -1 : 1));
 
 export const short = (id: string) => id.slice(-4).toUpperCase();
 export const cmt = (id: string) => `CMT-${short(id)}`;

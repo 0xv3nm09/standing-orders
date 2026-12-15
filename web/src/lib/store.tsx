@@ -8,7 +8,7 @@ import type { Commitment } from '@core/types';
 import { SEED, TODAY } from './engine';
 
 export interface AuditRow { ts: string; actor: string; action: string; id?: string; detail?: string }
-export interface DraftInput { statement: string; scope: string[]; evidence: string; kind?: Commitment['kind'] }
+export interface DraftInput { statement: string; scope: string[]; evidence: string; kind?: Commitment['kind']; review_by?: string | null }
 
 interface Store {
   records: Commitment[];
@@ -23,13 +23,18 @@ interface Store {
   discard: (id: string, by: string) => void;
   supersede: (oldId: string, statement: string, by: string, reason?: string) => Commitment | null;
   reset: () => void;
+  /** FR-01: the first click on a fresh install. */
+  loadExample: () => void;
+  removeExample: () => void;
 }
 
 const Ctx = createContext<Store | null>(null);
 let seq = 100;
 const now = () => new Date().toISOString();
+const SEED_IDS = new Set(SEED.map((c) => c.id));
+const seedDetail = `project SHIP · 20 issues · ${SEED.length} decisions`;
 const SEED_AUDIT: AuditRow[] = [
-  { ts: '2026-11-03T09:12:04.181Z', actor: 'Standing Orders', action: 'seeded the example team', detail: 'project SHIP · 20 issues · 6 decisions' },
+  { ts: '2026-11-03T09:12:04.181Z', actor: 'Standing Orders', action: 'seeded the example team', detail: seedDetail },
 ];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -54,7 +59,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         evidence: input.evidence ? [`https://your-site.atlassian.net/browse/${input.evidence}`] : [],
         serves_goal: null, created_by: by, created_at: now(),
         confirmed_by: status === 'active' ? by : null, confirmed_at: status === 'active' ? now() : null,
-        review_by: null,
+        review_by: input.review_by || null,
       };
     };
 
@@ -89,6 +94,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return next;
       },
       reset: () => { setRecords(SEED); setAudit(SEED_AUDIT); setAdvisoryState(false); setRestricted(false); },
+      loadExample: () => {
+        setRecords((r) => [...SEED.filter((c) => !r.some((x) => x.id === c.id)), ...r]);
+        log('Standing Orders', 'seeded the example team', undefined, seedDetail);
+      },
+      removeExample: () => {
+        setRecords((r) => r.filter((c) => !SEED_IDS.has(c.id)));
+        log('You', 'removed the example data', undefined, `${SEED.length} decisions and the SHIP project`);
+      },
     };
   }, [records, audit, advisory, restricted]);
 

@@ -8,7 +8,7 @@
   "why_expected": "The product's core moment. A context the seed binds must cite a named owner and a date — provenance, not a bare refusal.",
   "receipt": {
     "schema": "standing-orders/receipt@1",
-    "checkedAt": "2026-12-15T05:40:43.328Z",
+    "checkedAt": "2026-12-15T05:43:52.635Z",
     "verdict": "block",
     "advisory": false,
     "selectors": [
@@ -118,5 +118,5 @@
       }
     ]
   },
-  "ranAt": "2026-12-15T05:40:43.350Z"
+  "ranAt": "2026-12-15T05:43:52.656Z"
 }

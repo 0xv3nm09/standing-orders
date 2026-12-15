@@ -34,7 +34,7 @@ export function McpPage() {
         <h1 className="mt-2 text-[30px] font-semibold">check_commitment</h1>
         <p className="mt-1.5 text-[15px] text-muted">What a coding agent, a CI gate or Rovo Studio gets back. The <code className="chip">intent</code> is accepted for the audit trail and <b className="text-ink">never read by the decision</b> — a test asserts it.</p>
       </div>
-      <div className="grid gap-5 lg:grid-cols-[400px_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[400px_1fr] [&>*]:min-w-0">
         <div className="card space-y-4 p-5">
           <div className="flex items-center gap-2 text-[14px] font-semibold"><TerminalSquare size={16} className="text-accent" />Request</div>
           <label className="block">

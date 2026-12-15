@@ -9,7 +9,7 @@ const MODULES: [string, string, string, string][] = [
   ['rovo:mcp', 'so-mcp', 'check_commitment for Rovo Studio and any external MCP client.', 'record-override withheld — asserted by a test.'],
   ['action × 3', 'check · propose · override', 'Reusable tools other agents can invoke.', 'Override requires a reason; there is no silent path.'],
   ['graph:connector', 'so-graph-mirror', 'Confirmed decisions pushed as atlassian:document objects.', 'Write path is GA; the TWG read API was still in Preview.'],
-  ['scheduledTrigger', 'so-mirror-sync', 'Daily reconcile of the mirror.', '—'],
+  ['scheduledTrigger', 'so-mirror-sync', 'Daily reconcile of the mirror.', 'Settings → Sync mirror now runs the same reconcile on demand.'],
   ['llm', 'so-llm', 'Claude via @forge/llm: drafts and one sentence after a block.', 'Imported by one file. Never on the verdict path.'],
   ['storage (KVS)', 'store.ts', 'The entire persistence layer.', 'Scope index read with kvs.get — strictly consistent.'],
 ];

@@ -17,14 +17,14 @@
  */
 import { graph, types } from '@forge/teamwork-graph';
 import type { Commitment } from '../core/types';
-import { displayId } from '../core/types';
+import { displayId, isMirrorable } from '../core/types';
 import * as store from '../store/store';
 
 type GraphDocument = types.DocumentObject;
 
-/** Only site-wide commitments reach the graph — see the module comment. */
-export const isMirrorable = (c: Commitment): boolean =>
-  (c.status === 'active' || c.status === 'superseded') && c.scope.length === 0;
+/** Only site-wide commitments reach the graph — see the module comment. The
+ *  predicate lives in core so the web interface shows the same push set. */
+export { isMirrorable };
 
 export function toDocument(c: Commitment, baseUrl: string): GraphDocument {
   const label = displayId(c.id);

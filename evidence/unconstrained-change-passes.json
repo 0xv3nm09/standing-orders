@@ -8,7 +8,7 @@
   "why_expected": "Guards against a blanket-refusal gate. A gate that blocks everything is useless and would still score 'no false allows'.",
   "receipt": {
     "schema": "standing-orders/receipt@1",
-    "checkedAt": "2026-12-15T05:40:43.331Z",
+    "checkedAt": "2026-12-15T05:43:52.638Z",
     "verdict": "allow",
     "advisory": false,
     "selectors": [
@@ -51,5 +51,5 @@
       }
     ]
   },
-  "ranAt": "2026-12-15T05:40:43.350Z"
+  "ranAt": "2026-12-15T05:43:52.656Z"
 }

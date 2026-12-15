@@ -46,11 +46,11 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
           <span className="rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-white">Codegeist 2026 · Apps for Software Teams</span>
         </div>
 
-        <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-[1.08fr_1fr]">
+        <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.08fr_1fr] [&>*]:min-w-0">
           <div>
             <div className="kicker">Standing decisions · for people and agents</div>
-            <h1 className="mt-4 text-[42px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[52px] xl:text-[54px]">
-              <span className="whitespace-nowrap">The model proposes.</span><br /><span className="text-aurora">Code decides.</span>
+            <h1 className="mt-4 text-[38px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[52px] xl:text-[54px]">
+              <span className="sm:whitespace-nowrap">The model proposes.</span><br /><span className="text-aurora">Code decides.</span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.6] text-muted">
               <b className="text-ink">Standing Orders</b> turns your team's decisions into{' '}
@@ -133,7 +133,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
             the decision exists.
           </p>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <DarkStat v="93%" l="of developers call source attribution important for trusting an AI answer" />
+            <DarkStat v="93%" l="of developers call source attribution at least somewhat important for trusting an AI answer" />
             <DarkStat v="52%" l="call it very important" />
             <DarkStat v="44%" l="want prior team decisions as AI context" />
             <DarkStat v="6.6%" l="would trust an AI with an important decision" tone="text-[#ff8b8b]" />
@@ -144,7 +144,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
           <div className="mt-8 grid gap-4 lg:grid-cols-2">
             <Story year="Failure 1" title="The silent revocation"
               body={<>A decision is replaced, the chain breaks — a pointer to a record that was never confirmed, or a cycle. Naive logic drops <b className="text-white">both</b> records. The binding set is empty, and <b className="text-white">an empty binding set returns allow</b>. The constraint is gone and nobody was told.</>}
-              answer="Standing Orders keeps the old constraint binding and reports the anomaly — 8 corrupt states, all held." />
+              answer={`Standing Orders keeps the old constraint binding and reports the anomaly — ${FACTS.corrupt.split('/')[1]} corrupt states, all held.`} />
             <Story year="Failure 2" title="The re-litigation"
               body={<>An agent proposes publishing payments events to the bus. The team ruled that out in <b className="text-white">June</b>, in a thread on SHIP-18. The agent has no way to know, so the argument happens again — or worse, the change ships.</>}
               answer="The check cites CMT-0007, Amara Okafor, 2026-06-21, before the first line is written." />
@@ -237,7 +237,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
           </div>
           {[
             ['Who decides a conflict?', 'A model judges whether work contradicts a decision', 'A pure function. No model on the path — enforced by an import-graph test'],
-            ['What if a supersession chain breaks?', 'Undefined; often both records drop', 'The old constraint keeps binding and the anomaly is reported — 8 states tested'],
+            ['What if a supersession chain breaks?', 'Undefined; often both records drop', `The old constraint keeps binding and the anomaly is reported — ${FACTS.corrupt.split('/')[1]} states tested`],
             ['Can the result be checked?', 'A test count', 'Expectations committed before the run; documents generated from the artifact'],
             ['Is it reproducible?', 'Not claimed', `Byte-identical verdict, citation and trace — ${FACTS.determinism}`],
             ['What if nothing could be verified?', 'Treated as "nothing binds"', 'unavailable — a distinct outcome from allow'],
@@ -283,7 +283,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
         <SectionHead kicker="Quick start" title="Everything above," accent="on your machine.">
           No Atlassian site, no credentials. Three commands, and the last one is the assertion CI makes on every push.
         </SectionHead>
-        <div className="mt-8 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <div className="mt-8 grid gap-4 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
           <div className="overflow-hidden rounded-xl2 border border-night-edge bg-night shadow-card">
             <div className="border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/45">~/standing-orders</div>
             <pre className="overflow-x-auto px-5 py-4 font-mono text-[13.5px] leading-[1.9] text-white/85">

@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Download, FilePlus2, GitBranch, History, Library, RotateCcw, Settings2 } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Download, FilePlus2, GitBranch, History, Library, Network, PackagePlus, RotateCcw, Settings2, Trash2, TriangleAlert } from 'lucide-react';
+import { isMirrorable } from '@core/types';
 import { RecordRow } from '../components/ui';
 import { Controls } from '../components/Controls';
 import { useStore } from '../lib/store';
-import { cmt } from '../lib/engine';
+import { SEED, TODAY, cmt } from '../lib/engine';
+
+const NEW_SCOPES = [['project:SHIP'], ['project:SHIP', 'component:payments'], ['repo:ship-api'], []] as const;
+const scopeLabel = (sc: readonly string[]) => (sc.length ? sc.join(' + ') : 'site-wide');
 
 type Tab = 'register' | 'audit' | 'settings';
 
@@ -15,6 +19,9 @@ export function RegisterPage() {
   const [text, setText] = useState('');
   const [newOpen, setNewOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [newScope, setNewScope] = useState(0);
+  const [reviewBy, setReviewBy] = useState('');
+  const [dueOnly, setDueOnly] = useState(false);
 
   const visible = s.records.filter(s.canSee);
   const hidden = s.records.length - visible.length;
@@ -23,13 +30,27 @@ export function RegisterPage() {
     for (const c of visible) for (const sel of c.scope) m.set(sel, (m.get(sel) ?? 0) + 1);
     return [...m.entries()].sort();
   }, [visible]);
-  const shown = visible.filter((c) => scope === 'ALL' || c.scope.includes(scope));
-  const active = shown.filter((c) => c.status === 'active').sort((a, b) => (a.effective_from < b.effective_from ? 1 : -1));
+  const isDue = (c: { review_by?: string | null }) => !!c.review_by && c.review_by < TODAY;
+  const dueCount = visible.filter((c) => c.status === 'active' && isDue(c)).length;
+  const shown = visible.filter((c) => (scope === 'ALL' || c.scope.includes(scope)) && (!dueOnly || isDue(c)));
+  // UC-15, advisory: what already binds the scope being written to. Same rule as
+  // findOverlaps in src/store/commitments.ts — per selector, active records only.
+  // It never blocks the save: two decisions can legitimately coexist.
+  const chosen = NEW_SCOPES[newScope];
+  const overlaps = (chosen.length ? chosen.map((sel) => [sel, visible.filter((c) => c.status === 'active' && c.scope.includes(sel))] as const)
+    : [['site-wide', visible.filter((c) => c.status === 'active' && c.scope.length === 0)] as const]).filter(([, l]) => l.length > 0);
+  const mirrored = visible.filter(isMirrorable);
+  // In force first, newest effective date first; scheduled records after them.
+  const active = shown.filter((c) => c.status === 'active').sort((a, b) => {
+    const fa = a.effective_from > TODAY, fb = b.effective_from > TODAY;
+    if (fa !== fb) return fa ? 1 : -1;
+    return a.effective_from < b.effective_from ? 1 : -1;
+  });
   const drafts = shown.filter((c) => c.status === 'draft');
   const replaced = shown.filter((c) => c.status === 'superseded');
 
   const csv = () => {
-    const rows = [['id', 'status', 'statement', 'owner', 'effective_from', 'scope'], ...visible.map((c) => [cmt(c.id), c.status, c.statement, c.owner, c.effective_from, c.scope.join(' ')])];
+    const rows = [['id', 'status', 'statement', 'owner', 'effective_from', 'scope', 'review_by'], ...visible.map((c) => [cmt(c.id), c.status, c.statement, c.owner, c.effective_from, c.scope.join(' ') || 'site-wide', c.review_by ?? ''])];
     const blob = new Blob([rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'standing-orders-register.csv'; a.click();
   };
@@ -45,9 +66,10 @@ export function RegisterPage() {
         <Controls />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          ['Binding', visible.filter((c) => c.status === 'active').length, 'text-bind'],
+          ['Binding', visible.filter((c) => c.status === 'active' && c.effective_from <= TODAY).length, 'text-bind'],
+          ['Scheduled', visible.filter((c) => c.status === 'active' && c.effective_from > TODAY).length, 'text-accent'],
           ['Replaced', visible.filter((c) => c.status === 'superseded').length, 'text-replaced'],
           ['Drafts', visible.filter((c) => c.status === 'draft').length, 'text-faint'],
         ].map(([l, n, c]) => (
@@ -64,7 +86,7 @@ export function RegisterPage() {
       <div className="flex gap-1 border-b border-edge" role="tablist">
         {([['register', 'Register', <Library size={15} />], ['audit', 'Audit log', <History size={15} />], ['settings', 'Settings', <Settings2 size={15} />]] as const).map(([id, l, i]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors ${tab === id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
+            className={`-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 sm:px-4 text-[14px] font-medium transition-colors ${tab === id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
             {i}{l}{id === 'audit' && <span className="rounded-full bg-bg px-1.5 font-mono text-[11px] text-muted ring-1 ring-edge">{s.audit.length}</span>}
           </button>
         ))}
@@ -80,6 +102,7 @@ export function RegisterPage() {
                 {scopes.map(([sel, n]) => <option key={sel} value={sel}>{sel} ({n})</option>)}
               </select>
             </label>
+            <button className={`btn-sm h-9 ${dueOnly ? 'btn-ink' : 'btn-ghost'}`} aria-pressed={dueOnly} onClick={() => setDueOnly((v) => !v)}><CalendarClock size={14} />Due for review ({dueCount})</button>
             <button className="btn-ghost btn-sm h-9" onClick={csv}><Download size={14} />Export CSV</button>
             <button className="btn-ink btn-sm ml-auto h-9" onClick={() => setNewOpen((v) => !v)}><FilePlus2 size={14} />New decision</button>
           </div>
@@ -88,11 +111,41 @@ export function RegisterPage() {
             <div className="card space-y-3 p-4">
               <label className="block text-[13px] font-medium text-muted">Statement — present tense, a rule rather than a summary</label>
               <textarea className="input min-h-[70px]" maxLength={280} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. Feature flags are removed within 30 days of full rollout." />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-[13px] font-medium text-muted">Scope
+                  <select className="input mt-1.5" value={newScope} onChange={(e) => setNewScope(Number(e.target.value))}>
+                    {NEW_SCOPES.map((sc, i) => <option key={i} value={i}>{scopeLabel(sc)}</option>)}
+                  </select>
+                </label>
+                <label className="block text-[13px] font-medium text-muted">Review by (optional)
+                  <input type="date" className="input mt-1.5" value={reviewBy} onChange={(e) => setReviewBy(e.target.value)} />
+                </label>
+              </div>
+              {overlaps.length > 0 && (
+                <div className="rounded-lg bg-replaced-tint px-3 py-2.5 text-[13px] text-ink ring-1 ring-replaced/25" role="status">
+                  <div className="flex items-center gap-1.5 font-semibold text-replaced-fg"><TriangleAlert size={14} />Already binding this scope — check this isn't a contradiction</div>
+                  <ul className="mt-1.5 space-y-1">
+                    {overlaps.map(([sel, list]) => list.map((c) => <li key={sel + c.id}><b className="font-mono text-[12px]">{cmt(c.id)}</b> · {c.statement} <span className="chip ml-1">{sel}</span></li>))}
+                  </ul>
+                  <p className="mt-1.5 text-[12px] text-muted">Advisory only — saving is never blocked. To replace one of these, supersede it instead.</p>
+                </div>
+              )}
               <div className="flex justify-end gap-2">
                 <button className="btn-ghost btn-sm" onClick={() => setNewOpen(false)}>Cancel</button>
-                <button className="btn-primary btn-sm" disabled={draft.trim().length < 8} onClick={() => { s.createDraft({ statement: draft, scope: ['project:SHIP'], evidence: '' }, 'you'); setDraft(''); setNewOpen(false); }}>Save as draft</button>
+                <button className="btn-primary btn-sm" disabled={draft.trim().length < 8} onClick={() => { s.createDraft({ statement: draft, scope: [...chosen], evidence: '', review_by: reviewBy || null }, 'you'); setDraft(''); setReviewBy(''); setNewOpen(false); }}>Save as draft</button>
               </div>
             </div>
+          )}
+
+          {visible.length === 0 && (
+            <div className="card flex flex-col items-start gap-3 p-6">
+              <h3 className="text-[17px] font-semibold">No standing decisions yet</h3>
+              <p className="max-w-xl text-[14px] text-muted">On a fresh install this is the first screen. One click creates a SHIP project with 20 issues and {SEED.length} example decisions, two supersession chains among them, so every check has something real to cite.</p>
+              <button className="btn-primary btn-sm" onClick={s.loadExample}><PackagePlus size={14} />Load the example team</button>
+            </div>
+          )}
+          {dueOnly && shown.length === 0 && visible.length > 0 && (
+            <p className="rounded-xl border border-dashed border-edge px-4 py-6 text-center text-[13.5px] text-muted">Nothing is past its review date. Give a new decision a review date to see it here when that day passes.</p>
           )}
 
           <div className="space-y-2.5">
@@ -164,6 +217,21 @@ export function RegisterPage() {
               auditEntries: s.audit.length, matcher: 'src/core/matcher.ts', modelCallsInVerdict: 0,
             }, null, 2)}</pre>
             <button className="btn-ghost btn-sm" onClick={s.reset}><RotateCcw size={14} />Reset the example team</button>
+          </div>
+          <div className="card space-y-3 p-5">
+            <h3 className="text-[16px] font-semibold">Example data</h3>
+            <p className="text-[13.5px] text-muted">The first click on a fresh install, and the last one after judging. Removing it deletes only what the app created; anything you recorded stays.</p>
+            <div className="flex flex-wrap gap-2">
+              <button className="btn-primary btn-sm" onClick={s.loadExample}><PackagePlus size={14} />Load the example team</button>
+              <button className="btn-ghost btn-sm" onClick={s.removeExample}><Trash2 size={14} />Remove example data</button>
+            </div>
+          </div>
+          <div className="card space-y-3 p-5">
+            <h3 className="flex items-center gap-2 text-[16px] font-semibold"><Network size={16} />Teamwork Graph mirror</h3>
+            <p className="text-[13.5px] text-muted">Site-wide decisions are pushed as <code className="font-mono text-[12.5px]">atlassian:document</code> objects, so Rovo Search finds them without the app open. Scoped decisions stay here, behind the permission filter — the connector cannot express a project-scoped permission.</p>
+            {mirrored.length === 0
+              ? <p className="text-[13.5px] text-muted">Nothing to push: no site-wide decision is on the register.</p>
+              : <ul className="space-y-1.5 text-[13.5px]">{mirrored.map((c) => <li key={c.id}><b className="font-mono text-[12px]">{cmt(c.id)}</b> · {c.statement} <span className="text-faint">({c.status === 'superseded' ? 'history' : c.effective_from > TODAY ? `in force from ${c.effective_from}` : 'binding'})</span></li>)}</ul>}
           </div>
         </div>
       )}

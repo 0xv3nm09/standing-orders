@@ -4,7 +4,7 @@
      Produced by scripts/render_results_md.mjs from eval_results/latest.json.
      Regenerate: npm run bench && npm run render -->
 
-Run `2026-12-15T05:40:43.350Z` · mode `offline/seed-fixture · real engine, mocked store+api` · **all expectations met: yes**
+Run `2026-12-15T05:43:52.656Z` · mode `offline/seed-fixture · real engine, mocked store+api` · **all expectations met: yes**
 
 Expectations are hand-authored in [`eval_cases/cases.json`](../eval_cases/cases.json) and committed before the run, so every `expected` below predates the `got` beside it. The raw bundle is [`eval_results/latest.json`](../eval_results/latest.json); the per-case receipts are in [`evidence/`](../evidence/).
 
@@ -89,7 +89,7 @@ These run the **product**, not the matcher: a decision is recorded, confirmed, b
 | ✅ | [`UC-07`](../evidence/UC-07.json) | `verified` | `verified` | A register nobody can check is not a register. Every mutation carries who and when. |
 | ✅ | [`UC-08`](../evidence/UC-08.json) | `unavailable` | `unavailable` | A gate that fails open manufactures false confidence exactly when the system is stressed. |
 
-**UC-01 · Recording a decision** — BLOCKED after confirmation, ALLOW before it — the draft→active transition is the only thing that changes, and only a human can make it
+**UC-01 · Confirmation makes it bind** — BLOCKED after confirmation, ALLOW before it — the draft→active transition is the only thing that changes, and only a human can make it
 
 **UC-02 · Provenance on the refusal** — BLOCKED citing a named owner and a June date, with a replayable receipt behind it
 

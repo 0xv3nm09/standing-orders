@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, FilePlus2, Sparkles, ShieldAlert, OctagonAlert, Receipt, Undo2 } from 'lucide-react';
 import { templateExplanation } from '@core/verdict';
-import { Avatar, RecordRow, Trace, Verdict } from '../components/ui';
+import { Avatar, RecordRow, Trace, Verdict, personName } from '../components/ui';
 import { Controls } from '../components/Controls';
 import { ISSUE_CONTEXT, cmt, runCheck, type CheckOutcome } from '../lib/engine';
 import { useStore } from '../lib/store';
@@ -32,7 +32,7 @@ export function PanelPage() {
         <div>
           <div className="kicker">Jira issue panel · jira:issuePanel</div>
           <h1 className="mt-2 text-[30px] font-semibold">What binds this issue</h1>
-          <p className="mt-1.5 max-w-2xl text-[15px] text-muted">The panel a developer sees on SHIP-4. Every check below runs the shipped matcher against the seeded register, as you.</p>
+          <p className="mt-1.5 max-w-2xl text-[15px] text-muted">What a developer sees on SHIP-4, in the web build: the same resolver flow and the shipped matcher, against the example register, as you. In Jira this panel renders in Atlassian's UI Kit — same data, same verdicts, native styling.</p>
         </div>
         <Controls />
       </div>
@@ -138,7 +138,7 @@ export function PanelPage() {
                 <div className="rounded-lg border-l-[3px] border-blocked bg-raised p-3 ring-1 ring-edge">
                   <p className="text-[14px] font-semibold">{result.citing.statement}</p>
                   <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
-                    <b className="font-mono text-ink">{cmt(result.citing.id)}</b> · <Avatar who={result.citing.owner} size={16} /> owner · effective {result.citing.effective_from}
+                    <b className="font-mono text-ink">{cmt(result.citing.id)}</b> · <Avatar who={result.citing.owner} size={16} /> {personName(result.citing.owner)} · effective {result.citing.effective_from}
                   </p>
                   <p className="mt-2 text-[12.5px] italic text-muted">{templateExplanation(result.citing)}</p>
                 </div>

@@ -111,15 +111,15 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
         <div className="mx-auto flex max-w-[1180px] items-center gap-3 px-5 py-3 sm:px-8">
           <button className="rounded-md p-1.5 text-ink hover:bg-raised lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={19} /></button>
           <nav className="flex min-w-0 items-center gap-2 font-mono text-[12.5px]" aria-label="Breadcrumb">
-            <button className="text-faint hover:text-ink" onClick={() => go('home')}>Standing Orders</button>
-            <span className="text-faint">/</span>
+            <button className="hidden whitespace-nowrap text-faint hover:text-ink sm:inline" onClick={() => go('home')}>Standing Orders</button>
+            <span className="hidden text-faint sm:inline">/</span>
             <span className="truncate font-medium text-ink">{title}</span>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <button className="btn-ghost btn-sm hidden sm:inline-flex" onClick={() => go('mcp')}><TerminalSquare size={14} />Run a check</button>
             <a className="btn-ghost btn-sm hidden md:inline-flex" href={REPO_URL} target="_blank" rel="noreferrer"><Github size={14} />Repo</a>
-            <span className="hidden items-center gap-1.5 rounded-full bg-replaced-tint px-2.5 py-1 font-mono text-[11px] font-medium text-replaced-fg ring-1 ring-replaced/25 sm:inline-flex">
-              <ShieldCheck size={12} />static snapshot
+            <span title="The web build of the app's Jira and Rovo surfaces. Checks run the shipped matcher in your browser; recorded runs are read from evidence/. In Jira the surfaces render in Atlassian's UI Kit." className="hidden items-center gap-1.5 rounded-full bg-replaced-tint px-2.5 py-1 font-mono text-[11px] font-medium text-replaced-fg ring-1 ring-replaced/25 sm:inline-flex">
+              <ShieldCheck size={12} />web build · recorded runs
             </span>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
       <footer className="border-t border-edge/80 py-7">
         <div className="mx-auto max-w-[1180px] px-5 text-[12px] text-faint sm:px-8">
           <b className="text-muted">Standing Orders</b> — built for Codegeist 2026, Apps for Software Teams ·
-          every figure on these pages is read from <code className="font-mono">eval_results/</code> and <code className="font-mono">evidence/</code>,
+          every result on these pages is read from <code className="font-mono">eval_results/</code> and <code className="font-mono">evidence/</code>, survey figures are linked to their source,
           recorded {new Date(FACTS.recordedAt).toISOString().slice(0, 10)} · the demo runs the shipped matcher from <code className="font-mono">src/core</code>.
         </div>
       </footer>

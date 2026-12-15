@@ -51,6 +51,14 @@ export function displayId(id: string): string {
   return `CMT-${id.slice(-4).toUpperCase()}`;
 }
 
+/**
+ * Whether the Teamwork Graph mirror pushes this record (FR-12): confirmed and
+ * site-wide only, because the connector cannot express a project-scoped
+ * permission. Superseded site-wide records stay readable there as history.
+ */
+export const isMirrorable = (c: Pick<Commitment, 'status' | 'scope'>): boolean =>
+  (c.status === 'active' || c.status === 'superseded') && c.scope.length === 0;
+
 export type AuditAction =
   | 'create'
   | 'confirm'

@@ -141,7 +141,7 @@ describe('UC-01 — a decision is recorded and becomes binding only when a human
     expect(after.verdict).toBe('block');
 
     record({
-      id: 'UC-01', title: 'Recording a decision',
+      id: 'UC-01', title: 'Confirmation makes it bind',
       outcome: 'block', proves: 'A draft never binds; only a human confirmation makes a record binding.',
       headline: 'BLOCKED after confirmation, ALLOW before it — the draft→active transition is the only thing that changes, and only a human can make it',
       steps, auditSeqs: auditLog.map((_, i) => i).slice(0, 2),

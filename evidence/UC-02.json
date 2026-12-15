@@ -19,11 +19,11 @@
       "n": 2,
       "label": "Check returns a citation, not a bare refusal",
       "status": "block",
-      "detail": "CMT-7F03: \"Payments writes go through the ledger service only.\" — owner amara, effective 2026-06-21",
+      "detail": "CMT-F89F: \"Payments writes go through the ledger service only.\" — owner amara, effective 2026-06-21",
       "data": {
         "citing": {
-          "id": "2b600426-11cd-48d6-9799-2032a7c87f03",
-          "displayId": "CMT-7F03",
+          "id": "b051cbd8-7c09-458f-b459-7cff4dd9f89f",
+          "displayId": "CMT-F89F",
           "kind": "decision",
           "statement": "Payments writes go through the ledger service only.",
           "owner": "amara",
@@ -69,11 +69,11 @@
           },
           {
             "step": "binding",
-            "detail": "2b600426-11cd-48d6-9799-2032a7c87f03"
+            "detail": "b051cbd8-7c09-458f-b459-7cff4dd9f89f"
           },
           {
             "step": "citation",
-            "detail": "CMT-7F03 (narrowest scope of 1)"
+            "detail": "CMT-F89F (narrowest scope of 1)"
           }
         ]
       }
@@ -83,5 +83,5 @@
     0,
     1
   ],
-  "ranAt": "2026-12-15T05:40:43.646Z"
+  "ranAt": "2026-12-15T05:43:52.954Z"
 }

@@ -1,6 +1,6 @@
 {
   "id": "UC-01",
-  "title": "Recording a decision",
+  "title": "Confirmation makes it bind",
   "outcome": "block",
   "proves": "A draft never binds; only a human confirmation makes a record binding.",
   "headline": "BLOCKED after confirmation, ALLOW before it — the draft→active transition is the only thing that changes, and only a human can make it",
@@ -9,7 +9,7 @@
       "n": 1,
       "label": "Model proposes a draft",
       "status": "info",
-      "detail": "created cb7f with status=draft, confirmed_by=null",
+      "detail": "created 5a12 with status=draft, confirmed_by=null",
       "data": {
         "status": "draft",
         "confirmed_by": null
@@ -48,5 +48,5 @@
     0,
     1
   ],
-  "ranAt": "2026-12-15T05:40:43.646Z"
+  "ranAt": "2026-12-15T05:43:52.954Z"
 }

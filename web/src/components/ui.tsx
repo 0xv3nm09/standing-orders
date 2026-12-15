@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Check, X, CircleDashed, ArrowLeftRight, OctagonAlert, ShieldCheck } from 'lucide-react';
+import { Check, X, CircleDashed, ArrowLeftRight, OctagonAlert, ShieldCheck, CalendarClock, Globe } from 'lucide-react';
 import type { Commitment } from '@core/types';
-import { PEOPLE, cmt, evKey } from '../lib/engine';
+import { PEOPLE, TODAY, cmt, evKey } from '../lib/engine';
 
 export function Avatar({ who, size = 20 }: { who: string; size?: number }) {
   const p = PEOPLE[who] ?? { name: who, color: '#5d6575' };
@@ -38,6 +38,9 @@ export function Verdict({ v }: { v: string }) {
 }
 
 export function Status({ c, advisory }: { c: Commitment; advisory?: boolean }) {
+  // Active but not yet effective: recorded and visible, binding nothing until its date.
+  if (c.status === 'active' && c.effective_from > TODAY)
+    return <span className="pill bg-info-tint px-2 py-0.5 text-[11px] text-info-fg ring-1 ring-info/25"><CalendarClock size={11} />In force from {c.effective_from}</span>;
   if (c.status === 'active')
     return advisory
       ? <span className="pill bg-replaced-tint px-2 py-0.5 text-[11px] text-replaced-fg ring-1 ring-replaced/25">Binding · advisory</span>
@@ -55,7 +58,7 @@ export function RecordRow({ c, compact, advisory, children, aside }: {
   const replaced = c.status === 'superseded';
   return (
     <article
-      className={`group rounded-xl border border-edge/80 border-l-[3px] ${RAIL[c.status]} ${replaced ? 'bg-surface' : 'bg-raised'} ${c.status === 'draft' ? 'border-dashed' : ''} px-4 py-3.5 shadow-raised transition-shadow hover:shadow-card`}
+      className={`group rounded-xl border border-edge/80 border-l-[3px] ${c.status === 'active' && c.effective_from > TODAY ? 'border-l-info' : RAIL[c.status]} ${replaced ? 'bg-surface' : 'bg-raised'} ${c.status === 'draft' ? 'border-dashed' : ''} px-4 py-3.5 shadow-raised transition-shadow hover:shadow-card`}
     >
       <div className={`flex ${compact ? 'flex-col gap-2' : 'items-start gap-4'}`}>
         <div className="min-w-0 flex-1">
@@ -66,7 +69,9 @@ export function RecordRow({ c, compact, advisory, children, aside }: {
             <Status c={c} advisory={advisory} />
             <span className="inline-flex items-center gap-1.5 font-medium text-ink"><Avatar who={c.owner} size={18} />{personName(c.owner)}</span>
             <time className="font-mono text-[12px]">{c.effective_from}</time>
-            {c.scope.map((s) => <span key={s} className="chip">{s}</span>)}
+            {c.scope.length === 0
+              ? <span className="chip inline-flex items-center gap-1"><Globe size={11} />site-wide</span>
+              : c.scope.map((s) => <span key={s} className="chip">{s}</span>)}
             {evKey(c) && <a className="font-medium text-accent hover:underline" href="#" onClick={(e) => e.preventDefault()}>{evKey(c)}</a>}
             {replaced && c.superseded_by && <span className="text-replaced-fg">replaced by <b className="font-mono">{cmt(c.superseded_by)}</b></span>}
           </div>
