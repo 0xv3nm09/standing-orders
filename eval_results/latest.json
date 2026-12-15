@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T19:57:40.629Z",
+  "generated_at": "2026-12-15T05:40:43.350Z",
   "mode": "offline/seed-fixture · real engine, mocked store+api",
   "all_ok": true,
   "metrics": {
@@ -19,7 +19,7 @@
       "detail": "Provenance: the refusal names a person and a date",
       "extra": {
         "citation": "CMT-0007",
-        "traceSteps": 8
+        "traceSteps": 9
       }
     },
     {
@@ -31,7 +31,7 @@
       "detail": "The gate is not a blanket refusal",
       "extra": {
         "citation": null,
-        "traceSteps": 7
+        "traceSteps": 8
       }
     },
     {
@@ -43,7 +43,7 @@
       "detail": "Supersession is respected — the trace shows the old record dropped, still readable",
       "extra": {
         "citation": "CMT-0007",
-        "traceSteps": 8
+        "traceSteps": 9
       }
     },
     {
@@ -55,7 +55,7 @@
       "detail": "The citation rule: component scope beats project scope",
       "extra": {
         "citation": "CMT-0007",
-        "traceSteps": 8
+        "traceSteps": 9
       }
     },
     {

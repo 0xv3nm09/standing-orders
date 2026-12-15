@@ -1,6 +1,6 @@
 /**
  * The seed fixture is the one-click first impression (no fallback). Its
- * shape is a spec: exactly 6 commitments, exactly 2 superseded records
+ * shape is a spec: exactly 7 commitments, exactly 2 superseded records
  * forming the 2 chains, selectors valid, statements within 280 characters,
  * chains internally consistent — checked here so a careless edit fails CI
  * rather than shipping.
@@ -22,10 +22,10 @@ const commitments = seed.commitments as Array<{
 }>;
 
 describe('seed fixture — FR-01 has no fallback', () => {
-  it('has exactly 6 commitments and exactly 2 supersession chains', () => {
-    expect(commitments).toHaveLength(6);
+  it('has exactly 7 commitments and exactly 2 supersession chains', () => {
+    expect(commitments).toHaveLength(7);
     expect(commitments.filter((c) => c.status === 'superseded')).toHaveLength(2);
-    expect(commitments.filter((c) => c.status === 'active')).toHaveLength(4);
+    expect(commitments.filter((c) => c.status === 'active')).toHaveLength(5);
   });
 
   it('every statement is a present-tense rule within 280 characters', () => {
@@ -90,8 +90,20 @@ describe('seed fixture — FR-01 has no fallback', () => {
     expect(ledger?.status).toBe('active');
   });
 
-  it('seed ids are stable fixed uuids (display ids CMT-0002..0011 must not change)', () => {
+  it('seed ids are stable fixed uuids (display ids CMT-0002..0013 must not change)', () => {
     const suffixes = commitments.map((c) => c.id.slice(-4)).sort();
-    expect(suffixes).toEqual(['0002', '0003', '0005', '0007', '0009', '0011']);
+    expect(suffixes).toEqual(['0002', '0003', '0005', '0007', '0009', '0011', '0013']);
+  });
+
+  // FR-12 / T-12: the graph mirror sends site-wide records only, because the
+  // connector cannot express a project-scoped ACL. An active site-wide record
+  // binds every check, so the one the seed carries is announced ahead: it is
+  // mirrored (findable in Rovo Search) but does not bind until its date.
+  it('T-12: exactly one site-wide record, mirrored, and not yet in force', () => {
+    const siteWide = commitments.filter((c) => c.scope.length === 0);
+    expect(siteWide.map((c) => c.id.slice(-4))).toEqual(['0013']);
+    expect(siteWide[0].status).toBe('active');
+    // Must stay in the future for the whole judging window.
+    expect(siteWide[0].effective_from > '2027-03-31').toBe(true);
   });
 });

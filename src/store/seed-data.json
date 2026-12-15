@@ -36,7 +36,7 @@
     },
     {
       "ordinal": 5,
-      "summary": "Event bus vs direct integration \u2014 architecture call",
+      "summary": "Event bus vs direct integration — architecture call",
       "components": [],
       "discussion": true
     },
@@ -145,7 +145,7 @@
     },
     {
       "author": "engineer",
-      "text": "Agreed \u2014 that is the actual decision to make, not the technology. Who owns it going forward?"
+      "text": "Agreed — that is the actual decision to make, not the technology. Who owns it going forward?"
     },
     {
       "author": "engineer",
@@ -177,7 +177,7 @@
     },
     {
       "author": "engineer",
-      "text": "Good call \u2014 that way the next person who asks Cursor to wire up a publisher gets told what we decided, with the evidence."
+      "text": "Good call — that way the next person who asks Cursor to wire up a publisher gets told what we decided, with the evidence."
     },
     {
       "author": "engineer",
@@ -275,6 +275,18 @@
       "evidenceIssue": 20,
       "chainRole": "replacement",
       "review_by": "2027-01-15"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "kind": "requirement",
+      "statement": "Every production change links the Jira issue that approved it.",
+      "scope": [],
+      "status": "active",
+      "effective_from": "2027-07-01",
+      "superseded_by": null,
+      "supersedes": null,
+      "evidenceIssue": 8,
+      "chainRole": "none"
     }
   ]
 }

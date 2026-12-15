@@ -34,6 +34,8 @@ vi.mock('../src/store/store', () => ({
 import { isMirrorable, syncMirror, toDocument } from '../src/connector/mirror';
 import { graph } from '@forge/teamwork-graph';
 import type { Commitment } from '../src/core/types';
+import seedFixture from '../src/store/seed-data.json';
+import { selectBinding } from '../src/core/matcher';
 
 function c(id: string, scope: string[] = [], over: Partial<Commitment> = {}): Commitment {
   return {
@@ -135,3 +137,27 @@ describe('T-28 — a fault never escapes into the trigger', () => {
     expect(graph.setObjects).not.toHaveBeenCalled();
   });
 });
+
+describe('T-12 — the seeded scenario gives the mirror something to push (FR-12)', () => {
+  const seeded = (seedFixture.commitments as Array<{ id: string; scope: string[]; status: string; effective_from: string; superseded_by: string | null }>)
+    .map((r) => c(r.id, r.scope, { status: r.status as Commitment['status'], effective_from: r.effective_from, superseded_by: r.superseded_by }));
+
+  it('exactly one seeded record is mirrorable: the site-wide one', () => {
+    expect(seeded.filter(isMirrorable).map((r) => r.id.slice(-4))).toEqual(['0013']);
+  });
+
+  it('a sync after seeding pushes it', async () => {
+    for (const r of seeded) records.set(r.id, r);
+    await syncMirror('https://x.atlassian.net');
+    expect(graph.setObjects).toHaveBeenCalledTimes(1);
+    const pushed = vi.mocked(graph.setObjects).mock.calls[0][0].objects as Array<{ externalId?: string; displayName?: string }>;
+    expect(pushed).toHaveLength(1);
+  });
+
+  it('it binds nothing today: dropped as not_effective, so the unconstrained check still allows', () => {
+    const r = selectBinding(seeded, { selectors: ['repo:unrelated-repo'], onDate: '2026-12-15' });
+    expect(r.binding).toHaveLength(0);
+    expect(r.dropped.map((d) => [d.id.slice(-4), d.reason])).toEqual([['0013', 'not_effective']]);
+  });
+});
+

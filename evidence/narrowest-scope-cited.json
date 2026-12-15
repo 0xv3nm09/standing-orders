@@ -8,7 +8,7 @@
   "why_expected": "When several decisions bind, the citation rule is narrowest-scope-wins; component beats project.",
   "receipt": {
     "schema": "standing-orders/receipt@1",
-    "checkedAt": "2026-12-08T19:57:40.595Z",
+    "checkedAt": "2026-12-15T05:40:43.332Z",
     "verdict": "block",
     "advisory": false,
     "selectors": [
@@ -83,23 +83,27 @@
     "trace": [
       {
         "step": "context",
-        "detail": "project:SHIP, component:payments @ 2026-12-08"
+        "detail": "project:SHIP, component:payments @ 2026-12-15"
       },
       {
         "step": "index",
-        "detail": "3 keys → 5 candidate ids"
+        "detail": "3 keys → 6 candidate ids"
       },
       {
         "step": "records",
-        "detail": "5 loaded"
+        "detail": "6 loaded"
       },
       {
         "step": "permissions",
-        "detail": "5/5 visible"
+        "detail": "6/6 visible"
       },
       {
         "step": "ignored",
         "detail": "0 draft/retired"
+      },
+      {
+        "step": "dropped",
+        "detail": "not_effective: 00000000-0000-4000-8000-000000000013"
       },
       {
         "step": "dropped",
@@ -115,5 +119,5 @@
       }
     ]
   },
-  "ranAt": "2026-12-08T19:57:40.629Z"
+  "ranAt": "2026-12-15T05:40:43.350Z"
 }

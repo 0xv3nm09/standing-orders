@@ -34,9 +34,9 @@ const seeded: Commitment[] = (seedData.commitments as Array<Record<string, unkno
 const SHIP4_CONTEXT = { selectors: ['project:SHIP', 'component:payments'], onDate: NOW };
 
 describe('the seeded demo scenario, through the real matcher', () => {
-  it('T-01 shape: 6 commitments, 4 active, 2 in supersession chains', () => {
-    expect(seeded).toHaveLength(6);
-    expect(seeded.filter((c) => c.status === 'active')).toHaveLength(4);
+  it('T-01 shape: 7 commitments, 5 active, 2 in supersession chains', () => {
+    expect(seeded).toHaveLength(7);
+    expect(seeded.filter((c) => c.status === 'active')).toHaveLength(5);
     expect(seeded.filter((c) => c.status === 'superseded')).toHaveLength(2);
   });
 

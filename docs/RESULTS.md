@@ -4,7 +4,7 @@
      Produced by scripts/render_results_md.mjs from eval_results/latest.json.
      Regenerate: npm run bench && npm run render -->
 
-Run `2026-12-08T19:57:40.629Z` · mode `offline/seed-fixture · real engine, mocked store+api` · **all expectations met: yes**
+Run `2026-12-15T05:40:43.350Z` · mode `offline/seed-fixture · real engine, mocked store+api` · **all expectations met: yes**
 
 Expectations are hand-authored in [`eval_cases/cases.json`](../eval_cases/cases.json) and committed before the run, so every `expected` below predates the `got` beside it. The raw bundle is [`eval_results/latest.json`](../eval_results/latest.json); the per-case receipts are in [`evidence/`](../evidence/).
 
@@ -26,10 +26,10 @@ Each row runs `runCheck` against the seeded store: the same function the MCP too
 
 | | Case | Expected | Got | Detail |
 | --- | --- | --- | --- | --- |
-| ✅ | `blocked-by-june-decision` | `block` | `block` | Provenance: the refusal names a person and a date<br/><sub>citation=CMT-0007 · traceSteps=8</sub> |
-| ✅ | `unconstrained-change-passes` | `allow` | `allow` | The gate is not a blanket refusal<br/><sub>traceSteps=7</sub> |
-| ✅ | `superseded-no-longer-binds` | `block` | `block` | Supersession is respected — the trace shows the old record dropped, still readable<br/><sub>citation=CMT-0007 · traceSteps=8</sub> |
-| ✅ | `narrowest-scope-cited` | `block` | `block` | The citation rule: component scope beats project scope<br/><sub>citation=CMT-0007 · traceSteps=8</sub> |
+| ✅ | `blocked-by-june-decision` | `block` | `block` | Provenance: the refusal names a person and a date<br/><sub>citation=CMT-0007 · traceSteps=9</sub> |
+| ✅ | `unconstrained-change-passes` | `allow` | `allow` | The gate is not a blanket refusal<br/><sub>traceSteps=8</sub> |
+| ✅ | `superseded-no-longer-binds` | `block` | `block` | Supersession is respected — the trace shows the old record dropped, still readable<br/><sub>citation=CMT-0007 · traceSteps=9</sub> |
+| ✅ | `narrowest-scope-cited` | `block` | `block` | The citation rule: component scope beats project scope<br/><sub>citation=CMT-0007 · traceSteps=9</sub> |
 
 ## Supersession invariants — corrupt graphs never vacate a constraint
 

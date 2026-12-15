@@ -118,8 +118,8 @@ describe('T-42 — scenario keys are unique and resolve against the seeded fixtu
         expect(fixtureIndexes['scope:project:SHIP']?.length, key).toBeGreaterThan(0);
       }
     }
-    // The fixture is the demo: 6 commitments, 4 active, 2 superseded.
-    expect(fixtureCommitments).toHaveLength(6);
+    // The fixture is the demo: 7 commitments, 5 active, 2 superseded.
+    expect(fixtureCommitments).toHaveLength(7);
   });
 });
 

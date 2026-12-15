@@ -15,12 +15,12 @@
       "n": 2,
       "label": "Replaced on the record",
       "status": "ok",
-      "detail": "new 2d92 active; old f48c status=superseded",
+      "detail": "new 73e9 active; old 0f59 status=superseded",
       "data": {
         "newStatus": "active",
         "oldStatus": "superseded",
-        "superseded_by": "6c8e01bd-57cb-4635-9034-f54b8afc2d92",
-        "supersedes": "309f38fb-87e1-45a2-8f04-eb3c6f20f48c"
+        "superseded_by": "620e7cad-792e-441c-ad6e-dc655afb73e9",
+        "supersedes": "d1ef22cf-67cc-42e2-909f-e4cfcb210f59"
       }
     },
     {
@@ -37,9 +37,9 @@
       "n": 4,
       "label": "The check now cites the successor",
       "status": "block",
-      "detail": "cites CMT-2D92 effective 2026-10-28",
+      "detail": "cites CMT-73E9 effective 2026-10-28",
       "data": {
-        "citing": "CMT-2D92",
+        "citing": "CMT-73E9",
         "effective_from": "2026-10-28"
       }
     }
@@ -49,5 +49,5 @@
     1,
     2
   ],
-  "ranAt": "2026-12-09T06:13:21.093Z"
+  "ranAt": "2026-12-15T05:40:43.646Z"
 }

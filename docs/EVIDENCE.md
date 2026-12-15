@@ -36,7 +36,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | Four explicit panel states, including the non-binding model draft | [`DESIGN.md`](DESIGN.md) §The four panel states |
 | A design system as code | [`web/tailwind.config.js`](../web/tailwind.config.js) — palette, type, radius, elevation; [`web/src/index.css`](../web/src/index.css) — component classes |
 | A complete product experience without a Jira site — ten pages, zero credentials, running the shipped matcher | `make dev` → `http://localhost:4321`; 13 interaction flows verified headlessly |
-| Cold start handled: one-click seed of a project, 20 issues, 6 decisions, 2 supersession chains, with idempotent retries and one-click removal | [`src/store/seed.ts`](../src/store/seed.ts); `tests/seed-fixture.spec.ts`, `tests/seed-scenario.spec.ts` |
+| Cold start handled: one-click seed of a project, 20 issues, 7 decisions (one site-wide, not yet in force, so the graph mirror has something to show), 2 supersession chains, with idempotent retries and one-click removal | [`src/store/seed.ts`](../src/store/seed.ts); `tests/seed-fixture.spec.ts`, `tests/seed-scenario.spec.ts` |
 | Accessibility — contrast and non-colour status encoding | [`DESIGN.md`](DESIGN.md) §Accessibility |
 | ⚠️ **No screenshots committed** | §2.5 G3 |
 

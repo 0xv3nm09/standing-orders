@@ -24,7 +24,7 @@
       "n": 3,
       "label": "An attributed override is recorded as a new record",
       "status": "ok",
-      "detail": "9bba supersedes 429e, actor diego",
+      "detail": "6646 supersedes 67ee, actor diego",
       "data": {
         "newStatement": "Override: Ledger is down; incident INC-42 authorises a direct write.",
         "audit": [
@@ -44,5 +44,5 @@
     1,
     2
   ],
-  "ranAt": "2026-12-09T06:13:21.093Z"
+  "ranAt": "2026-12-15T05:40:43.646Z"
 }

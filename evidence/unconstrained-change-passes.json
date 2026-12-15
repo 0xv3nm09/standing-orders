@@ -8,7 +8,7 @@
   "why_expected": "Guards against a blanket-refusal gate. A gate that blocks everything is useless and would still score 'no false allows'.",
   "receipt": {
     "schema": "standing-orders/receipt@1",
-    "checkedAt": "2026-12-08T19:57:40.595Z",
+    "checkedAt": "2026-12-15T05:40:43.331Z",
     "verdict": "allow",
     "advisory": false,
     "selectors": [
@@ -19,23 +19,27 @@
     "trace": [
       {
         "step": "context",
-        "detail": "repo:unrelated-repo @ 2026-12-08"
+        "detail": "repo:unrelated-repo @ 2026-12-15"
       },
       {
         "step": "index",
-        "detail": "2 keys → 0 candidate ids"
+        "detail": "2 keys → 1 candidate ids"
       },
       {
         "step": "records",
-        "detail": "0 loaded"
+        "detail": "1 loaded"
       },
       {
         "step": "permissions",
-        "detail": "0/0 visible"
+        "detail": "1/1 visible"
       },
       {
         "step": "ignored",
         "detail": "0 draft/retired"
+      },
+      {
+        "step": "dropped",
+        "detail": "not_effective: 00000000-0000-4000-8000-000000000013"
       },
       {
         "step": "binding",
@@ -47,5 +51,5 @@
       }
     ]
   },
-  "ranAt": "2026-12-08T19:57:40.629Z"
+  "ranAt": "2026-12-15T05:40:43.350Z"
 }

@@ -25,7 +25,7 @@ manifest valid.**
 | `receipt.spec.ts` | T-29…T-32: receipts byte-identical across 100 runs, unavailable stated without leaking, FR-13 inside receipts, CSV escaping |
 | `scenarios.spec.ts` | T-42…T-45: the seeded scenarios through the real engine — expected verdicts, traces showing replaced records dropped, exportable receipts, store faults degrade every row to `unavailable` |
 | `adversarial.spec.ts` | the hostile corpus (below) |
-| `seed-fixture.spec.ts` | the seed data IS the spec: 6 commitments, 2 chains, valid selectors, stable ids |
+| `seed-fixture.spec.ts` | the seed data IS the spec: 7 commitments (one site-wide, announced ahead), 2 chains, valid selectors, stable ids |
 | `seed-scenario.spec.ts` | the seeded demo run through the real matcher: what SHIP-4 shows, both walkthrough beats, the post-override re-check |
 | `architecture.spec.ts` | the layering contract by import inspection: only store.ts touches kvs, only assist.ts touches the model, pure quartet, resolve seam, verdict-path purity |
 
