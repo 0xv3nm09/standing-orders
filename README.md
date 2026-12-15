@@ -9,7 +9,7 @@
 
 <p align="center">
   <img src="docs/screenshots/poster.png" width="820"
-       alt="The Standing Orders home page. A dark sidebar lists the pages: Home, Issue panel, Register and Recorded evidence; MCP check, Rovo capture and Workflow gate; How it works, Use cases and Atlassian stack, with a badge reading 0 FALSE ALLOWS. The hero card's status strip reads RECORDED ENGINE, 23 CASES, EVERY VERDICT TYPE, DETERMINISTIC REPLAY, beside a Codegeist 2026 Apps for Software Teams badge. The headline reads 'The model proposes. Code decides.' Beside it, a verdict panel shows four checks: SHIP-4 'add an event bus publisher' returns BLOCK citing CMT-0007, owner Amara Okafor, effective 2026-06-21, and repo:unrelated-repo returns ALLOW, both marked LIVE because they were just computed in the browser by the shipped matcher; a supersession cycle returns BLOCK HELD; an unreadable scope index returns UNAVAILABLE. Below them: 0 false allows, 8/8 corrupt states held, 100/100 identical receipts, 8/8 end-to-end cases.">
+       alt="The home page of the Standing Orders web build. A dark sidebar lists the pages: Home, Issue panel, Register and Recorded evidence; MCP check, Rovo capture and Workflow gate; How it works, Use cases and Atlassian stack, with a badge reading 0 FALSE ALLOWS. The hero card's status strip reads RECORDED ENGINE, 23 CASES, EVERY VERDICT TYPE, DETERMINISTIC REPLAY, beside a Codegeist 2026 Apps for Software Teams badge. The headline reads 'The model proposes. Code decides.' Beside it, a verdict panel shows four checks: SHIP-4 'add an event bus publisher' returns BLOCK citing CMT-0007, owner Amara Okafor, effective 2026-06-21, and repo:unrelated-repo returns ALLOW, both marked LIVE because they were just computed in the browser by the shipped matcher; a supersession cycle returns BLOCK HELD; an unreadable scope index returns UNAVAILABLE. Below them: 0 false allows, 8/8 corrupt states held, 100/100 identical receipts, 8/8 end-to-end cases.">
 </p>
 
 **Standing Orders** turns a team's standing decisions and requirements into typed, versioned,
@@ -82,7 +82,7 @@ changes. That is why the receipts are reproducible.
 
 ## Results
 
-**Zero false allows across 15 cases**, with expectations committed before the run. The full table is
+**Zero false allows across 15 cases**, scored against hand-authored expectations kept apart from the results. The full table is
 [docs/RESULTS.md](docs/RESULTS.md), generated from [`eval_results/latest.json`](eval_results/latest.json)
 by [`scripts/render_results_md.mjs`](scripts/render_results_md.mjs) — no figure in this repo is typed
 by hand, and CI fails if one is.
@@ -125,8 +125,8 @@ allow                   1  ██
 ## Quickstart — no credentials, no Atlassian site
 
 ```bash
-npm install
-make check     # typecheck · 165 tests · manifest schema · links
+npm ci         # the exact lockfile CI installs
+make check     # typecheck · 169 tests · manifest schema · links · counts · contrast
 make dev       # the interface, hot reload → http://localhost:4321
 ```
 
@@ -136,13 +136,16 @@ Reproduce the numbers:
 make guarantee   # → OK — 15 cases, false allows: 0 , determinism: 100/100 identical
 ```
 
+It re-runs the benchmark, so it rewrites the run timestamps under `evidence/` and `eval_results/`
+(nothing else changes); `git checkout -- evidence eval_results` puts them back.
+
 ## For judges and reviewers — 60 seconds
 
 1. `make dev` → `http://localhost:4321`. The **Home** verdict panel shows two checks marked **LIVE**:
    they were just computed in your browser by the shipped `src/core/matcher.ts`, not rendered from a
    fixture. SHIP-4 returns **BLOCK** citing **CMT-0007** — owner Amara Okafor, effective
    **2026-06-21**.
-2. **Issue panel** → **Check this work**. Expand the receipt: eight deterministic steps. Then press
+2. **Issue panel** → **Check this work**. Expand the receipt: every deterministic step, including the site-wide requirement dropped as not yet in force. Then press
    **Override** and try to submit without a reason — it is refused. There is no silent path.
 3. **Recorded evidence** → open **UC-04**. A failure is injected into the second write of a
    supersession, and the old constraint is still in force afterwards. That is the case a decision
@@ -157,6 +160,10 @@ make guarantee   # → OK — 15 cases, false allows: 0 , determinism: 100/100 i
 | **Issue panel** — what binds this work, checked as you | **Recorded evidence** — every figure read from a committed run |
 | <img src="docs/screenshots/mcp-check.png" width="400" alt="The MCP check_commitment page: a request with context SHIP-4 and an intent the decision never reads, and the JSON response with verdict block, the citation and the trace."> | <img src="docs/screenshots/how-it-works.png" width="400" alt="How it works: four trust zones — callers, resolver seam, the pure deterministic core highlighted in green, and the model kept advisory only."> |
 | **MCP** — the response an agent or CI gate gets | **How it works** — the model sits outside the decision |
+
+These are screenshots of the web build in `web/`, which runs the shipped matcher on the example team.
+Installed in Jira, the same surfaces render in Atlassian's UI Kit: same data, same verdicts, same receipts,
+native styling.
 
 ## Gate a merge or an agent
 
@@ -239,8 +246,8 @@ removal. Full procedure and troubleshooting in [docs/RUN-GUIDE.md](docs/RUN-GUID
 │   ├── assist/               the only @forge/llm importer — drafts and explanations
 │   ├── connector/            Teamwork Graph mirror
 │   ├── agent/                the Rovo agent prompt and icon
-│   └── frontend/             UI Kit surfaces and the 15 resolvers
-├── tests/                    15 suites, 165 tests — incl. architecture and wiring guards
+│   └── frontend/             UI Kit surfaces and the 19 resolvers
+├── tests/                    15 suites, 169 tests — incl. architecture and wiring guards
 ├── eval_cases/cases.json     expectations, hand-authored and committed before any run
 ├── eval_results/latest.json  the machine artifact every document is rendered from
 ├── evidence/                 one replayable receipt per case

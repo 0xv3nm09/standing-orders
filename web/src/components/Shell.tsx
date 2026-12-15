@@ -46,13 +46,13 @@ function Rail({ page, go, onNav }: { page: Page; go: (p: Page) => void; onNav?: 
         <Mark />
         <span>
           <span className="block font-display text-[17px] font-semibold tracking-tight text-white">Standing Orders</span>
-          <span className="block font-mono text-[10.5px] tracking-wide text-white/45">decisions that bind</span>
+          <span className="block font-mono text-[10.5px] tracking-wide text-white/55">decisions that bind</span>
         </span>
       </button>
       <nav className="mt-6 flex-1 space-y-6 overflow-y-auto px-3" aria-label="Pages">
         {PAGES.map((g) => (
           <div key={g.group}>
-            <div className="mb-1.5 px-3 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white/35">{g.group}</div>
+            <div className="mb-1.5 px-3 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-white/55">{g.group}</div>
             <ul className="space-y-0.5">
               {g.items.map((it) => {
                 const on = it.id === page;
@@ -79,7 +79,7 @@ function Rail({ page, go, onNav }: { page: Page; go: (p: Page) => void; onNav?: 
           <span className="h-1.5 w-1.5 animate-pulseSoft rounded-full bg-[#22c07a]" />
           {FACTS.falseAllows} FALSE ALLOWS
         </div>
-        <div className="mt-2.5 space-y-0.5 font-mono text-[10.5px] leading-relaxed text-white/40">
+        <div className="mt-2.5 space-y-0.5 font-mono text-[10.5px] leading-relaxed text-white/55">
           <div>{FACTS.totalCases} recorded cases · {FACTS.determinism} replay</div>
           <div>matcher.ts · pure · no model</div>
           <div>Forge nodejs24.x · Apache-2.0</div>

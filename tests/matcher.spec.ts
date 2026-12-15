@@ -26,7 +26,7 @@ function c(partial: Partial<Commitment> & { id: string }): Commitment {
 const CTX = { selectors: ['project:SHIP', 'component:payments'], onDate: '2026-11-02' };
 
 describe('selectBinding — scope, status, date, supersession (the matcher spec)', () => {
-  it('T-03: a commitment scoped component:payments does not match a context without it', () => {
+  it('T-03 (FR-03): a commitment scoped component:payments does not match a context without it', () => {
     const records = [c({ id: 'a', scope: ['component:payments'] })];
     const { binding } = selectBinding(records, { selectors: ['project:SHIP'], onDate: '2026-11-02' });
     expect(binding).toHaveLength(0);

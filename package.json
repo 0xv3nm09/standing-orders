@@ -20,7 +20,9 @@
     "site": "node scripts/build_site.mjs",
     "screenshots": "node scripts/capture_screenshots.mjs",
     "check:links": "node scripts/check_links.mjs",
-    "bench:e2e": "RECORD=1 vitest run tests/lifecycle.spec.ts"
+    "bench:e2e": "RECORD=1 vitest run tests/lifecycle.spec.ts",
+    "check:counts": "node scripts/check_counts.mjs",
+    "check:contrast": "node scripts/contrast_audit.mjs"
   },
   "dependencies": {
     "@forge/api": "^8.4.0",

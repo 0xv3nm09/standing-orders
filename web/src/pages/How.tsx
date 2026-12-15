@@ -43,7 +43,7 @@ export function HowPage() {
 
       <section>
         <SectionHead kicker="The check, step by step" title="Four places to refuse." accent="None to guess.">
-          The receipt is this sequence, serialised — eight steps for the SHIP-4 check.
+          The receipt is this sequence, serialised — {(PACKS['blocked-by-june-decision'] as { receipt?: { trace?: unknown[] } } | undefined)?.receipt?.trace?.length ?? '—'} steps for the recorded SHIP-4 check.
         </SectionHead>
         <ol className="mt-8 grid gap-3 md:grid-cols-2">
           {[

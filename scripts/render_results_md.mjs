@@ -58,7 +58,7 @@ w();
 w(`Run \`${bundle.generated_at}\` · mode \`${bundle.mode}\` · **all expectations met: ${bundle.all_ok ? 'yes' : 'NO'}**`);
 w();
 w(
-  'Expectations are hand-authored in [`eval_cases/cases.json`](../eval_cases/cases.json) and committed before the run, so every `expected` below predates the `got` beside it. The raw bundle is [`eval_results/latest.json`](../eval_results/latest.json); the per-case receipts are in [`evidence/`](../evidence/).'
+  'Expectations are hand-authored in [`eval_cases/cases.json`](../eval_cases/cases.json) and kept apart from the results: no script writes to `eval_cases/`, so every `expected` below was set by hand, not fitted to the `got` beside it. The raw bundle is [`eval_results/latest.json`](../eval_results/latest.json); the per-case receipts are in [`evidence/`](../evidence/).'
 );
 w();
 

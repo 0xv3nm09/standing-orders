@@ -17,8 +17,8 @@ export function EvidencePage() {
         <div className="kicker">Recorded evidence</div>
         <h1 className="mt-2 text-[34px] font-semibold leading-tight">Every figure on this page <span className="text-aurora">came out of a run.</span></h1>
         <p className="mt-3 text-[15.5px] leading-relaxed text-muted">
-          Expectations are hand-authored in <code className="chip">eval_cases/cases.json</code> and committed before the run, so each
-          <i> expected</i> predates the <i>got</i> beside it. This page reads the machine artifacts directly — the same ones
+          Expectations are hand-authored in <code className="chip">eval_cases/cases.json</code> and kept apart from the results — no script writes to them — so each
+          <i> expected</i> was set by hand, not fitted to the <i>got</i> beside it. This page reads the machine artifacts directly — the same ones
           <code className="chip ml-1">docs/RESULTS.md</code> is generated from and CI fails on.
         </p>
       </div>
@@ -27,7 +27,7 @@ export function EvidencePage() {
         {[
           [FACTS.useCases, 'End-to-end use cases', 'full lifecycle, real write path'],
           [String(FACTS.falseAllows), 'False allows', 'the failure this project prevents'],
-          [FACTS.expectations, 'Expectations met', 'committed before the run'],
+          [FACTS.expectations, 'Expectations met', 'hand-authored, set apart from results'],
           [FACTS.corrupt, 'Corrupt states held', 'none vacated a constraint'],
           [FACTS.failClosed, 'Fail closed', 'never allow when unverifiable'],
           [FACTS.determinism, 'Receipt determinism', 'consecutive identical runs'],

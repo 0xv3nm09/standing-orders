@@ -14,14 +14,14 @@ requirement into something easier to satisfy.
 | A Forge app "integrating at least one of Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph, or Rovo" | ✅ | [`manifest.yml`](../manifest.yml) declares **three** of the six: Jira (`jira:issuePanel` `so-issue-panel`, `jira:globalPage` `so-console`, `jira:workflowValidator` `so-validator`), Rovo (`rovo:agent` `so-capture-agent`, `rovo:mcp` `so-mcp`), Teamwork Graph (`graph:connector` `so-graph-mirror`). Verify: `npm run manifest:validate` |
 | Stage One — "unmistakably a Forge app using the platform" | ✅ | 10 module types; storage is Forge KVS via [`src/store/store.ts`](../src/store/store.ts) and nothing else; no external backend, no own database, no own HTTP server. `grep -rln '@forge/kvs' src/` returns exactly one file |
 | Category — Apps for Software Teams | ✅ | [`COMPETITION.md`](COMPETITION.md) §The mandate |
-| "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **the implementation is non-trivial and tested, but has never executed on a real Jira site** | One resolver — [`src/core/resolve.ts`](../src/core/resolve.ts) — serves all five callers: the issue panel, the MCP tool, the Rovo agent, the workflow validator and the console. 165 tests across 15 suites, including a 15-case adversarial corpus. No branch of the check is demo-only: the Use-cases tab runs the same `runCheck` the MCP tool calls, which is why running it writes real audit entries. Gap: [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 |
+| "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **the implementation is non-trivial and tested, but has never executed on a real Jira site** | One resolver — [`src/core/resolve.ts`](../src/core/resolve.ts) — serves all five callers: the issue panel, the MCP tool, the Rovo agent, the workflow validator and the console. 169 tests across 15 suites, including the adversarial corpus. No branch of the check is demo-only: the Use-cases tab runs the same `runCheck` the MCP tool calls, which is why running it writes real audit entries. Gap: [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 |
 
 ## Submission artifacts
 
 | Rule | Status | Where |
 | --- | --- | --- |
 | Installation link for a judge's test environment | ❌ | blocked on `forge register` + `forge deploy`, deliberately held. `manifest.yml:6` still reads `app/00000000-0000-0000-0000-000000000000` |
-| "all instructions for judges to test" | ⚠️ **written and rehearsed against the preview; the link they begin with does not exist yet** | `../../submission/judge-instructions.md` (kept outside the repo) |
+| "all instructions for judges to test" | ⚠️ **written against the app's own flows; the link they begin with does not exist yet, so they cannot be rehearsed on a real site until it does** | `../../submission/judge-instructions.md` (kept outside the repo) |
 | Demo video "under 5 minutes", public on YouTube | ❌ | not recorded — [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G2 |
 | "must function as depicted in the video" | ❌ | depends on the two rows above |
 | Category + bonus selections with supporting materials | ✅ | this document and the README's Atlassian surface table |
@@ -46,7 +46,7 @@ Only one Bonus Prize is winnable per submission; three are qualified on module e
 | --- | --- | --- |
 | Originality — "newly created during the submission period" | ✅ | Submission period opened Oct 27, 2026; first commit **2026-11-08**. The history was deliberately re-initialised on Nov 8 to a single clean commit — the earlier lineage is kept as a private bundle outside this repo and starts **2026-11-07**, also inside the window, so the claim does not depend on the rewrite. Verify: `git log --reverse --date=iso --format='%ad %s' \| head -1`, and [`RECORDS.md`](RECORDS.md) §Repo history note |
 | Sole original work; no sponsor support | ✅ | single-author history; `git log --format='%an' \| sort -u` |
-| No infringing third-party material | ✅ | no bundled fonts, images or audio: `git ls-files \| grep -Ei '\.(png\|jpg\|ttf\|woff\|mp3\|mp4)$'` returns nothing. The one icon, [`src/agent/icon.svg`](../src/agent/icon.svg), is original. Full accounting in [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) |
+| No infringing third-party material | ✅ | the only images are the ten screenshots in `docs/screenshots/`, captured by script from this app's own web build; the web build bundles Geist and Geist Mono under SIL OFL 1.1; no audio or video. The one icon, [`src/agent/icon.svg`](../src/agent/icon.svg), is original. Full accounting in [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) |
 | No malware | ✅ | no network egress outside `@forge/*`; no `eval`, no dynamic `import()` of remote code, no shell execution anywhere in `src/` |
 | Open source not required; licence permitted | ✅ | Apache-2.0 at repo root — [`../LICENSE`](../LICENSE) |
 | Entrant retains IP; sponsor gets a judging licence | ✅ | Apache-2.0 grants more than the judging licence requires; ownership is retained |

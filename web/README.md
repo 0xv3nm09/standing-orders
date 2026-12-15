@@ -1,7 +1,6 @@
 # web — the Standing Orders interface
 
-React 18 + Vite + Tailwind + lucide-react, the same stack as the Mandate and
-Determination frontends. It is the demo today and, after the Custom UI
+React 18 + Vite + Tailwind + lucide-react. It is the web build today and, after the Custom UI
 conversion, the Jira surfaces themselves.
 
 **It runs the shipped engine.** `src/lib/engine.ts` imports `selectBinding` and

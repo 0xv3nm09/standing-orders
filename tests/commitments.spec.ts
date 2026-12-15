@@ -147,7 +147,7 @@ describe('WP-5 — the advisory overlap probe (UC-15, T-33…T-36)', () => {
   });
 });
 
-describe('createCommitment — FR-02 validation, FR-09 status rules', () => {
+describe('T-02 createCommitment — FR-02 validation, FR-09 status rules', () => {
   it('rejects statements over 280 characters with the count', async () => {
     await expect(
       createCommitment(baseInput({ statement: 'x'.repeat(MAX_STATEMENT_LENGTH + 1) }), ACTOR, 'active')

@@ -96,7 +96,7 @@ describe('architecture guard — enforceable by inspection', () => {
     expect(offenders, 'src/core must not reference intent in code').toEqual([]);
   });
 
-  it('the MCP surface never exposes record-override', () => {
+  it('T-07, static half (FR-07): the MCP server lists check and propose, never record-override', () => {
     const manifest = readFileSync(join(ROOT, 'manifest.yml'), 'utf8');
     const mcp = manifest.slice(manifest.indexOf('rovo:mcp:'), manifest.indexOf('jira:workflowValidator:'));
     expect(mcp).toContain('check-commitment');

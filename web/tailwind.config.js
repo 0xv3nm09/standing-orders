@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 // Standing Orders — cool paper and ink, one blue accent, and colour otherwise
-// spent only on whether something binds. Sits beside Mandate (cream/orange)
-// and Séance (night/mint) in the same family without borrowing either palette.
+// spent only on whether something binds. Contrast is audited in CI by
+// scripts/contrast_audit.mjs, which reads the values below.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -13,7 +13,7 @@ export default {
         edge: '#dfe2e8',
         ink: '#0d1220',
         muted: '#5d6575',
-        faint: '#8b93a3',
+        faint: '#666e7e',
         night: '#0a0f1c',
         'night-2': '#111829',
         'night-edge': '#1f2a40',

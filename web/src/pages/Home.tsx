@@ -139,7 +139,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
             <DarkStat v="6.6%" l="would trust an AI with an important decision" tone="text-[#ff8b8b]" />
             <DarkStat v="0" l="Decision object types in the Teamwork Graph — 70+ checked" tone="text-[#7aa2ff]" />
           </div>
-          <a href={SURVEY_SOURCE} target="_blank" rel="noreferrer" className="mt-3 inline-block font-mono text-[11px] text-white/40 hover:text-white/70">source: Stack Overflow Developer Survey 2026 ↗</a>
+          <a href={SURVEY_SOURCE} target="_blank" rel="noreferrer" className="mt-3 inline-block font-mono text-[11px] text-white/55 hover:text-white/70">source: Stack Overflow Developer Survey 2026 ↗</a>
 
           <div className="mt-8 grid gap-4 lg:grid-cols-2">
             <Story year="Failure 1" title="The silent revocation"
@@ -193,7 +193,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
       {/* ── THE RECORD ───────────────────────────────────────────────────── */}
       <section aria-label="The record">
         <SectionHead kicker="The record — not a demo" title="Real checks. Real refusals." accent="Real receipts.">
-          Each row is a recorded run through the real write and check paths, scored against an expectation committed before the run.
+          Each row is a recorded run through the real write and check paths, scored against a hand-authored expectation kept apart from the results.
           Every outcome the product can produce has one.
         </SectionHead>
         <div className="card mt-8 divide-y divide-edge/80 overflow-hidden">
@@ -238,7 +238,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
           {[
             ['Who decides a conflict?', 'A model judges whether work contradicts a decision', 'A pure function. No model on the path — enforced by an import-graph test'],
             ['What if a supersession chain breaks?', 'Undefined; often both records drop', `The old constraint keeps binding and the anomaly is reported — ${FACTS.corrupt.split('/')[1]} states tested`],
-            ['Can the result be checked?', 'A test count', 'Expectations committed before the run; documents generated from the artifact'],
+            ['Can the result be checked?', 'A test count', 'Hand-authored expectations kept apart from results; documents generated from the artifact'],
             ['Is it reproducible?', 'Not claimed', `Byte-identical verdict, citation and trace — ${FACTS.determinism}`],
             ['What if nothing could be verified?', 'Treated as "nothing binds"', 'unavailable — a distinct outcome from allow'],
             ['Can an agent bypass it?', 'A config flag', 'Only by an override: a new record, with a reason and a name'],
@@ -285,11 +285,11 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
         </SectionHead>
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
           <div className="overflow-hidden rounded-xl2 border border-night-edge bg-night shadow-card">
-            <div className="border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/45">~/standing-orders</div>
+            <div className="border-b border-white/10 px-4 py-2.5 font-mono text-[11px] text-white/55">~/standing-orders</div>
             <pre className="overflow-x-auto px-5 py-4 font-mono text-[13.5px] leading-[1.9] text-white/85">
-<span className="text-white/35">$</span> npm install{'\n'}
-<span className="text-white/35">$</span> make check      <span className="text-white/35"># typecheck · tests · manifest · links</span>{'\n'}
-<span className="text-white/35">$</span> make guarantee{'\n'}
+<span className="text-white/55">$</span> npm install{'\n'}
+<span className="text-white/55">$</span> make check      <span className="text-white/55"># typecheck · tests · manifest · links</span>{'\n'}
+<span className="text-white/55">$</span> make guarantee{'\n'}
 <span className="text-[#4ade99]">OK — {MATCHER.rows.length} cases, false allows: {FACTS.falseAllows}, determinism: {FACTS.determinism} identical</span>
             </pre>
           </div>

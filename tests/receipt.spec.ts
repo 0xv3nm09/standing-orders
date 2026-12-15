@@ -39,7 +39,7 @@ const BLOCK_RESULT: CheckResult = {
   checkedAt: '2026-11-10T09:00:00.000Z',
 };
 
-describe('T-29 — receipts are pure and byte-identical across 100 runs', () => {
+describe('T-29 (FR-15) — receipts are pure and byte-identical across 100 runs', () => {
   it('same CheckResult, same selectors → byte-identical JSON, every time', () => {
     const first = JSON.stringify(toReceipt(BLOCK_RESULT, SELECTORS));
     for (let i = 0; i < 100; i++) {

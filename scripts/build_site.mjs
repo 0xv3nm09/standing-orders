@@ -2,8 +2,7 @@
 /**
  * build_site.mjs — assembles _site/, the read-only demo surface.
  *
- * The interface is the React app in web/ (React + Vite + Tailwind, the same
- * stack as the Mandate and Determination frontends). Vite hashes every asset
+ * The interface is the React app in web/ (React + Vite + Tailwind). Vite hashes every asset
  * filename, so a republished site can never be served from a stale cache —
  * the redirect stub and its cache-busting are no longer needed.
  *

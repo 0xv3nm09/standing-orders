@@ -40,7 +40,7 @@ describe('the seeded demo scenario, through the real matcher', () => {
     expect(seeded.filter((c) => c.status === 'superseded')).toHaveLength(2);
   });
 
-  it('T-10: SHIP-4 shows exactly 3 binding, newest first, with 2 superseded behind the disclosure', () => {
+  it('T-10 (FR-10): SHIP-4 shows exactly 3 binding, newest first, with 2 superseded behind the disclosure', () => {
     const { binding } = selectBinding(seeded, SHIP4_CONTEXT);
     expect(binding.map((c) => displayId(c.id))).toEqual(['CMT-0011', 'CMT-0007', 'CMT-0009']);
     const superseded = seeded.filter(

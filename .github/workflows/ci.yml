@@ -42,6 +42,14 @@ jobs:
       - name: Check every relative link resolves (case-sensitively)
         run: npm run check:links
 
+      # Review 01 found five documents stating stale test and resolver counts,
+      # because only docs/RESULTS.md was checked. Now every typed count is.
+      - name: Check every count the documents state
+        run: npm run check:counts
+
+      - name: Contrast audit (WCAG 2.2) of the interface palette
+        run: npm run check:contrast
+
   web:
     name: interface · typecheck and build
     runs-on: ubuntu-latest

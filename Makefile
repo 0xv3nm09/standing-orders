@@ -1,7 +1,7 @@
-.PHONY: check test typecheck manifest links bench render web dev preview site guarantee tunnel clean port-free
+.PHONY: check test typecheck manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
-check: typecheck test manifest links
+check: typecheck test manifest links counts contrast
 
 test:
 	npx vitest run
@@ -15,6 +15,15 @@ manifest:
 # Case-sensitive link check: macOS hides broken docs links that GitHub will 404.
 links:
 	npm run -s check:links
+
+# Every count a document states (tests, suites, resolvers, README badges)
+# against the thing it counts.
+counts:
+	npm run -s check:counts
+
+# WCAG 2.2 contrast for every colour pair the interface uses.
+contrast:
+	npm run -s check:contrast
 
 # Re-run the benchmark against the committed expectations and rewrite the
 # machine artifact, then re-render the document from it. Run both before any

@@ -1,6 +1,6 @@
 /**
  * The benchmark: the project's claims, scored against expectations committed
- * before the run (eval_cases/cases.json) and written to a machine artifact
+ * by hand (eval_cases/cases.json, never written by a script) and written to a machine artifact
  * (eval_results/latest.json + evidence/*.json) that every document renders from.
  *
  * No hand-typed numbers anywhere downstream: if a figure appears in

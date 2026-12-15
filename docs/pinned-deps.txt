@@ -1,4 +1,4 @@
-standing-orders@1.0.0 /Users/v3nm/Desktop/Codegiest/standing-orders
+standing-orders@1.0.0
 ├── @forge/api@8.4.0
 ├── @forge/bridge@7.2.1
 ├── @forge/kvs@2.1.1

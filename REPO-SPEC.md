@@ -26,16 +26,16 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 |---|---|---|---|---|
 | R1 | A Forge app "integrating at least one of Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph, or Rovo" | ✅ | `manifest.yml` — Jira (`issuePanel`, `globalPage`, `workflowValidator`), Rovo (`rovo:agent`, `rovo:mcp`), Teamwork Graph (`graph:connector`) | `npm run manifest:validate` |
 | R2 | Stage One: "unmistakably a Forge app using the platform" (pass/fail gate) | ✅ | 10 module types, Forge KVS storage, `@forge/*` only — no external backend | `grep -c '^  [a-z]' manifest.yml`; `docs/ARCHITECTURE.md` §Manifest modules |
-| R3 | "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **partial — the code is complete and tested, but has never run on a real Jira site; the app id in `manifest.yml` is still all zeros** | 38 source files, one resolver shared by all five callers, 150 tests | `make check`; see §2.5 G1 |
+| R3 | "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **partial — the code is complete and tested, but has never run on a real Jira site; the app id in `manifest.yml` is still all zeros** | One resolver shared by all five callers; 169 tests | `make check`; see §2.5 G1 |
 | R4 | Category selection: Apps for Software Teams | ✅ | `docs/COMPETITION.md` §The mandate | — |
 | R5 | "must be capable of being successfully installed in a judge's test environment via an installation link, it must run consistently" | ❌ | — | — (blocked on `forge register` + `forge deploy`; deliberately held — see §2.5 G1) |
 | R6 | "must function as depicted in the video" | ❌ | — | — (no video yet; depends on R5) |
 | R7 | Demo video "under 5 minutes", public on YouTube, "no third-party trademarks or copyrighted music" | ❌ | — | — |
-| R8 | Installation link **plus all instructions** for judges to test | ⚠️ **partial — instructions written and rehearsed against the preview; the link itself needs R5** | `../submission/judge-instructions.md` | read it cold and follow it |
+| R8 | Installation link **plus all instructions** for judges to test | ⚠️ **partial — instructions written against the app's own flows; they cannot be rehearsed until R5 produces the link** | `../submission/judge-instructions.md` | read it cold and follow it |
 | R9 | "Explanation of how the project meets the technology requirement" | ✅ | `docs/COMPLIANCE.md`, README §Atlassian surface table | — |
 | R10 | Originality — "newly created during the submission period", sole original work | ✅ | First commit **2026-11-08**, inside the period that opened Oct 27. The history was deliberately re-initialised on Nov 8 to one clean commit; the earlier lineage is preserved as a private bundle outside this repo and itself begins **2026-11-07**, also inside the window. Stated here so the date is not taken on trust. Never published anywhere. | `git log --reverse --date=iso --format='%ad %s' \| head -1`; the re-init is recorded in [`docs/RECORDS.md`](docs/RECORDS.md) §Repo history note |
 | R11 | "All materials in English" | ✅ | every document and every UI string | — |
-| R12 | IP: no infringing third-party assets | ✅ | `src/agent/icon.svg` is app-owned; no bundled fonts, images or audio | `git ls-files \| grep -Ei '\.(png\|jpg\|ttf\|woff\|mp3\|mp4)$'` → empty |
+| R12 | IP: no infringing third-party assets | ✅ | the only images are the ten screenshots in `docs/screenshots/`, captured by script from this app's own web build; the web build bundles Geist and Geist Mono (SIL OFL 1.1, attributed in `THIRD-PARTY-NOTICES.md`); `src/agent/icon.svg` is original; no audio or video | `git ls-files \| grep -Ei '\.(png\|jpg\|ttf\|woff\|mp3\|mp4)$'` → only `docs/screenshots/*.png` |
 | R13 | Complete the Devpost form before the deadline | ❌ | — | — |
 | **B1** | Bonus — Rovo/Assignable agents: "`rovo:agent` module, `rovo:agentConnector`, or reusable `rovo:skill`/`rovo:action` modules other agents invoke as tools" | ✅ | `rovo:agent` (Decision Recorder) + 3 `action` modules | `manifest.yml` |
 | **B2** | Bonus — Atlassian MCP: "a Forge app exposing an MCP server" | ✅ | `rovo:mcp` (`so-mcp`), 2 tools | `manifest.yml` |
@@ -53,7 +53,7 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 | `.gitignore` | No secrets, no build output | present |
 | `.env.example` | A reader configures the project without asking | present |
 | `Makefile` | One obvious command per intent | present — `check` `test` `typecheck` `manifest` `bench` `render` `guarantee` `dev` |
-| `.github/workflows/ci.yml` | A green badge that means something | present — typecheck + 150 tests + manifest schema on Node 22 and 24, **plus** a `guarantee` job asserting zero false allows and reproducible receipts, **plus** `numbers-in-sync` failing the build if a figure in `docs/RESULTS.md` was hand-edited |
+| `.github/workflows/ci.yml` | A green badge that means something | present — typecheck + 169 tests + manifest schema + a case-sensitive link check + a counts check + a contrast audit on Node 22 and 24, **plus** a `guarantee` job asserting zero false allows and reproducible receipts, **plus** `numbers-in-sync` failing the build if a figure in `docs/RESULTS.md` was hand-edited |
 | `.github/workflows/pages.yml` | The demo outlives the event | present — builds `web/` and publishes it with the recorded runs |
 | `index.html` | Pages entry stub | not needed — the interface's own `web/dist/index.html` is the site root, and Vite's hashed asset names make the old cache-busting redirect redundant |
 | `SYSTEM_CARD.md` | Agent identity, hard boundaries, limitations | present |
@@ -81,7 +81,7 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 
 1. `eval_cases/cases.json` instead of `cases.yaml`. The project has no YAML dependency; adding one
    for the case library would be a new failure surface for no gain. The separation the standard
-   actually requires — hand-authored expectations, committed before the run, never machine-edited —
+   actually requires — hand-authored expectations, kept apart from the results, never machine-edited —
    is intact.
 2. `scripts/render_results_md.mjs` instead of `.py`. This is a Node/TypeScript repo; a Python
    dependency would break the zero-extra-tooling quickstart.
@@ -100,7 +100,7 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 | Criterion | What the project does for it | Proof |
 | --- | --- | --- |
 | Technological Implementation | One resolver serves five callers; strictly-consistent index reads; per-user permission filtering; fail-closed contract; 10 Forge module types | `make check` · `docs/ARCHITECTURE.md` · `tests/architecture.spec.ts` |
-| Design | Ten pages in one design system, built on the same stack as the Mandate and Determination frontends; the interface runs the shipped matcher | `make dev` · `web/` · `docs/screenshots/` |
+| Design | Ten pages in one design system (React, Vite, Tailwind), contrast-audited in CI; the interface runs the shipped matcher | `make dev` · `web/` · `docs/screenshots/` |
 | Potential Impact | A named gap in Atlassian's own model (no Decision object type) plus survey evidence of the demand | `docs/COMPETITION.md` §The mandate · README §The problem |
 | Innovation/Idea | Supersession as a first-class, fail-closed primitive; the receipt; the model proposes, code decides | `docs/RESULTS.md` invariants table · `docs/MODEL_CARD.md` |
 | Presentation | ❌ the video — the single largest unscored share | — |
@@ -128,13 +128,14 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 | ~~G3~~ | ~~No screenshots~~ — **closed Dec 9.** Ten screenshots of the rebuilt interface, captured by script from the built site. | — | — |
 | **G4** | **No hero diagram raster pair.** `docs/DIAGRAMS.md` is Mermaid-only; the README has no themed diagram. | Lower cost than G3 and only affects the README's middle. | `docs/diagrams/make_diagrams.py` → `how-it-works-{light,dark}.png`, embedded via `<picture>`. |
 | **G2.5** | **The idea is in a crowded clone cluster** — at least six Codegeist entries, most named *Precedent*, occupy it; one shares the tagline almost verbatim. Innovation/Idea (20%) will be shared. | A judge who has already scored five of these reaches ours with the novelty spent. | Compete on execution, which the field is thin on: the end-to-end benchmark, the receipts, and a video that shows a corrupt chain failing closed. Full analysis in [`docs/CLONE-CHECK.md`](docs/CLONE-CHECK.md). |
-| **G5** | **The Build Workbook is stale.** The planning `.md` outside this repo is dated Nov 14 and predates receipts, the `@forge/llm` assist path, FR-15…FR-18 and T-20…T-45. | Judges never see it; it only misleads the author. | Reconcile against the code, or mark it superseded by `docs/`. |
+| ~~G5~~ | ~~The Build Workbook is stale~~ — **closed Dec 15.** A dated addendum records every divergence since Nov 14: the site-wide-only mirror, the seventh seeded record, the two MCP tools, the web build, the counts. | — | — |
 | **G6** | **Marketplace listing not submitted** (B4). | Optional. Only one Bonus Prize is winnable per submission and B1–B3 already qualify. | Ecoscanner checks before Dec 31 if time allows. |
-| **G7** | `discardDraft`, `removeSeedData` and `syncMirrorNow` take no actor and write no audit entry. | A reviewer reading the resolver may notice the asymmetry with the audited paths. | Thread `accountId` through and append an audit entry, as the other mutations do. |
-| **G8** | `core/` imports `store/store` and `@forge/api` (finding F4), so the layering guard is weaker than the doc implies. | Internal consistency only; no behavioural effect. | Either move the seams behind injected deps, or narrow the doc's claim to what the test actually enforces. |
+| ~~G7~~ | ~~`discardDraft`, `removeSeedData` and `syncMirrorNow` wrote no actor~~ — **closed.** All three now write an attributed audit entry (`src/frontend/resolver.ts`). | — | — |
+| ~~G8~~ | ~~`core/` layering weaker than the doc implied~~ — **closed.** The rule was narrowed to what the code does — `matcher`, `verdict`, `selectors`, `types` are pure; only `permissions.ts` calls product APIs; `resolve.ts` may read the store, never the model — and `tests/architecture.spec.ts` enforces all three. | — | — |
+| **G9** | **The Jira surfaces render in UI Kit; the screenshots show the web build.** The README and the web build both say so, but a judge installs a plainer-looking panel than the pictures. | Visible on first install. | Custom UI conversion: serve `web/` as the panel and console resources, with `@forge/bridge` `invoke` in place of the in-memory store. Only after G1, so the backend is proven first. |
 
-**Build order for the remaining 13 days: G1 → G2 → G3 → G4, then G7/G8 if time allows.**
-G1 unblocks G2 and half of G3, so nothing else should start before it.
+**Build order for the remaining days (from Dec 15): G1 → G2, then G9 and G4 if time allows.**
+G1 unblocks G2 and makes G9 testable, so nothing else should start before it.
 
 ---
 
@@ -146,7 +147,7 @@ G1 unblocks G2 and half of G3, so nothing else should start before it.
 | **Topics** | `atlassian-forge` · `jira` · `rovo` · `mcp` · `teamwork-graph` · `decision-records` · `ai-agents` · `codegeist` · `typescript` |
 | **Website** | the Pages URL (live once the repo is public), then the Marketplace listing if B4 happens |
 | **Pages** | `pages.yml`, building `web/` and publishing it with the recorded runs. Private repos need a paid plan; it goes live when the repo does. |
-| **Social preview** | `docs/screenshots/poster.png` — blocked on G3 |
+| **Social preview** | `docs/screenshots/poster.png` — upload it under Settings → Social preview when the repo goes public |
 | **License detected** | confirm the sidebar reads "Apache-2.0" |
 | **Releases** | tag `v1.0-submission` at submission so the judged commit is unambiguous |
 | **Default branch** | `main`, clean history, no archives in the tree |
