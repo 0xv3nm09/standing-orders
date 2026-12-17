@@ -1,4 +1,4 @@
-.PHONY: check test typecheck manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
+.PHONY: forge-login forge-deploy forge-logs check test typecheck manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
 check: typecheck test manifest links counts contrast
@@ -78,9 +78,20 @@ preview: site port-free
 	@echo "  Standing Orders (built) → http://localhost:$(PORT)"
 	python3 -m http.server $(PORT) --directory _site
 
+# The Atlassian Forge CLI, run through npx under Node 24 (see scripts/forge.sh).
+forge-login:
+	@zsh scripts/forge.sh login
+
+# Lint, deploy to development, install on your demo site (or SITE=x.atlassian.net).
+forge-deploy:
+	@SITE=$(SITE) zsh scripts/forge.sh deploy
+
+forge-logs:
+	@zsh scripts/forge.sh logs
+
 # Live reload against an installed development site (requires forge login).
 tunnel:
-	npx forge tunnel
+	npx -y -p @forge/cli@latest forge tunnel
 
 clean:
 	rm -rf coverage _site web/dist

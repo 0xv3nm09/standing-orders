@@ -16,3 +16,4 @@ _site.broken/
 web/node_modules/
 web/dist/
 web/*.tsbuildinfo
+.forge-logs/
