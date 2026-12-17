@@ -11,20 +11,31 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const records = new Map<string, unknown>();
 const audits: unknown[] = [];
 let jiraRoutes: Record<string, { ok: boolean; status?: number; body: unknown }> = {};
+const jiraCalls: Array<{ route: string; init?: { method?: string; headers?: Record<string, string>; body?: string } }> = [];
 
 vi.mock('@forge/api', () => {
   const respond = (route: string) => {
     for (const key of Object.keys(jiraRoutes)) {
       if (route.includes(key)) {
         const hit = jiraRoutes[key]!;
-        return { ok: hit.ok, status: hit.status ?? (hit.ok ? 200 : 404), json: async () => hit.body };
+        return {
+          ok: hit.ok,
+          status: hit.status ?? (hit.ok ? 200 : 404),
+          json: async () => hit.body,
+          text: async () => JSON.stringify(hit.body),
+        };
       }
     }
     return { ok: false, status: 404, json: async () => ({}) };
   };
   const api = {
     asUser: () => ({ requestJira: async (route: string) => respond(String(route)) }),
-    asApp: () => ({ requestJira: async (route: string) => respond(String(route)) }),
+    asApp: () => ({
+      requestJira: async (route: string, init?: (typeof jiraCalls)[number]['init']) => {
+        jiraCalls.push({ route: String(route), init });
+        return respond(String(route));
+      },
+    }),
   };
   const route = (...args: unknown[]) => {
     const [tpl, ...subs] = args as [TemplateStringsArray, ...string[]];
@@ -289,7 +300,10 @@ describe('seed guards — the demo never mixes into a foreign project (FR-01)', 
   it('issue creation refuses when the SHIP project is not ours', async () => {
     const seed = await import('../src/store/seed');
     jiraRoutes = {
-      '/search': { ok: true, body: { total: 3, issues: [] } },
+      '/issue/SHIP-1?': { ok: true, body: {} },
+      '/issue/SHIP-2?': { ok: true, body: {} },
+      '/issue/SHIP-3?': { ok: true, body: {} },
+      '/issue/SHIP-': { ok: false, status: 404, body: {} },
       '/project/SHIP': { ok: true, body: { description: 'client work — do not touch' } },
     };
     const result = await seed.createIssues();
@@ -301,13 +315,50 @@ describe('seed guards — the demo never mixes into a foreign project (FR-01)', 
   it('an empty foreign project is filled — zero existing issues is unambiguous', async () => {
     const seed = await import('../src/store/seed');
     jiraRoutes = {
-      '/search': { ok: true, body: { total: 0, issues: [] } },
+      '/issue/SHIP-': { ok: false, status: 404, body: {} },
       '/project/SHIP': { ok: true, body: { description: 'empty project' } },
       '/issue': { ok: true, body: { id: '1', key: 'SHIP-1' } },
     };
     const result = await seed.createIssues();
     expect(result.ok).toBe(true);
     expect(result.detail).toContain('issues created');
+  });
+
+  // The first seed on a real site failed with 415: the bodies went out with
+  // no JSON content type. Every write the seed makes must declare one.
+  it('every seed request with a body declares Content-Type: application/json', async () => {
+    const seed = await import('../src/store/seed');
+    jiraCalls.length = 0;
+    jiraRoutes = {
+      '/project/SHIP/components': { ok: true, body: [] },
+      '/project/SHIP': { ok: false, status: 404, body: {} },
+      '/project': { ok: true, body: { key: 'SHIP' } },
+      '/component': { ok: true, body: { id: '1' } },
+    };
+    await seed.ensureProject('lead');
+    await seed.ensureComponents();
+    const writes = jiraCalls.filter((c) => c.init?.body !== undefined);
+    expect(writes.length).toBeGreaterThan(0);
+    for (const w of writes) expect(w.init?.headers?.['Content-Type']).toBe('application/json');
+  });
+
+  it("a failed project create reports Jira's own reason, not just the status", async () => {
+    const seed = await import('../src/store/seed');
+    jiraRoutes = {
+      '/project/SHIP': { ok: false, status: 404, body: {} },
+      '/project': { ok: false, status: 400, body: { errors: { projectKey: 'A project with that key already exists.' } } },
+    };
+    const result = await seed.ensureProject('lead');
+    expect(result.ok).toBe(false);
+    expect(result.detail).toContain('400: projectKey: A project with that key already exists.');
+  });
+
+  it('the seed never calls the retired /rest/api/3/search endpoint (it answers 410 Gone)', async () => {
+    const seed = await import('../src/store/seed');
+    jiraCalls.length = 0;
+    jiraRoutes = { '/issue/SHIP-': { ok: false, status: 404, body: {} }, '/project/SHIP': { ok: true, body: {} }, '/issue': { ok: true, body: {} } };
+    await seed.createIssues();
+    expect(jiraCalls.some((c) => /\/rest\/api\/[23]\/search(\?|$)/.test(c.route))).toBe(false);
   });
 });
 

@@ -115,4 +115,15 @@ describe('architecture guard — enforceable by inspection', () => {
     expect(verdictIdx).toBeGreaterThan(runCheckIdx);
     expect(verdictIdx).toBeLessThan(explainIdx);
   });
+
+  // Retired Atlassian endpoints fail only on a real site — Jira's legacy JQL
+  // search now answers 410 Gone — so they are caught here instead. Comments
+  // are stripped: the files may name the old endpoint to explain the change.
+  it('no code calls a retired Atlassian REST endpoint (/rest/api/{2,3}/search answers 410 Gone)', () => {
+    const stripComments = (src: string) =>
+      src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    const retired = /\/rest\/api\/(2|3|latest)\/search(?!\/jql)/;
+    const offenders = files.filter((f) => retired.test(stripComments(readFileSync(f, 'utf8')))).map((f) => relative(SRC, f));
+    expect(offenders, 'use /rest/api/3/search/jql').toEqual([]);
+  });
 });

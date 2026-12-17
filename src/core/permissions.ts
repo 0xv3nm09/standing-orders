@@ -83,8 +83,9 @@ async function canSeeProject(key: string): Promise<boolean> {
 }
 
 async function canSeeSpace(key: string): Promise<boolean> {
-  // requestConfluence paths are relative to the Confluence base — no /wiki.
-  const res = await api.asUser().requestConfluence(route`/rest/api/space?spaceKey=${key}`);
+  // Confluence REST v2 (the v1 space endpoint is deprecated); Forge's
+  // requestConfluence takes the path including /wiki.
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/spaces?keys=${key}`);
   if (res.ok) {
     const body = (await res.json()) as { results?: unknown[] };
     return (body.results?.length ?? 0) > 0;
@@ -103,7 +104,9 @@ async function canSeeComponent(name: string): Promise<boolean> {
   const jql = `component = "${name.replace(/"/g, '\\"')}"`;
   const res = await api
     .asUser()
-    .requestJira(route`/rest/api/3/search?jql=${jql}&maxResults=1&fields=summary`);
+    // /rest/api/3/search answers 410 Gone on Jira Cloud; /search/jql is its
+    // replacement and returns the same `issues` array.
+    .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=1&fields=summary`);
   if (res.ok) {
     const body = (await res.json()) as { issues?: unknown[] };
     return (body.issues?.length ?? 0) > 0;

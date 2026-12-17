@@ -18,7 +18,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | What | Proof |
 | --- | --- |
 | One resolver serves all five callers — panel, MCP tool, Rovo agent, workflow validator, console | [`src/core/resolve.ts`](../src/core/resolve.ts); [`ARCHITECTURE.md`](ARCHITECTURE.md) §The check pipeline |
-| 170 tests across 15 suites, typecheck clean, manifest schema valid | `make check` |
+| 174 tests across 15 suites, typecheck clean, manifest schema valid | `make check` |
 | The verdict is deterministic — no model on the path, enforced by the import graph | [`tests/architecture.spec.ts`](../tests/architecture.spec.ts), 10 assertions |
 | Zero false allows across 15 committed expectations | [`RESULTS.md`](RESULTS.md) §Headline; `make guarantee` |
 | Receipts reproducible 100/100 | [`RESULTS.md`](RESULTS.md) §Determinism |
@@ -82,7 +82,7 @@ Status carries the honest tense.
 | Deliverable | Status | Where |
 | --- | --- | --- |
 | Forge app, all modules declared and schema-valid | ✅ validated offline on every push | `manifest.yml`; CI `check` job |
-| Working engine | ✅ 170 tests, 15 recorded cases, zero false allows — against a seeded store with platform calls mocked | `make check`; `make guarantee` |
+| Working engine | ✅ 174 tests, 15 recorded cases, zero false allows — against a seeded store with platform calls mocked | `make check`; `make guarantee` |
 | Zero-credential interface — ten pages, the shipped matcher | ✅ runs today | `make dev` |
 | Benchmark scored against hand-authored expectations kept apart from the results | ✅ | `eval_cases/cases.json` → `eval_results/latest.json` |
 | Recorded receipts | ✅ 14 packs | [`../evidence/`](../evidence/) |

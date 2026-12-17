@@ -37,9 +37,33 @@ function adf(text: string): ADF {
 }
 
 async function requestJira(path: string, method: string, body?: unknown) {
-  const init: { method: string; body?: string } = { method };
-  if (body !== undefined) init.body = JSON.stringify(body);
+  // Jira answers a body without a JSON content type with 415 Unsupported Media
+  // Type — which is exactly how the first seed on a real site failed.
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  const init: { method: string; headers: Record<string, string>; body?: string } = { method, headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
   return api.asApp().requestJira(assumeTrustedRoute(path), init);
+}
+
+/** Jira's own reason for a failed call, short enough for a seed step's detail line. */
+async function why(res: { status: number; text?: () => Promise<string> }): Promise<string> {
+  let reason = '';
+  try {
+    const raw = res.text ? await res.text() : '';
+    try {
+      const parsed = JSON.parse(raw) as { errorMessages?: string[]; errors?: Record<string, string> };
+      reason = [...(parsed.errorMessages ?? []), ...Object.entries(parsed.errors ?? {}).map(([k, v]) => `${k}: ${v}`)].join('; ');
+    } catch {
+      reason = raw;
+    }
+  } catch {
+    /* the status alone will have to do */
+  }
+  reason = reason.replace(/\s+/g, ' ').trim().slice(0, 160);
+  return reason ? `${res.status}: ${reason}` : String(res.status);
 }
 
 const SEED_DESCRIPTION_MARKER = 'Standing Orders seed';
@@ -68,21 +92,20 @@ export async function ensureProject(leadAccountId: string): Promise<SeedStepResu
     description: seedData.project.description,
   });
   if (!created.ok) {
-    return { step: 'project', ok: false, detail: `project create failed (${created.status})` };
+    return { step: 'project', ok: false, detail: `project create failed (${await why(created)})` };
   }
   return { step: 'project', ok: true, detail: 'created SHIP project' };
 }
 
 export async function ensureComponents(): Promise<SeedStepResult> {
   for (const name of seedData.project.componentNames) {
-    const search = await requestJira(
-      `/rest/api/3/component?project=${SEED_PROJECT_KEY}&query=${encodeURIComponent(name)}`,
-      'GET'
-    );
+    // The project's own component list: the site-wide component search would
+    // also match a same-named component in someone else's project.
+    const search = await requestJira(`/rest/api/3/project/${SEED_PROJECT_KEY}/components`, 'GET');
     let found = false;
     if (search.ok) {
-      const body = (await search.json()) as { values?: Array<{ name: string }> };
-      found = (body.values ?? []).some((c) => c.name === name);
+      const body = (await search.json()) as unknown;
+      found = Array.isArray(body) && body.some((c: { name?: string }) => c.name === name);
     }
     if (!found) {
       const res = await requestJira('/rest/api/3/component', 'POST', {
@@ -98,26 +121,33 @@ export async function ensureComponents(): Promise<SeedStepResult> {
   return { step: 'components', ok: true, detail: `${seedData.project.componentNames.length} components ready` };
 }
 
-async function findIssueByOrdinal(ordinal: number): Promise<string | null> {
-  // Issues are created in order, so the Nth issue in the project is SHIP-N.
-  const res = await requestJira(
-    `/rest/api/3/search?jql=${encodeURIComponent(`project = ${SEED_PROJECT_KEY} ORDER BY key ASC`)}&maxResults=50&fields=key`,
-    'GET'
-  );
-  if (!res.ok) return null;
-  const body = (await res.json()) as { issues?: Array<{ key: string }> };
-  const keys = (body.issues ?? []).map((i) => i.key).sort();
-  return keys[ordinal - 1] ?? null;
+/**
+ * Issues are created in order into the seed project, so the Nth is SHIP-N.
+ * Read by key, not by search: JQL search is eventually consistent (an issue
+ * created a moment ago may not be found yet), and the old /rest/api/3/search
+ * endpoint now answers 410 Gone. An issue GET is read-after-write.
+ */
+async function issueExists(ordinal: number): Promise<boolean | null> {
+  const res = await requestJira(`/rest/api/3/issue/${SEED_PROJECT_KEY}-${ordinal}?fields=summary`, 'GET');
+  if (res.ok) return true;
+  if (res.status === 404) return false;
+  return null;
 }
 
+async function findIssueByOrdinal(ordinal: number): Promise<string | null> {
+  return (await issueExists(ordinal)) ? `${SEED_PROJECT_KEY}-${ordinal}` : null;
+}
+
+/** How many of SHIP-1, SHIP-2, … exist, in a row; -1 if Jira would not say. */
 async function countProjectIssues(): Promise<number> {
-  const res = await requestJira(
-    `/rest/api/3/search?jql=${encodeURIComponent(`project = ${SEED_PROJECT_KEY}`)}&maxResults=0&fields=key`,
-    'GET'
-  );
-  if (!res.ok) return -1;
-  const body = (await res.json()) as { total?: number };
-  return body.total ?? 0;
+  let n = 0;
+  for (let i = 1; i <= seedData.issues.length; i++) {
+    const exists = await issueExists(i);
+    if (exists === null) return -1;
+    if (!exists) break;
+    n = i;
+  }
+  return n;
 }
 
 /**
@@ -152,6 +182,7 @@ export async function createIssues(): Promise<SeedStepResult> {
     }
   }
   let created = 0;
+  let firstFailure = '';
   const remaining = seedData.issues.slice(existing);
   for (const issue of remaining) {
     const res = await requestJira('/rest/api/3/issue', 'POST', {
@@ -170,12 +201,17 @@ export async function createIssues(): Promise<SeedStepResult> {
       },
     });
     if (res.ok) created += 1;
+    else {
+      // Stop at the first failure: issues must keep their SHIP-N order.
+      firstFailure = await why(res);
+      break;
+    }
   }
   if (created < remaining.length) {
     return {
       step: 'issues',
       ok: false,
-      detail: `${existing + created}/${seedData.issues.length} issues present — retry resumes from where it stopped`,
+      detail: `${existing + created}/${seedData.issues.length} issues present${firstFailure ? ` (issue create failed, ${firstFailure})` : ''} — retry resumes from where it stopped`,
     };
   }
   return { step: 'issues', ok: true, detail: `${created} issues created` };
@@ -193,7 +229,7 @@ export async function addDiscussion(): Promise<SeedStepResult> {
   for (const comment of seedData.discussionComments) {
     const res = await requestJira(`/rest/api/3/issue/${key}/comment`, 'POST', { body: adf(comment.text) });
     if (!res.ok) {
-      return { step: 'discussion', ok: false, detail: `comment failed (${res.status})` };
+      return { step: 'discussion', ok: false, detail: `comment failed (${await why(res)})` };
     }
   }
   return { step: 'discussion', ok: true, detail: `${seedData.discussionComments.length} comments on ${key}` };

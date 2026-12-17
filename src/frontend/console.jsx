@@ -27,6 +27,8 @@ import ForgeReconciler, {
   ErrorMessage,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+// The same fixture the seed resolver writes, so the counts below cannot drift from it.
+import seedData from '../store/seed-data.json';
 import { CommitmentCard } from './components/CommitmentCard.jsx';
 import { CommitmentForm } from './components/CommitmentForm.jsx';
 import { UnavailableCard, MicroLabel, Mono } from './components/bits.jsx';
@@ -39,12 +41,18 @@ import { RecordDisclosure } from './components/CommitmentCard.jsx';
  * technicals. The seed flow reports progress per step and a partial failure
  * is itemised, never shown as a complete register.
  */
+const SEED_COUNTS = {
+  issues: seedData.issues.length,
+  comments: seedData.discussionComments.length,
+  decisions: seedData.commitments.length,
+  chains: seedData.commitments.filter((c) => c.status === 'superseded').length,
+};
 const SEED_STEPS = [
   { key: 'project', label: 'Create the SHIP project' },
   { key: 'components', label: 'Create payments and platform components' },
-  { key: 'issues', label: 'Create 20 example issues' },
-  { key: 'discussion', label: 'Write the 15-comment decision thread' },
-  { key: 'commitments', label: 'Write 6 standing decisions (2 supersession chains)' },
+  { key: 'issues', label: `Create ${SEED_COUNTS.issues} example issues` },
+  { key: 'discussion', label: `Write the ${SEED_COUNTS.comments}-comment decision thread` },
+  { key: 'commitments', label: `Write ${SEED_COUNTS.decisions} standing decisions (${SEED_COUNTS.chains} supersession chains)` },
   { key: 'finalize', label: 'Mark the example team ready' },
 ];
 
@@ -220,8 +228,8 @@ const App = () => {
           </Stack>
 
           <Text color="color.text.subtlest" align="center">
-            Loading the example team creates one Jira project (<Mono>SHIP</Mono>), 20 issues and 6
-            standing decisions in your site — including 2 supersession chains. You can remove all of
+            Loading the example team creates one Jira project (<Mono>SHIP</Mono>), {SEED_COUNTS.issues} issues and{' '}
+            {SEED_COUNTS.decisions} standing decisions in your site — including {SEED_COUNTS.chains} supersession chains. You can remove all of
             it with one action afterwards.
           </Text>
 
