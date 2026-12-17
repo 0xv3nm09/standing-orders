@@ -19,11 +19,11 @@
       "n": 2,
       "label": "Check returns a citation, not a bare refusal",
       "status": "block",
-      "detail": "CMT-F89F: \"Payments writes go through the ledger service only.\" — owner amara, effective 2026-06-21",
+      "detail": "CMT-C034: \"Payments writes go through the ledger service only.\" — owner amara, effective 2026-06-21",
       "data": {
         "citing": {
-          "id": "b051cbd8-7c09-458f-b459-7cff4dd9f89f",
-          "displayId": "CMT-F89F",
+          "id": "3b9d942b-db6d-4d56-a1fb-56c9c903c034",
+          "displayId": "CMT-C034",
           "kind": "decision",
           "statement": "Payments writes go through the ledger service only.",
           "owner": "amara",
@@ -49,7 +49,7 @@
         "trace": [
           {
             "step": "context",
-            "detail": "project:SHIP, component:payments @ 2026-12-15"
+            "detail": "project:SHIP, component:payments @ 2026-12-17"
           },
           {
             "step": "index",
@@ -69,11 +69,11 @@
           },
           {
             "step": "binding",
-            "detail": "b051cbd8-7c09-458f-b459-7cff4dd9f89f"
+            "detail": "3b9d942b-db6d-4d56-a1fb-56c9c903c034"
           },
           {
             "step": "citation",
-            "detail": "CMT-F89F (narrowest scope of 1)"
+            "detail": "CMT-C034 (narrowest scope of 1)"
           }
         ]
       }
@@ -83,5 +83,5 @@
     0,
     1
   ],
-  "ranAt": "2026-12-15T05:43:52.954Z"
+  "ranAt": "2026-12-17T13:11:54.935Z"
 }

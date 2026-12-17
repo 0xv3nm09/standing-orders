@@ -46,12 +46,16 @@ These are real and currently true. None is a to-do disguised as a caveat.
    does not judge whether a paraphrased action violates a decision's intent — that is the caller's
    or a human's job. A gate treating `block` as "consult the record first" is using it correctly; a
    gate treating it as "this change is unsafe" is not.
-2. **Scope is selector-based**, over issue keys, projects, components and repo strings. A decision
-   whose real scope is "anything touching money" cannot be expressed except by enumerating
-   selectors.
-3. **Never run on a real Jira site.** Every result in this repo comes from the real engine against
-   a seeded store with the Forge platform calls mocked. The app has not been registered, deployed
-   or installed. This is the gap in [`REPO-SPEC.md`](REPO-SPEC.md) §2.5 G1.
+2. **Scope is selector-based**, over issue keys, projects, components and repo strings, and a
+   decision binds where all of its selectors match. A decision whose real scope is "anything
+   touching money" cannot be expressed except by enumerating selectors. The workflow gate enforces
+   only component- and repository-scoped decisions; project-wide ones are reported, not enforced
+   at transitions.
+3. **Run on one real site, in development.** The benchmark results come from the real engine
+   against a seeded store with the platform calls mocked. Separately, the app is deployed to the
+   development environment of a Forge demo site, and what it did there is in
+   [`evidence/live/`](evidence/live/). There is no production deploy or distribution link yet —
+   [`REPO-SPEC.md`](REPO-SPEC.md) §2.5 G1.
 4. **`kvs.query` is eventually consistent**, so the scope index is read with `kvs.get` (strictly
    consistent) on the check path. The register's listing views use `query` and may lag a write by
    moments.

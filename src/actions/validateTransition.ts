@@ -16,6 +16,7 @@ import { resolveBindingSet, type ResolveDeps } from '../core/resolve';
 import { pickCitation } from '../core/matcher';
 import { selectorsForIssue } from './check-core';
 import * as store from '../store/store';
+import { isNarrowScope } from '../core/selectors';
 
 export interface ValidatorPayload {
   issue?: { key?: string };
@@ -80,9 +81,13 @@ export async function validateTransition(payload: ValidatorPayload): Promise<Val
     };
   }
 
-  if (resolved.binding.length === 0) return { result: true };
+  // The gate refuses only for decisions that name a component or a repo.
+  // Project-wide and site-wide decisions still bind — the panel and an
+  // agent's check report them — but they do not stop a transition.
+  const enforced = resolved.binding.filter((c) => isNarrowScope(c.scope));
+  if (enforced.length === 0) return { result: true };
 
-  const citing = pickCitation(resolved.binding, enforceOn);
+  const citing = pickCitation(enforced, enforceOn);
   if (!citing) return { result: true };
   return {
     result: false,

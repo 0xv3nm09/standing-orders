@@ -42,12 +42,19 @@ function onOrBefore(date: string, onDate: string): boolean {
   return date <= onDate;
 }
 
-function scopeMatches(record: Commitment, ctxSelectors: Set<string>): boolean {
+/**
+ * A decision binds where ALL of its selectors match: [project:SHIP,
+ * component:payments] means payments work in SHIP, not anything in SHIP.
+ * Found live: with any-of matching, "payments writes go through the ledger"
+ * bound a checkout-copy change (SHIP-6) and the workflow gate refused it.
+ * An empty scope is site-wide.
+ */
+export function scopeMatches(record: Commitment, ctxSelectors: Set<string>): boolean {
   if (record.scope.length === 0) return true;
   // Record-side selectors are normalized too — records may predate the
   // current normalization rules, and the matcher must not depend on how the
   // value was typed when it was written.
-  return record.scope.some((s) => {
+  return record.scope.every((s) => {
     const n = normalizeSelector(s);
     return n !== null && ctxSelectors.has(n);
   });

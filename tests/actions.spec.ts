@@ -190,7 +190,7 @@ describe('T-08 — the capture flow writes drafts, nothing else (FR-08, FR-09)',
 
 describe('FR-C1 — the workflow validator fails closed (offline half of T-17)', () => {
   it('a binding commitment refuses the transition and names the decision', async () => {
-    records.set('a', c('a'));
+    records.set('a', c('a', { scope: ['project:SHIP', 'component:payments'] }));
     const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(false);
     expect(response.errorMessage).toContain('CMT-A');
@@ -214,10 +214,29 @@ describe('FR-C1 — the workflow validator fails closed (offline half of T-17)',
   });
 
   it('a corrupted supersession chain still binds, so the refusal stands', async () => {
-    records.set('a', c('a', { superseded_by: 'ghost' }));
+    records.set('a', c('a', { scope: ['project:SHIP', 'component:payments'], superseded_by: 'ghost' }));
     const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(false);
     expect(response.errorMessage).toContain('CMT-A');
+  });
+
+  it('a project-wide decision binds but does not stop a transition (found live: every SHIP issue was refused)', async () => {
+    records.set('a', c('a', { scope: ['project:SHIP'] }));
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
+    expect(response.result).toBe(true);
+  });
+
+  it('the refusal cites the component-scoped decision even when a project-wide one also binds', async () => {
+    records.set('a', c('a', { scope: ['project:SHIP'], statement: 'All new APIs are JSON first.' }));
+    records.set('b', c('b', { scope: ['project:SHIP', 'component:payments'] }));
+    const store = await import('../src/store/store');
+    vi.mocked(store.readScopeIndex).mockImplementation(async (key: string) =>
+      key === 'scope:project:SHIP' ? ['a', 'b'] : key === 'scope:component:payments' ? ['b'] : []
+    );
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
+    expect(response.result).toBe(false);
+    expect(response.errorMessage).toContain('CMT-B');
+    expect(response.errorMessage).not.toContain('JSON first');
   });
 
   it('nothing binding → the transition passes', async () => {

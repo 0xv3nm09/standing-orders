@@ -142,9 +142,10 @@ modules:
   jira:workflowValidator:
     - key: so-validator
       name: Standing Orders validator
-      description: Blocks a transition when a standing commitment still binds this
-        issue. The refusal names the commitment, its owner and its effective
-        date.
+      description: Blocks a transition when a decision scoped to a component or
+        repository still binds this issue. Project-wide decisions show in the
+        panel but do not block. The refusal names the decision, its owner and
+        its effective date.
       function: validateTransition
 
   # ── Teamwork Graph mirror (FR-12, best effort) ───────────────────────────

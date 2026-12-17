@@ -69,6 +69,25 @@ Neither job can produce or change a verdict. The check resolves **scope, not
 meaning** — it returns what binds a context with provenance; judging whether
 a paraphrased action violates a decision is the caller's or a human's job.
 
+## What a scope means
+
+A decision's scope is a list of selectors, and it binds where **all** of them
+match: `[project:SHIP, component:payments]` is payments work in SHIP, not
+anything in SHIP. An empty scope is site-wide. The index stores a record under
+each of its selectors so any one of them finds it; the matcher then requires
+every one ([`selectBinding`](../src/core/matcher.ts)).
+
+Every binding decision makes a check return `block` — *stop and read this
+first*. The workflow gate is narrower: it refuses a transition only for
+decisions that name a component or a repository
+([`isNarrowScope`](../src/core/selectors.ts)). A project-wide decision still
+binds and shows in the panel, but refusing every transition in a project
+because of it would make the gate unusable.
+
+Both rules were set after the first live run (FEEDBACK D15): with any-of
+matching, "payments writes go through the ledger" bound a checkout-copy
+change, and the gate refused every issue in SHIP.
+
 ## Storage layout (Forge KVS)
 
 | Key | Value |

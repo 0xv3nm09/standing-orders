@@ -4,7 +4,7 @@
      Produced by scripts/render_results_md.mjs from eval_results/latest.json.
      Regenerate: npm run bench && npm run render -->
 
-Run `2026-12-15T05:43:52.656Z` · mode `offline/seed-fixture · real engine, mocked store+api` · **all expectations met: yes**
+Run `2026-12-17T13:11:54.654Z` · mode `offline/seed-fixture · real engine, mocked store+api` · **all expectations met: yes**
 
 Expectations are hand-authored in [`eval_cases/cases.json`](../eval_cases/cases.json) and kept apart from the results: no script writes to `eval_cases/`, so every `expected` below was set by hand, not fitted to the `got` beside it. The raw bundle is [`eval_results/latest.json`](../eval_results/latest.json); the per-case receipts are in [`evidence/`](../evidence/).
 

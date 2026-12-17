@@ -26,6 +26,7 @@ export const ISSUE_CONTEXT: Record<string, string[]> = {
   'SHIP-4': ['project:SHIP', 'component:payments'],
   'SHIP-7': ['project:SHIP', 'component:payments'],
   'SHIP-12': ['project:SHIP'],
+  'SHIP-6': ['project:SHIP'],
 };
 
 import seedFixture from '@repo/src/store/seed-data.json';

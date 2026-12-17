@@ -82,3 +82,18 @@ export function matchSpecificity(record: Commitment, ctxSelectors: Selector[]): 
   }
   return best;
 }
+
+/**
+ * Does this decision name something narrower than a whole project or space —
+ * a component or a repository? The workflow gate enforces only these. A
+ * project-wide or site-wide decision still binds and still blocks an agent's
+ * check (stop and read it), but refusing every transition in a project
+ * because of it makes the gate unusable (found live: every SHIP issue was
+ * refused). Pure.
+ */
+export function isNarrowScope(scope: Selector[]): boolean {
+  return scope.some((s) => {
+    const p = parseSelector(s);
+    return p !== null && (p.type === 'component' || p.type === 'repo');
+  });
+}

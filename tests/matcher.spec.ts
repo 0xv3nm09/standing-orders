@@ -293,3 +293,39 @@ describe('supersession chains — T-18, FR-14', () => {
     expect(result.unresolved).toBe(true);
   });
 });
+
+describe('scope binds where ALL its selectors match (found live)', () => {
+  const rec = (scope: string[]) =>
+    ({
+      id: 'r', kind: 'decision', statement: 's', scope, status: 'active', owner: 'o',
+      effective_from: '2026-01-01', superseded_by: null, supersedes: null, evidence: [], serves_goal: null,
+      created_by: 'o', created_at: '2026-01-01T00:00:00Z', confirmed_by: 'o', confirmed_at: '2026-01-01T00:00:00Z',
+    }) as Commitment;
+  const on = '2026-12-17';
+
+  it('a payments-scoped decision binds payments work in SHIP', () => {
+    const r = selectBinding([rec(['project:SHIP', 'component:payments'])], { selectors: ['project:SHIP', 'component:payments'], onDate: on });
+    expect(r.binding).toHaveLength(1);
+  });
+
+  it('…and does not bind a SHIP issue outside payments (a checkout-copy change)', () => {
+    const r = selectBinding([rec(['project:SHIP', 'component:payments'])], { selectors: ['project:SHIP'], onDate: on });
+    expect(r.binding).toHaveLength(0);
+  });
+
+  it('a project-wide decision still binds every issue in the project; site-wide binds everywhere', () => {
+    expect(selectBinding([rec(['project:SHIP'])], { selectors: ['project:SHIP'], onDate: on }).binding).toHaveLength(1);
+    expect(selectBinding([rec([])], { selectors: ['project:OPS'], onDate: on }).binding).toHaveLength(1);
+  });
+});
+
+describe('isNarrowScope — what the workflow gate enforces', () => {
+  it('component and repo scopes are narrow; project, space and site-wide are not', async () => {
+    const { isNarrowScope } = await import('../src/core/selectors');
+    expect(isNarrowScope(['project:SHIP', 'component:payments'])).toBe(true);
+    expect(isNarrowScope(['repo:ship-api'])).toBe(true);
+    expect(isNarrowScope(['project:SHIP'])).toBe(false);
+    expect(isNarrowScope(['space:ENG'])).toBe(false);
+    expect(isNarrowScope([])).toBe(false);
+  });
+});

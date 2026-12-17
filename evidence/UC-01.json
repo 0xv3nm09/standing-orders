@@ -9,7 +9,7 @@
       "n": 1,
       "label": "Model proposes a draft",
       "status": "info",
-      "detail": "created 5a12 with status=draft, confirmed_by=null",
+      "detail": "created 8c3b with status=draft, confirmed_by=null",
       "data": {
         "status": "draft",
         "confirmed_by": null
@@ -48,5 +48,5 @@
     0,
     1
   ],
-  "ranAt": "2026-12-15T05:43:52.954Z"
+  "ranAt": "2026-12-17T13:11:54.935Z"
 }
