@@ -125,6 +125,7 @@ const App = () => {
   const [useCaseRunning, setUseCaseRunning] = useState(false);
   const [useCaseLoaded, setUseCaseLoaded] = useState(false);
   const [receiptOpenFor, setReceiptOpenFor] = useState(null);
+  const [overlapTarget, setOverlapTarget] = useState(null);
   const toggleReceipt = (key) => setReceiptOpenFor(receiptOpenFor === key ? null : key);
 
   const reload = async () => {
@@ -345,7 +346,8 @@ const App = () => {
 
   // WP-5: 'Supersede instead' from the overlap warning — the form switches to
   // the fail-closed supersede path with the old record pre-filled.
-  const [overlapTarget, setOverlapTarget] = useState(null);
+  // (overlapTarget is declared with the other state above: a hook below an
+  // early return crashed the register the first time it rendered.)
   const startSupersedeFromOverlap = (citation) => {
     setCreating(false);
     setOverlapTarget(citation);

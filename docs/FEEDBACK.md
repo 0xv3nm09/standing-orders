@@ -110,7 +110,7 @@ The F2/F3 pair is the reason this repo has a benchmark at all: a passing test su
 asserting the wrong thing, and the only way to stop that recurring was to write the expectations
 down by hand, keep them apart from the results, and have CI compare them.
 
-D4–D6 are D3's lesson again, one layer further out. All 174 tests, the
+D4–D6 are D3's lesson again, one layer further out. All 175 tests, the
 typechecker, the manifest schema and a headless run of every web page passed
 while the real app could not draw a single screen. The defects lived in the two
 places nothing local exercised: Forge's own bundler, and the UI Kit files that

@@ -107,6 +107,46 @@ describe('manifest wiring — the frontend can actually reach the backend', () =
     expect(missing).toEqual([]);
   });
 
+  // React error #310 blanked the console the first time the register rendered
+  // after seeding: a useState sat below the early returns for 'loading' and
+  // 'needs seed', so the hook count changed between renders. React's rules of
+  // hooks, checked statically: in a component body, no hook after the first
+  // body-level return.
+  it('no component calls a hook after an early return (React error #310)', () => {
+    const offenders: string[] = [];
+    for (const f of frontendPaths.filter((p) => p.endsWith('.jsx'))) {
+      const lines = readFileSync(f, 'utf8').split('\n');
+      let inBody = false;
+      let firstReturn = 0;
+      lines.forEach((l, idx) => {
+        const n = idx + 1;
+        if (/^(export\s+)?(const|function)\s+[A-Z]\w*\b.*(=>\s*\{|\)\s*\{)\s*$/.test(l)) {
+          inBody = true;
+          firstReturn = 0;
+          return;
+        }
+        if (inBody && /^\}/.test(l)) {
+          inBody = false;
+          return;
+        }
+        if (!inBody) return;
+        if (!firstReturn && /^  (if \(.*\)\s*)?return\b/.test(l)) firstReturn = n;
+        if (!firstReturn && /^  if \(.*\) \{\s*$/.test(l)) {
+          for (let j = idx + 1; j < lines.length && !/^  \}/.test(lines[j]!); j++) {
+            if (/^    return\b/.test(lines[j]!)) {
+              firstReturn = n;
+              break;
+            }
+          }
+        }
+        if (firstReturn && /^  .*\buse[A-Z]\w*\(/.test(l) && !l.trim().startsWith('//')) {
+          offenders.push(`${f.slice(ROOT.length + 1)}:${n} (first return at ${firstReturn})`);
+        }
+      });
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('the resolver handler is exported and points at the resolver module', () => {
     expect(exported).toContain('resolver');
     expect(indexTs).toMatch(/export\s*\{\s*default as resolver\s*\}\s*from\s*'\.\/frontend\/resolver'/);
