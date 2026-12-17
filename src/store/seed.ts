@@ -276,19 +276,80 @@ export async function writeCommitments(
   return { step: 'commitments', ok: true, detail: `${seedData.commitments.length} commitments written` };
 }
 
+/**
+ * Every record that belongs to the example team: the seven seeded decisions,
+ * anything chained to them by supersession (an override of CMT-0007), and
+ * anything whose evidence is a SHIP issue (a draft the agent proposed from
+ * SHIP-5). Pure — exported for tests.
+ *
+ * Found live: removal deleted only the seven seeded ids, so an override
+ * stayed active beside the CMT-0007 it had replaced once the seed was
+ * reloaded, and the agent's draft outlived the project it came from.
+ */
+export function exampleRecordIds(all: Commitment[]): string[] {
+  const ids = new Set(seedData.commitments.map((c) => c.id));
+  const fromExampleIssue = (e: string) =>
+    new RegExp(`(/browse/|^jira-issue:)${SEED_PROJECT_KEY}-\\d+$`).test(e);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const c of all) {
+      if (ids.has(c.id)) continue;
+      const chained = (c.supersedes && ids.has(c.supersedes)) || (c.superseded_by && ids.has(c.superseded_by));
+      if (chained || (c.evidence ?? []).some(fromExampleIssue)) {
+        ids.add(c.id);
+        grew = true;
+      }
+    }
+  }
+  return [...ids];
+}
+
+/** Delete the example team's decisions and rebuild every scope index they touched. */
+async function deleteExampleDecisions(): Promise<number> {
+  const all = await store.listAllCommitments();
+  const ids = new Set(exampleRecordIds(all));
+  const doomed = all.filter((c) => ids.has(c.id));
+  // Seeded ids that are not in the listing (eventual consistency) still go.
+  for (const id of ids) await store.deleteCommitment(id).catch(() => undefined);
+  const indexKeys = new Set<string>();
+  for (const c of doomed) for (const k of store.indexKeysForScope(c.scope)) indexKeys.add(k);
+  for (const c of seedData.commitments) for (const k of store.indexKeysForScope(c.scope)) indexKeys.add(k);
+  const remaining = all.filter((c) => !ids.has(c.id));
+  for (const key of indexKeys) {
+    const keep = remaining
+      .filter((r) => store.indexKeysForScope(r.scope).includes(key))
+      .map((r) => r.id);
+    await store.setScopeIndex(key, keep).catch(() => undefined);
+  }
+  return ids.size;
+}
+
+/**
+ * Put the example decisions back exactly as seeded — overrides, drafts and
+ * supersessions made since are removed — and keep the Jira project and its
+ * issues. What a demo needs before filming. Audited.
+ */
+export async function resetExampleDecisions(
+  actor: string,
+  ownerAccountId: string,
+  siteBaseUrl?: string
+): Promise<SeedStepResult> {
+  const removed = await deleteExampleDecisions();
+  await audit('unseed', actor || APP_ACTOR, undefined, { project: SEED_PROJECT_KEY, reset: true, removed });
+  const written = await writeCommitments(ownerAccountId, siteBaseUrl);
+  if (!written.ok) return written;
+  await store.setSeeded(true);
+  return {
+    step: 'reset',
+    ok: true,
+    detail: `example decisions reset — ${removed} removed, ${seedData.commitments.length} written; the SHIP project is unchanged`,
+  };
+}
+
 export async function removeSeedData(actor: string = APP_ACTOR): Promise<SeedStepResult> {
   // Commitments and indexes first — the register must never half-render.
-  const ids = seedData.commitments.map((c) => c.id);
-  for (const id of ids) {
-    await store.deleteCommitment(id).catch(() => undefined);
-  }
-  const selectors = new Set<string>();
-  for (const c of seedData.commitments) for (const s of c.scope) selectors.add(s);
-  const remaining = await store.listAllCommitments().catch(() => [] as Commitment[]);
-  for (const selector of selectors) {
-    const keep = remaining.filter((r) => r.scope.includes(selector)).map((r) => r.id);
-    await store.setScopeIndex(`scope:${selector}`, keep).catch(() => undefined);
-  }
+  await deleteExampleDecisions().catch(() => undefined);
   await store.setSeeded(false);
   await audit('unseed', actor || APP_ACTOR, undefined, { project: SEED_PROJECT_KEY });
 

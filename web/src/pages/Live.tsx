@@ -169,6 +169,7 @@ const FOUND = [
   ['An agent that could not call its own action', 'no action declared its inputs, so Rovo had nowhere to put the issue key and the Decision Recorder looped on its confirmation.'],
   ['A mirror the graph had been refusing', 'the graph requires a document category the SDK marks optional; every push had failed, which only showed once the answer was read.'],
   ['Actions that never knew who called them', 'Forge passes the caller as principal.accountId; the actions read accountId, so agent checks failed closed and proposals could not be saved.'],
+  ['A demo that could not be reset', 'removing the example data left the override and the agent\u2019s draft behind, so a reload would have put CMT-0007 back beside the override that replaced it.'],
 ];
 
 export function LivePage() {
@@ -294,7 +295,7 @@ export function LivePage() {
 
       <section className="card p-5">
         <div className="mb-1 text-[15px] font-semibold">What going live found</div>
-        <p className="mb-3 text-[13.5px] text-muted">Fourteen defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
+        <p className="mb-3 text-[13.5px] text-muted">Fifteen defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
         <ol className="space-y-2">
           {FOUND.map(([t, d], i) => (
             <li key={t} className="flex gap-3 text-[13.5px]">

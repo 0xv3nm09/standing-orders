@@ -17,7 +17,7 @@ start there. The second deploys into a real Jira site and is what a judge will u
 ```bash
 git clone <this-repo> && cd standing-orders
 npm install
-make check        # typecheck · 207 tests · manifest schema · links · counts · contrast
+make check        # typecheck · 212 tests · manifest schema · links · counts · contrast
 make dev          # the interface, hot reload → http://localhost:4321
 ```
 

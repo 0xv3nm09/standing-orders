@@ -503,6 +503,17 @@ resolver.define('setAdvisory', async ({ payload, context }) => {
 
 // ── Seeding (FR-01) — one step per invoke so progress is real ─────────────
 
+// Reset the example decisions to their seeded state; the Jira project stays.
+resolver.define('resetExampleDecisions', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const siteUrl = String(payload?.siteUrl ?? ctx.siteUrl ?? '');
+  try {
+    return await seed.resetExampleDecisions(actor(ctx), actor(ctx), siteUrl);
+  } catch (e) {
+    return { step: 'reset', ok: false, detail: String(e) };
+  }
+});
+
 resolver.define('seedStep', async ({ payload, context }) => {
   const ctx = context as unknown as RequestContext;
   const step = String(payload?.step ?? '');

@@ -294,6 +294,23 @@ const App = () => {
     }
   };
 
+  // Reload keeps the SHIP project and its issues and puts the decisions back
+  // as seeded — overrides and drafts made since are removed.
+  const [resetting, setResetting] = useState(false);
+  const [resetResult, setResetResult] = useState(null);
+  const resetExample = async () => {
+    setResetting(true);
+    setResetResult(null);
+    try {
+      setResetResult(await invoke('resetExampleDecisions', { siteUrl }));
+      await reload();
+    } catch (e) {
+      setResetResult({ ok: false, detail: String(e) });
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const removeSeed = async () => {
     setRemoving(true);
     try {
@@ -1105,10 +1122,26 @@ const App = () => {
                 <LoadingButton appearance="subtle" isLoading={removing} onClick={removeSeed}>
                   Remove example data
                 </LoadingButton>
-                <LoadingButton appearance="subtle" isLoading={seeding} onClick={runSeed}>
-                  Reload example data
+                <LoadingButton
+                  appearance="subtle"
+                  isLoading={seeding || resetting}
+                  onClick={data.seeded ? resetExample : runSeed}
+                >
+                  {data.seeded ? 'Reset example decisions' : 'Reload example data'}
                 </LoadingButton>
               </Inline>
+              {data.seeded ? (
+                <Text size="small" color="color.text.subtlest">
+                  Reset puts the seven example decisions back as seeded and removes overrides and
+                  drafts made on SHIP since. The SHIP project and its issues stay. Remove also
+                  deletes the SHIP project.
+                </Text>
+              ) : null}
+              {resetResult ? (
+                <SectionMessage appearance={resetResult.ok ? 'success' : 'error'}>
+                  {resetResult.detail}
+                </SectionMessage>
+              ) : null}
             </Stack>
           </Stack>
         </TabPanel>

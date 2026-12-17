@@ -29,7 +29,7 @@ flowchart LR
   end
 
   subgraph Z1["Zone 1 · Resolver seam (trusted, our code)"]
-    RES["src/frontend/resolver.ts<br/>21 resolvers · actor(ctx) from Forge context"]
+    RES["src/frontend/resolver.ts<br/>22 resolvers · actor(ctx) from Forge context"]
     ACT["src/actions/check-core.ts<br/>runCheck · toReceipt"]
   end
 

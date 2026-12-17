@@ -126,7 +126,7 @@ allow                   1  ██
 
 ```bash
 npm ci         # the exact lockfile CI installs
-make check     # typecheck · 207 tests · manifest schema · links · counts · contrast
+make check     # typecheck · 212 tests · manifest schema · links · counts · contrast
 make dev       # the interface, hot reload → http://localhost:4321
 ```
 
@@ -246,8 +246,8 @@ removal. Full procedure and troubleshooting in [docs/RUN-GUIDE.md](docs/RUN-GUID
 │   ├── assist/               the only @forge/llm importer — drafts and explanations
 │   ├── connector/            Teamwork Graph mirror
 │   ├── agent/                the Rovo agent prompt and icon
-│   └── frontend/             UI Kit surfaces and the 21 resolvers
-├── tests/                    18 suites, 207 tests — incl. architecture and wiring guards
+│   └── frontend/             UI Kit surfaces and the 22 resolvers
+├── tests/                    19 suites, 212 tests — incl. architecture and wiring guards
 ├── eval_cases/cases.json     expectations, hand-authored and committed before any run
 ├── eval_results/latest.json  the machine artifact every document is rendered from
 ├── evidence/                 one replayable receipt per case
