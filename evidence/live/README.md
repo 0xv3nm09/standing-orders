@@ -15,6 +15,8 @@ needs no code change.
 A proof bundle carries no account ids (people appear as `person`) and no statement the person
 exporting it could not see in the console.
 
+| `bundle-2026-12-17T09-56-55-927Z.json` | The first proof bundle, exported from the console's Audit tab on 4.3.0 and imported with `make live-import`, unedited. Eight decisions (two chains, the override CMT-0CAD that replaced CMT-0007, the scheduled site-wide CMT-0013) and the six audit events behind them: the seed, the first block on SHIP-4, the override with its reason, the block that then cited the override, and a mirror sync that was skipped because the connector had no connection yet. Captured from the app's own response; its checksum matched the copy shown in the console. |
+
 ## How to verify independently
 
 1. Install the app and load the example team (`docs/RUN-GUIDE.md` Path B).

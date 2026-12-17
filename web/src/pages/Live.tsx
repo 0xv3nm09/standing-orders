@@ -15,8 +15,10 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'Issue panel check on SHIP-4', how: 'BLOCK, citing CMT-0007 with owner, date and evidence. Receipt below.' },
   { done: true, what: 'Override on the record', how: 'An empty reason is refused; with a reason, a new decision replaced CMT-0007 and the next check cites it.' },
   { done: true, what: 'Register console and audit log after seeding', how: 'Register, live refresh, demo path and the audit log (seed, block, supersede, override) all render on the site.' },
-  { done: false, what: 'Proof bundle export', how: 'First click failed on a store page limit (defect 8 below); fix written, deploy pending.' },
-  { done: false, what: 'Rovo agent, MCP tool, workflow gate, graph mirror', how: 'Not yet exercised on the live site.' },
+  { done: true, what: 'Proof bundle export', how: 'First click failed on a store page limit (defect 8 below). Fixed in 4.3.0; the bundle below is the first export, unedited.' },
+  { done: true, what: 'A future decision reads Scheduled', how: 'CMT-0013 (in force from 2027-07-01) is labelled Scheduled — not binding yet, and counted apart (defect 9).' },
+  { done: false, what: 'Graph mirror', how: 'Sync ran and was skipped: the connector needs a one-time connection in Atlassian Administration → Connectors. Logged in the bundle below.' },
+  { done: false, what: 'Rovo agent, MCP tool, workflow gate', how: 'Not yet exercised on the live site.' },
 ];
 
 const ACTION: Record<string, string> = {
@@ -40,7 +42,10 @@ function Link({ href, children }: { href: string; children: React.ReactNode }) {
 
 /** One proof bundle: the site's register and audit log as exported, with its real links. */
 function BundleView({ id, b }: { id: string; b: ProofBundle }) {
-  const active = b.register.filter((r) => r.status === 'active');
+  // In force on the day of the export — a decision whose date is still ahead is scheduled, not binding.
+  const day = b.exportedAt.slice(0, 10);
+  const scheduled = (r: ProofBundle['register'][number]) => r.status === 'active' && r.effective_from.slice(0, 10) > day;
+  const active = b.register.filter((r) => r.status === 'active' && !scheduled(r));
   const blocks = b.audit.filter((a) => a.action === 'block').length;
   const overrides = b.audit.filter((a) => a.action === 'override').length;
   return (
@@ -59,7 +64,7 @@ function BundleView({ id, b }: { id: string; b: ProofBundle }) {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ['Decisions on record', b.register.length],
-          ['In force', active.length],
+          ['In force on export day', active.length],
           ['Blocks logged', blocks],
           ['Overrides logged', overrides],
         ].map(([k, v]) => (
@@ -80,15 +85,15 @@ function BundleView({ id, b }: { id: string; b: ProofBundle }) {
             <tbody>
               {b.register.map((r) => (
                 <tr key={r.displayId} className="border-t border-edge/70 align-top">
-                  <td className="px-3 py-2 font-mono text-[12px]">{r.displayId}</td>
+                  <td className="whitespace-nowrap px-3 py-2 font-mono text-[12px]">{r.displayId}</td>
                   <td className="px-3 py-2">
-                    {r.status}
+                    {scheduled(r) ? <>scheduled<div className="text-[12px] text-faint">from {r.effective_from}</div></> : r.status}
                     {r.supersededBy ? <div className="text-[12px] text-faint">by {r.supersededBy}</div> : null}
                   </td>
                   <td className="px-3 py-2">{r.statement}</td>
                   <td className="px-3 py-2">{r.scope.length ? r.scope.map((s) => <code key={s} className="chip mr-1">{s}</code>) : <span className="text-faint">site-wide</span>}</td>
                   <td className="px-3 py-2">
-                    {r.evidence.map((e) => (isUrl(e) ? <div key={e}><Link href={e}>{shortLink(e)}</Link></div> : <div key={e}>{e}</div>))}
+                    {r.evidence.map((e) => (isUrl(e) ? <div key={e} className="whitespace-nowrap"><Link href={e}>{shortLink(e)}</Link></div> : <div key={e}>{e}</div>))}
                   </td>
                 </tr>
               ))}
@@ -117,6 +122,7 @@ function BundleView({ id, b }: { id: string; b: ProofBundle }) {
                   {typeof d.supersededBy === 'string' ? <span className="text-muted"> → {d.supersededBy}</span> : null}
                   {Array.isArray(d.binding) && d.binding.length ? <span className="text-muted"> · bound by {(d.binding as string[]).join(', ')}</span> : null}
                   {typeof d.reason === 'string' ? <div className="text-[13px] text-muted">Reason on record: {d.reason}</div> : null}
+                  {typeof d.skipped === 'string' ? <span className="text-muted"> — skipped: {d.skipped}</span> : null}
                   {a.statement && a.action !== 'block' ? <div className="text-[13px] text-muted">{a.statement}</div> : null}
                 </li>
               );
@@ -127,7 +133,8 @@ function BundleView({ id, b }: { id: string; b: ProofBundle }) {
 
       {b.mirror ? (
         <p className="text-[13px] text-muted">
-          Graph mirror: last sync {b.mirror.ts} — {b.mirror.ok ? `${b.mirror.pushed ?? 0} pushed, ${b.mirror.deleted ?? 0} removed` : b.mirror.error ?? b.mirror.skipped ?? 'failed'}.
+          Graph mirror: last sync {b.mirror.ts} —{' '}
+          {b.mirror.skipped ? `skipped: ${b.mirror.skipped}` : b.mirror.ok ? `${b.mirror.pushed ?? 0} pushed, ${b.mirror.deleted ?? 0} removed` : b.mirror.error ?? 'failed'}.
         </p>
       ) : null}
 
