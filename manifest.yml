@@ -15,6 +15,9 @@ permissions:
     # Seed (FR-01) creates the example project and components, and removes
     # them on unseed.
     - manage:jira-configuration
+    # Seed: creating the payments and platform components (POST /rest/api/3/component)
+    # and removing the SHIP project on unseed need project administration.
+    - manage:jira-project
     - read:confluence-content.summary
     # FR-13 space:KEY selectors: the permission probe reads /wiki/api/v2/spaces
     - read:space:confluence

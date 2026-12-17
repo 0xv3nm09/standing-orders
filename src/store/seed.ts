@@ -114,7 +114,7 @@ export async function ensureComponents(): Promise<SeedStepResult> {
         description: `Seed component for ${name}`,
       });
       if (!res.ok) {
-        return { step: 'components', ok: false, detail: `component "${name}" failed (${res.status})` };
+        return { step: 'components', ok: false, detail: `component "${name}" failed (${await why(res)})` };
       }
     }
   }
