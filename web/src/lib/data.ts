@@ -31,6 +31,36 @@ export const PACKS: Record<string, Pack> = Object.fromEntries(
   })
 );
 
+/** A receipt captured from the deployed app on a real Jira site (evidence/live/). */
+export interface LiveReceipt {
+  schema: string; checkedAt: string; verdict: string; advisory: boolean;
+  citing?: { displayId: string; statement: string; effective_from: string; scope: string[]; evidence: string[] };
+  binding: { displayId: string }[]; unresolved: unknown[];
+  trace: { step: string; detail: string }[];
+}
+const liveModules = import.meta.glob('@repo/evidence/live/*.json', { eager: true, import: 'default' });
+export const LIVE: { id: string; receipt: LiveReceipt }[] = Object.entries(liveModules)
+  .map(([path, mod]) => ({ id: path.split('/').pop()!.replace(/\.json$/, ''), receipt: mod as LiveReceipt }))
+  .sort((a, b) => b.receipt.checkedAt.localeCompare(a.receipt.checkedAt));
+
+/**
+ * Does a live receipt agree with the recorded benchmark case for the same
+ * context? Compared field by field — verdict, citation, the binding set, and
+ * every trace step's name — so the page states only what the two files show.
+ * Ids, dates, owners and site URLs are expected to differ and are not compared.
+ */
+export function compareLive(live: LiveReceipt, recordedPackId: string) {
+  const rec = (PACKS[recordedPackId] as unknown as { receipt?: LiveReceipt } | undefined)?.receipt;
+  if (!rec) return null;
+  const ids = (r: LiveReceipt) => r.binding.map((b) => b.displayId).sort().join(',');
+  return [
+    { what: 'Verdict', live: live.verdict, recorded: rec.verdict },
+    { what: 'Citation', live: live.citing?.displayId ?? '—', recorded: rec.citing?.displayId ?? '—' },
+    { what: 'Binding set', live: ids(live), recorded: ids(rec) },
+    { what: 'Trace steps', live: live.trace.map((t) => t.step).join(' → '), recorded: rec.trace.map((t) => t.step).join(' → ') },
+  ].map((r) => ({ ...r, same: r.live === r.recorded }));
+}
+
 export const FACTS = {
   falseAllows: Number(MATCHER.metrics.false_allows),
   expectations: String(MATCHER.metrics.verdict_match),

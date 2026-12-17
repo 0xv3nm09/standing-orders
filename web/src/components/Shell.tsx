@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Home, PanelRight, Library, FlaskConical, TerminalSquare, Bot, GitPullRequestClosed,
+  Home, PanelRight, Library, FlaskConical, Radio, TerminalSquare, Bot, GitPullRequestClosed,
   Network, ListChecks, Layers, Github, Menu, X, ShieldCheck,
 } from 'lucide-react';
 import { FACTS, MISSING_PACKS } from '../lib/data';
 
-export type Page = 'home' | 'panel' | 'register' | 'evidence' | 'mcp' | 'rovo' | 'validator' | 'how' | 'usecases' | 'stack';
+export type Page = 'home' | 'panel' | 'register' | 'evidence' | 'live' | 'mcp' | 'rovo' | 'validator' | 'how' | 'usecases' | 'stack';
 
 export const PAGES: { group: string; items: { id: Page; label: string; icon: ReactNode; title: string }[] }[] = [
   { group: 'Core', items: [
@@ -13,6 +13,7 @@ export const PAGES: { group: string; items: { id: Page; label: string; icon: Rea
     { id: 'panel', label: 'Issue panel', icon: <PanelRight size={16} />, title: 'Issue panel · SHIP-4' },
     { id: 'register', label: 'Register', icon: <Library size={16} />, title: 'Register console' },
     { id: 'evidence', label: 'Recorded evidence', icon: <FlaskConical size={16} />, title: 'Recorded evidence' },
+    { id: 'live', label: 'Live on Jira', icon: <Radio size={16} />, title: 'Live on Jira' },
   ] },
   { group: 'Agent surfaces', items: [
     { id: 'mcp', label: 'MCP check', icon: <TerminalSquare size={16} />, title: 'check_commitment · MCP' },

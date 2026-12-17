@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import {
   ArrowRight, BookOpenCheck, Bot, Check, FileStack, GitBranch, GitPullRequestClosed, History,
   KeyRound, Layers, Library, LockKeyhole, PanelRight, Receipt, ScrollText, ShieldCheck,
-  ShieldOff, TerminalSquare, ToggleLeft, Users, Workflow, Network, Scale, Quote,
+  ShieldOff, TerminalSquare, ToggleLeft, Users, Workflow, Network, Scale, Quote, Radio,
 } from 'lucide-react';
 import type { Page } from '../components/Shell';
 import { REPO_URL } from '../components/Shell';
 import { SectionHead, Verdict, Stat, personName } from '../components/ui';
-import { FACTS, LIFECYCLE, MATCHER, PACKS, SURVEY_SOURCE } from '../lib/data';
+import { FACTS, LIFECYCLE, LIVE, MATCHER, PACKS, SURVEY_SOURCE, compareLive } from '../lib/data';
 import { ISSUE_CONTEXT, cmt, runCheck } from '../lib/engine';
 import { useStore } from '../lib/store';
 
@@ -118,6 +118,29 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
         <Stat icon={<GitBranch size={15} className="text-accent" />} label="Corrupt chains held" value={FACTS.corrupt} />
         <Stat icon={<BookOpenCheck size={15} className="text-accent" />} label="Expectations met" value={FACTS.expectations} />
       </section>
+
+      {/* ── LIVE ON JIRA ─────────────────────────────────────────────────── */}
+      {LIVE[0] ? (() => {
+        const first = LIVE[LIVE.length - 1]!.receipt;
+        const cmp = compareLive(first, 'blocked-by-june-decision');
+        const same = cmp ? cmp.every((r) => r.same) : false;
+        return (
+          <section className="-mt-12 card flex flex-wrap items-center justify-between gap-4 p-5" aria-label="Live on Jira">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-info-tint text-info-fg"><Radio size={18} /></span>
+              <div>
+                <div className="text-[15px] font-semibold">Running on a real Jira site</div>
+                <div className="mt-0.5 text-[13.5px] text-muted">
+                  First live check {first.checkedAt.slice(0, 10)}: <b className="text-ink">{first.verdict.toUpperCase()}</b>, citing{' '}
+                  <code className="chip">{first.citing?.displayId}</code>
+                  {cmp ? (same ? ' — same verdict, citation, binding set and trace as the recorded case.' : ' — differs from the recorded case; see the comparison.') : '.'}
+                </div>
+              </div>
+            </div>
+            <button className="btn-ghost btn-sm" onClick={() => go('live')}>See the live run <ArrowRight size={14} /></button>
+          </section>
+        );
+      })() : null}
 
       {/* ── THE PROBLEM ──────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-xl2 bg-night p-8 text-white sm:p-12" id="problem" aria-label="The problem">
