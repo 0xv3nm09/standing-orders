@@ -27,6 +27,14 @@ case "${1:-deploy}" in
     afc lint 2>&1 | tee -a "$log" || exit 1
     step "deploy (development)"
     afc deploy -e development 2>&1 | tee -a "$log" || exit 1
+    # A deploy updates an installed development app in place; installing again
+    # only asks two questions and reports "already installed". Skip it then.
+    installed=$(afc install list -e development 2>/dev/null)
+    if [[ -n "$SITE" && "$installed" == *"${SITE#https://}"* ]] || [[ -z "$SITE" && "$installed" == *[Jj]ira* ]]; then
+      step "already installed — the deploy has updated it in place"
+      step "done — log saved to $log"
+      exit 0
+    fi
     step "install on Jira"
     if [[ -n "$SITE" ]]; then
       afc install --site "$SITE" --product jira -e development 2>&1 | tee -a "$log"
