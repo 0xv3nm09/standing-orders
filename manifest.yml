@@ -3,7 +3,7 @@
 # app.id is assigned by `forge register` (it rewrites this file). Deploy fails
 # with the placeholder below until you register, which is expected.
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/7a522f7c-1cb6-4631-ad4c-769e1d322a86
   runtime:
     name: nodejs24.x
 
@@ -46,23 +46,28 @@ modules:
       name: Check standing commitments
       function: checkCommitment
       actionVerb: GET
-      description: Returns the commitments binding a given Jira issue, project, component or selector context, with a deterministic allow/block verdict and full provenance.
+      description: Returns the commitments binding a given Jira issue, project,
+        component or selector context, with a deterministic allow/block verdict
+        and full provenance.
     - key: propose-commitment
       name: Propose a decision from a discussion
       function: proposeCommitment
       actionVerb: CREATE
-      description: Reads an issue discussion and proposes a draft commitment. Drafts never bind; a human must confirm.
+      description: Reads an issue discussion and proposes a draft commitment. Drafts
+        never bind; a human must confirm.
     - key: record-override
       name: Record an override
       function: recordOverride
       actionVerb: UPDATE
-      description: Overrides a block on the record — requires a reason and creates a new commitment superseding the blocker. Never silent.
+      description: Overrides a block on the record — requires a reason and creates a
+        new commitment superseding the blocker. Never silent.
 
   # ── Agent + MCP exposure ─────────────────────────────────────────────────
   rovo:agent:
     - key: so-capture-agent
       name: Decision Recorder
-      description: Drafts a decision record from a Jira discussion for a human to confirm. It can also check what a team has committed to.
+      description: Drafts a decision record from a Jira discussion for a human to
+        confirm. It can also check what a team has committed to.
       icon: resource:so-agent-assets;icon.svg
       prompt: resource:so-agent-assets;capture-prompt.md
       conversationStarters:
@@ -84,13 +89,15 @@ modules:
         # decision (FR-09, FR-11). The action exists; the MCP surface
         # withholds it — enforced by tests/architecture.spec.ts.
 
-  # ── Enforcement (FR-C1, function form — docs-confirmed; expression form
-  #    cannot read app storage). An admin adds it to a transition in Jira
-  #    workflow advanced configuration. ─────────────────────────────────────
+        # ── Enforcement (FR-C1, function form — docs-confirmed; expression form
+        #    cannot read app storage). An admin adds it to a transition in Jira
+        #    workflow advanced configuration. ─────────────────────────────────────
   jira:workflowValidator:
     - key: so-validator
       name: Standing Orders validator
-      description: Blocks a transition when a standing commitment still binds this issue. The refusal names the commitment, its owner and its effective date.
+      description: Blocks a transition when a standing commitment still binds this
+        issue. The refusal names the commitment, its owner and its effective
+        date.
       function: validateTransition
 
   # ── Teamwork Graph mirror (FR-12, best effort) ───────────────────────────
