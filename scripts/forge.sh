@@ -24,9 +24,17 @@ case "${1:-deploy}" in
     step "who is logged in"
     afc whoami 2>&1 | tee -a "$log" || { print "Not logged in. Run: make forge-login" | tee -a "$log"; exit 1; }
     step "lint the manifest"
-    afc lint 2>&1 | tee -a "$log" || exit 1
-    step "deploy (development)"
-    afc deploy -e development 2>&1 | tee -a "$log" || exit 1
+    lintout=$(afc lint 2>&1); print -r -- "$lintout" | tee -a "$log"
+    # Errors stop here. An "approval" is not an error: adding a scope makes the
+    # next version a major one, which Forge asks you to acknowledge — running
+    # this deploy is that acknowledgement, so it is passed through explicitly.
+    if print -r -- "$lintout" | grep -qE '[0-9]+ errors?' && ! print -r -- "$lintout" | grep -qE '\(0 errors'; then
+      exit 1
+    fi
+    approve=()
+    print -r -- "$lintout" | grep -q MAJOR_VERSION_RULE && approve=(--approve MAJOR_VERSION_RULE)
+    step "deploy (development)${approve:+ — approving the major version from the new scope}"
+    afc deploy -e development "${approve[@]}" 2>&1 | tee -a "$log" || exit 1
     # A deploy updates an installed development app in place; installing again
     # only asks two questions and reports "already installed". Skip it then.
     installed=$(afc install list -e development 2>/dev/null)
