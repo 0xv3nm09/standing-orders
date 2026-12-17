@@ -993,12 +993,18 @@ const App = () => {
                 <LoadingButton appearance="subtle" isLoading={busy} onClick={syncMirror}>
                   Sync mirror now
                 </LoadingButton>
-                {data.mirrorStatus ? (
+                {data.mirrorStatus?.skipped ? (
+                  // A skipped sync pushed nothing — it must not read as a success.
+                  <Text size="small" color="color.text.warning">
+                    Not syncing — {data.mirrorStatus.skipped}. An admin connects it once in Atlassian
+                    Administration → Connectors.
+                  </Text>
+                ) : data.mirrorStatus ? (
                   data.mirrorStatus.ok ? (
                     <Text size="small" color="color.text.subtlest">
                       LAST SYNC <Mono>{data.mirrorStatus.ts}</Mono>
                       {data.mirrorStatus.pushed != null
-                        ? ` · ${data.mirrorStatus.pushed} RECORDS PUSHED`
+                        ? ` · ${data.mirrorStatus.pushed} ${data.mirrorStatus.pushed === 1 ? 'RECORD' : 'RECORDS'} PUSHED`
                         : ''}
                     </Text>
                   ) : (

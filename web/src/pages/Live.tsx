@@ -17,7 +17,8 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'Register console and audit log after seeding', how: 'Register, live refresh, demo path and the audit log (seed, block, supersede, override) all render on the site.' },
   { done: true, what: 'Proof bundle export', how: 'First click failed on a store page limit (defect 8 below). Fixed in 4.3.0; the bundle below is the first export, unedited.' },
   { done: true, what: 'A future decision reads Scheduled', how: 'CMT-0013 (in force from 2027-07-01) is labelled Scheduled — not binding yet, and counted apart (defect 9).' },
-  { done: false, what: 'Graph mirror', how: 'Sync ran and was skipped: the connector needs a one-time connection in Atlassian Administration → Connectors. Logged in the bundle below.' },
+  { done: true, what: 'Graph mirror connected and synced', how: 'The first sync was skipped — no connection yet (logged in the bundle below, defect 10). After an admin connected it in Atlassian Administration → Connectors, the next sync pushed 1 record: CMT-0013.' },
+  { done: false, what: 'CMT-0013 found through Rovo Search', how: 'Pushed; waiting on indexing.' },
   { done: false, what: 'Rovo agent, MCP tool, workflow gate', how: 'Not yet exercised on the live site.' },
 ];
 
@@ -156,6 +157,7 @@ const FOUND = [
   ['Overrides read as fresh refusals', 'and inherited the overridden decision\u2019s review date.'],
   ['A store page limit', 'Forge KVS returns at most 100 values per query; the export asked for 200, and the audit log, register and scope counts read one page each, so the 101st entry would have vanished.'],
   ['A future decision labelled Binding', 'CMT-0013 takes effect in July 2027; the matcher dropped it correctly, the console label did not.'],
+  ['A skipped sync that read as a success', 'the mirror had no connection yet, so nothing was pushed, but Settings showed it as a normal last sync.'],
 ];
 
 export function LivePage() {
@@ -281,7 +283,7 @@ export function LivePage() {
 
       <section className="card p-5">
         <div className="mb-1 text-[15px] font-semibold">What going live found</div>
-        <p className="mb-3 text-[13.5px] text-muted">Nine defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
+        <p className="mb-3 text-[13.5px] text-muted">Ten defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
         <ol className="space-y-2">
           {FOUND.map(([t, d], i) => (
             <li key={t} className="flex gap-3 text-[13.5px]">

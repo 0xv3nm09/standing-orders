@@ -162,4 +162,12 @@ describe('manifest wiring — the frontend can actually reach the backend', () =
     // The headline count excludes scheduled records.
     expect(consoleSrc).toContain('active.length - scheduled.length');
   });
+
+  it('a skipped mirror sync never reads as a successful one (found live)', () => {
+    const consoleSrc = readFileSync('src/frontend/console.jsx', 'utf8');
+    const skipped = consoleSrc.indexOf('data.mirrorStatus?.skipped');
+    const lastSync = consoleSrc.indexOf('LAST SYNC');
+    expect(skipped).toBeGreaterThan(-1);
+    expect(skipped).toBeLessThan(lastSync);
+  });
 });
