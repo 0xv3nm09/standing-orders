@@ -162,16 +162,22 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
 
 ## Known gaps — documented not hidden
 
-1. **Deployed, not yet proven end to end on a real site.** On Dec 17 the app was registered,
-   deployed to the development environment and installed in Jira and Confluence on a demo site.
-   That first install found D4 and D5 within the hour. The run through every surface — seed,
-   panel, console, Rovo agent, MCP tool, workflow validator, graph mirror — is under way; until it
-   is written up here, every result in this repo still comes from the real engine against a
-   seeded store with the platform calls mocked. The production deploy and the distribution link
-   follow it. [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
+1. **Proven on a real site in development; not yet in production.** On Dec 17 the app was
+   deployed to the development environment of a Forge demo site and run end to end on 4.7.0:
+   reset, panel check, workflow gate, the Rovo agent's draft and a person confirming it, an
+   override, the Teamwork Graph mirror found through Rovo Search, and all four use cases. The
+   run is in [`../evidence/live/`](../evidence/live/) — a receipt and a proof bundle captured
+   from the app's own responses and checked character for character. Going live found D4–D15.
+   The production deploy and the distribution link are still to do.
+   [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
 2. **No demo video yet** — recorded on the real site once item 1 is done. §2.5 G2.
 3. **The Jira surfaces render in UI Kit; the screenshots show the web build.** The README says so
    under the gallery. Serving `web/` as Custom UI waits on item 1. §2.5 G9.
 4. **`app.rovo` is not declared.** `forge lint` warns it becomes required for `rovo:mcp` apps from
    5 Jan 2027, but the schema the current CLI validates against rejects the field (see Tooling
    friction). Deploys before that date are unaffected; it is added as soon as the schema accepts it.
+5. **Confirming a draft does not check for overlap.** On the live run the agent drafted a decision
+   that restates CMT-0011, and confirming it raised no warning; the overlap check runs when a
+   person writes a new decision, not when one confirms a draft. Both decisions then bind.
+6. **The MCP tool has not been called from an outside client.** It needs an MCP client signed in
+   to the site. The same action ran live through the Rovo agent.

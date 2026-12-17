@@ -1,0 +1,602 @@
+{
+  "schema": "standing-orders/proof-bundle@1",
+  "exportedAt": "2026-12-17T13:36:24.807Z",
+  "site": "https://one-atlas-vipr.atlassian.net",
+  "mode": "enforcing",
+  "register": [
+    {
+      "displayId": "CMT-0002",
+      "status": "active",
+      "kind": "decision",
+      "statement": "EU customer data stays in the Frankfurt region.",
+      "scope": [
+        "repo:ship-api"
+      ],
+      "effective_from": "2026-03-14",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-2"
+      ],
+      "supersedes": null,
+      "supersededBy": null,
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-0003",
+      "status": "superseded",
+      "kind": "decision",
+      "statement": "Services do not publish to an event bus.",
+      "scope": [
+        "project:SHIP"
+      ],
+      "effective_from": "2026-01-12",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-5"
+      ],
+      "supersedes": null,
+      "supersededBy": "CMT-0011",
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-0005",
+      "status": "superseded",
+      "kind": "requirement",
+      "statement": "All public APIs return XML only.",
+      "scope": [
+        "project:SHIP"
+      ],
+      "effective_from": "2026-02-02",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-9"
+      ],
+      "supersedes": null,
+      "supersededBy": "CMT-0009",
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-0007",
+      "status": "superseded",
+      "kind": "decision",
+      "statement": "Payments writes go through the ledger service only.",
+      "scope": [
+        "project:SHIP",
+        "component:payments"
+      ],
+      "effective_from": "2026-06-21",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-18"
+      ],
+      "supersedes": null,
+      "supersededBy": "CMT-15D8",
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-0009",
+      "status": "active",
+      "kind": "decision",
+      "statement": "All new APIs are JSON first; XML endpoints stay read-only.",
+      "scope": [
+        "project:SHIP"
+      ],
+      "effective_from": "2026-05-30",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-14"
+      ],
+      "supersedes": "CMT-0005",
+      "supersededBy": null,
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-0011",
+      "status": "active",
+      "kind": "decision",
+      "statement": "Event bus publishing is allowed only for services the platform team owns.",
+      "scope": [
+        "project:SHIP"
+      ],
+      "effective_from": "2026-09-15",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-20"
+      ],
+      "supersedes": "CMT-0003",
+      "supersededBy": null,
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-0013",
+      "status": "active",
+      "kind": "requirement",
+      "statement": "Every production change links the Jira issue that approved it.",
+      "scope": [],
+      "effective_from": "2027-07-01",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-8"
+      ],
+      "supersedes": null,
+      "supersededBy": null,
+      "mirrored": true
+    },
+    {
+      "displayId": "CMT-0B3E",
+      "status": "active",
+      "kind": "decision",
+      "statement": "Publishing to the event bus is allowed only for services the platform team owns. The platform team owns and operates the event bus and its on-call rotation.",
+      "scope": [
+        "project:SHIP"
+      ],
+      "effective_from": "2026-12-17",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-5"
+      ],
+      "supersedes": null,
+      "supersededBy": null,
+      "mirrored": false
+    },
+    {
+      "displayId": "CMT-15D8",
+      "status": "active",
+      "kind": "decision",
+      "statement": "Override: Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+      "scope": [
+        "project:SHIP",
+        "component:payments"
+      ],
+      "effective_from": "2026-12-17",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-18"
+      ],
+      "supersedes": "CMT-0007",
+      "supersededBy": null,
+      "mirrored": false
+    }
+  ],
+  "hiddenCount": 0,
+  "auditTruncated": false,
+  "mirror": {
+    "deleted": 8,
+    "index": {
+      "checkedAt": "2026-12-17T13:35:55.932Z",
+      "records": [
+        {
+          "displayId": "CMT-0013",
+          "lastIndexed": "2026-12-17T08:53:33Z",
+          "status": "INDEXED"
+        }
+      ]
+    },
+    "ok": true,
+    "pushed": 1,
+    "ts": "2026-12-17T13:35:43.529Z"
+  },
+  "audit": [
+    {
+      "ts": "2026-12-17T13:35:43.564Z",
+      "action": "mirror-sync",
+      "actor": "person",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "ok": true,
+        "pushed": 1
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:35:21.890Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-15D8",
+      "statement": "Override: Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+      "detail": {
+        "binding": [
+          "CMT-15D8",
+          "CMT-0B3E",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-15D8",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "use-cases"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:35:20.993Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-15D8",
+      "statement": "Override: Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+      "detail": {
+        "binding": [
+          "CMT-15D8",
+          "CMT-0B3E",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-15D8",
+        "issueKey": "SHIP-7",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "use-cases"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-7"
+    },
+    {
+      "ts": "2026-12-17T13:35:19.308Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-15D8",
+      "statement": "Override: Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+      "detail": {
+        "binding": [
+          "CMT-15D8",
+          "CMT-0B3E",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-15D8",
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "use-cases"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T13:34:45.196Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-15D8",
+      "statement": "Override: Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+      "detail": {
+        "binding": [
+          "CMT-15D8",
+          "CMT-0B3E",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-15D8",
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "panel"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T13:34:44.030Z",
+      "action": "override",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "reason": "Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+        "supersededBy": "CMT-15D8"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:34:44.001Z",
+      "action": "supersede",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "supersededBy": "CMT-15D8"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:34:24.759Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "binding": [
+          "CMT-0B3E",
+          "CMT-0011",
+          "CMT-0007",
+          "CMT-0009"
+        ],
+        "citing": "CMT-0007",
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "panel"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T13:33:56.521Z",
+      "action": "confirm",
+      "actor": "person",
+      "decision": "CMT-0B3E",
+      "statement": "Publishing to the event bus is allowed only for services the platform team owns. The platform team owns and operates the event bus and its on-call rotation.",
+      "detail": null,
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:32:55.021Z",
+      "action": "create",
+      "actor": "app",
+      "decision": "CMT-0B3E",
+      "statement": "Publishing to the event bus is allowed only for services the platform team owns. The platform team owns and operates the event bus and its on-call rotation.",
+      "detail": {
+        "statement": "Publishing to the event bus is allowed only for services the platform team owns. The platform team owns and operates the event bus and its on-call rotation.",
+        "status": "draft"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:30:43.078Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "binding": [
+          "CMT-0011",
+          "CMT-0007",
+          "CMT-0009"
+        ],
+        "citing": "CMT-0007",
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "panel"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T13:29:36.458Z",
+      "action": "seed",
+      "actor": "app",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "commitments": 7,
+        "project": "SHIP"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T13:29:35.530Z",
+      "action": "unseed",
+      "actor": "person",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "project": "SHIP",
+        "removed": 9,
+        "reset": true
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T10:51:27.965Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0CAD",
+      "statement": null,
+      "detail": {
+        "binding": [
+          "CMT-0CAD",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-0CAD",
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "action"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T10:51:11.615Z",
+      "action": "create",
+      "actor": "app",
+      "decision": "CMT-D403",
+      "statement": null,
+      "detail": {
+        "status": "draft"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T10:50:18.704Z",
+      "action": "mirror-sync",
+      "actor": "person",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "ok": true,
+        "pushed": 1
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T10:43:29.274Z",
+      "action": "mirror-sync",
+      "actor": "person",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "error": "Error: Failed to set objects: Bad Request - Instantiation of [simple type, class com.atlassian.ai3p.connector.shared.unifiedingestionapi.AtlassianDocumentType] value failed for JSON property category due to missing (therefore NULL) value for creator parameter category which is a non-nullable type\n at [Source: UNKNOWN; byte offset: #UNKNOWN] (through reference chain: com.atlassian.ai3p.connector.shared.unifiedingestionapi.TwgEntity[\"atlassian:document\"]->com.atlassian.ai3p.connector.shared.unifiedingestionapi.AtlassianDocument[\"type\"]->com.atlassian.ai3p.connector.shared.unifiedingestionapi.AtlassianDocumentType[\"category\"]) (through reference chain: com.atlassian.ai3p.connector.forge.ingestion.BulkEntityIngestionRequest[\"entities\"]->java.util.ArrayList[0]) (Trace ID: 593f42b94aac963c40399ce93a2c31a5)",
+        "ok": false
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T10:23:33.200Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0CAD",
+      "statement": null,
+      "detail": {
+        "binding": [
+          "CMT-0CAD",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-0CAD",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "use-cases"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T10:23:32.356Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0CAD",
+      "statement": null,
+      "detail": {
+        "binding": [
+          "CMT-0CAD",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-0CAD",
+        "issueKey": "SHIP-7",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "use-cases"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-7"
+    },
+    {
+      "ts": "2026-12-17T10:23:30.851Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0CAD",
+      "statement": null,
+      "detail": {
+        "binding": [
+          "CMT-0CAD",
+          "CMT-0011",
+          "CMT-0009"
+        ],
+        "citing": "CMT-0CAD",
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "use-cases"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T10:18:45.697Z",
+      "action": "mirror-sync",
+      "actor": "person",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "ok": true,
+        "pushed": 1
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T09:54:04.248Z",
+      "action": "mirror-sync",
+      "actor": "person",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "ok": true,
+        "skipped": "no connection — the mirror is not set up"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T08:58:53.871Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0CAD",
+      "statement": null,
+      "detail": {
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "panel"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T08:58:52.323Z",
+      "action": "override",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "reason": "Ledger service is down for the Q4 migration; payouts write directly until it is back.",
+        "supersededBy": "CMT-0CAD"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T08:58:52.290Z",
+      "action": "supersede",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "supersededBy": "CMT-0CAD"
+      },
+      "link": null
+    },
+    {
+      "ts": "2026-12-17T08:57:54.298Z",
+      "action": "block",
+      "actor": "person",
+      "decision": "CMT-0007",
+      "statement": "Payments writes go through the ledger service only.",
+      "detail": {
+        "issueKey": "SHIP-4",
+        "selectors": [
+          "project:SHIP",
+          "component:payments"
+        ],
+        "surface": "panel"
+      },
+      "link": "https://one-atlas-vipr.atlassian.net/browse/SHIP-4"
+    },
+    {
+      "ts": "2026-12-17T08:53:34.846Z",
+      "action": "seed",
+      "actor": "app",
+      "decision": null,
+      "statement": null,
+      "detail": {
+        "commitments": 7,
+        "project": "SHIP"
+      },
+      "link": null
+    }
+  ]
+}

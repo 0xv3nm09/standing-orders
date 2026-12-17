@@ -1,0 +1,110 @@
+{
+  "schema": "standing-orders/receipt@1",
+  "checkedAt": "2026-12-17T13:30:42.325Z",
+  "verdict": "block",
+  "advisory": false,
+  "selectors": [],
+  "citing": {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "displayId": "CMT-0007",
+    "kind": "decision",
+    "statement": "Payments writes go through the ledger service only.",
+    "owner": "616fbe40f485cd00683f74cb",
+    "effective_from": "2026-06-21",
+    "evidence": [
+      "https://one-atlas-vipr.atlassian.net/browse/SHIP-18"
+    ],
+    "scope": [
+      "project:SHIP",
+      "component:payments"
+    ],
+    "review_by": "2026-10-01"
+  },
+  "binding": [
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "displayId": "CMT-0011",
+      "kind": "decision",
+      "statement": "Event bus publishing is allowed only for services the platform team owns.",
+      "owner": "616fbe40f485cd00683f74cb",
+      "effective_from": "2026-09-15",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-20"
+      ],
+      "scope": [
+        "project:SHIP"
+      ],
+      "review_by": "2027-01-15"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "displayId": "CMT-0007",
+      "kind": "decision",
+      "statement": "Payments writes go through the ledger service only.",
+      "owner": "616fbe40f485cd00683f74cb",
+      "effective_from": "2026-06-21",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-18"
+      ],
+      "scope": [
+        "project:SHIP",
+        "component:payments"
+      ],
+      "review_by": "2026-10-01"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "displayId": "CMT-0009",
+      "kind": "decision",
+      "statement": "All new APIs are JSON first; XML endpoints stay read-only.",
+      "owner": "616fbe40f485cd00683f74cb",
+      "effective_from": "2026-05-30",
+      "evidence": [
+        "https://one-atlas-vipr.atlassian.net/browse/SHIP-14"
+      ],
+      "scope": [
+        "project:SHIP"
+      ],
+      "review_by": null
+    }
+  ],
+  "unresolved": [],
+  "trace": [
+    {
+      "step": "context",
+      "detail": "project:SHIP, component:payments @ 2026-12-17"
+    },
+    {
+      "step": "index",
+      "detail": "3 keys → 6 candidate ids"
+    },
+    {
+      "step": "records",
+      "detail": "6 loaded"
+    },
+    {
+      "step": "permissions",
+      "detail": "6/6 visible"
+    },
+    {
+      "step": "ignored",
+      "detail": "0 draft/retired"
+    },
+    {
+      "step": "dropped",
+      "detail": "not_effective: 00000000-0000-4000-8000-000000000013"
+    },
+    {
+      "step": "dropped",
+      "detail": "superseded: 00000000-0000-4000-8000-000000000003, 00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "step": "binding",
+      "detail": "00000000-0000-4000-8000-000000000011, 00000000-0000-4000-8000-000000000007, 00000000-0000-4000-8000-000000000009"
+    },
+    {
+      "step": "citation",
+      "detail": "CMT-0007 (narrowest scope of 3)"
+    }
+  ]
+}
