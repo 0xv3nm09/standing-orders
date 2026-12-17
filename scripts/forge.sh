@@ -3,7 +3,7 @@
 #
 #   make forge-deploy                       # lint → deploy → install on your demo site
 #   make forge-deploy SITE=x.atlassian.net  # install on a named site instead
-#   make forge-logs                         # follow the app's logs
+#   make forge-logs                         # the app's logs from the last 30 minutes
 #
 # Runs the Atlassian CLI through npx under Node 24, so it never collides with
 # another `forge` on PATH (Foundry installs one) and never needs a global install.
@@ -42,6 +42,7 @@ case "${1:-deploy}" in
     step "done — log saved to $log"
     ;;
   login) afc login ;;
-  logs)  afc logs --follow -e development 2>&1 | tee -a "$log" ;;
+  # forge logs has no follow mode: this fetches the last 30 minutes, once.
+  logs)  afc logs -e development --since 30m --limit 300 2>&1 | tee -a "$log"; print "\nsaved to $log" ;;
   *)     print "usage: scripts/forge.sh [deploy|login|logs]"; exit 2 ;;
 esac
