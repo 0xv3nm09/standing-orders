@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Stack, Inline, Text, User, Box, Button, Lozenge, CodeBlock } from '@forge/react';
 import { StatusLozenge, KindLabel, ScopeChips, EvidenceLinks, MicroLabel, Mono } from './bits.jsx';
 

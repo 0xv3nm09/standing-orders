@@ -34,7 +34,8 @@ function frontendFiles(dir: string): string[] {
   }
   return out;
 }
-const frontendSrc = frontendFiles(join(ROOT, 'src', 'frontend'))
+const frontendPaths = frontendFiles(join(ROOT, 'src', 'frontend'));
+const frontendSrc = frontendPaths
   .map((f) => readFileSync(f, 'utf8'))
   .join('\n');
 
@@ -92,6 +93,18 @@ describe('manifest wiring — the frontend can actually reach the backend', () =
   it('every manifest handler resolves to a real export of src/index.ts', () => {
     expect(handlers.length).toBeGreaterThan(0);
     expect(handlers.filter((h) => !exported.includes(h))).toEqual([]);
+  });
+
+  // The first deploy rendered nothing: Forge compiles UI Kit .jsx with the
+  // classic transform (React.createElement), so a file that uses JSX without
+  // importing React throws "React is not defined" in the browser and the page
+  // never leaves Jira's loading placeholder. Typecheck and tests cannot see it.
+  it('every frontend .jsx file imports React, because Forge compiles JSX to React.createElement', () => {
+    const missing = frontendPaths
+      .filter((f) => f.endsWith('.jsx'))
+      .filter((f) => !/^import React\b/m.test(readFileSync(f, 'utf8')))
+      .map((f) => f.slice(ROOT.length + 1));
+    expect(missing).toEqual([]);
   });
 
   it('the resolver handler is exported and points at the resolver module', () => {

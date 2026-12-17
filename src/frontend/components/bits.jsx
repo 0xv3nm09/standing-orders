@@ -1,3 +1,4 @@
+import React from 'react';
 import { Lozenge, Text, Link, Inline, Box, Code, SectionMessage, Stack, LoadingButton } from '@forge/react';
 
 /**
