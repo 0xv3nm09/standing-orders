@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parse as load } from 'yaml';
-import { firstText, resolveDecisionId, viewedIssueKey } from '../src/actions/rovo-input';
+import { firstText, invokingAccountId, resolveDecisionId, viewedIssueKey } from '../src/actions/rovo-input';
 import type { Commitment } from '../src/core/types';
 
 const manifest = load(readFileSync('manifest.yml', 'utf8')) as {
@@ -60,5 +60,22 @@ describe('resolveDecisionId', () => {
     expect(resolveDecisionId('CMT-9999', register).ok).toBe(false);
     const dup = [rec('a-0007'), rec('b-0007')];
     expect(resolveDecisionId('CMT-0007', dup)).toEqual({ ok: false, message: 'CMT-0007 matches 2 decisions — pass the full id' });
+  });
+});
+
+describe('invokingAccountId — found live', () => {
+  it('reads Forge\'s principal.accountId, where the invoking user actually is', () => {
+    expect(invokingAccountId({ principal: { accountId: 'acc-1' }, installContext: 'ari:x' })).toBe('acc-1');
+  });
+  it('still honours a top-level accountId, and is undefined when neither is set', () => {
+    expect(invokingAccountId({ accountId: 'acc-2' })).toBe('acc-2');
+    expect(invokingAccountId({ installContext: 'ari:x' })).toBeUndefined();
+  });
+  it('no action reads context.accountId directly any more', () => {
+    for (const f of ['checkCommitment', 'proposeCommitment', 'recordOverride']) {
+      const src = readFileSync(`src/actions/${f}.ts`, 'utf8');
+      expect(src, f).not.toMatch(/context\.accountId/);
+      expect(src, f).toContain('invokingAccountId(context)');
+    }
   });
 });

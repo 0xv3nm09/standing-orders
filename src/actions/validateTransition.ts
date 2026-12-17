@@ -13,7 +13,6 @@
 import type { Selector } from '../core/types';
 import { displayId } from '../core/types';
 import { resolveBindingSet, type ResolveDeps } from '../core/resolve';
-import { makePermissionChecker } from '../core/permissions';
 import { pickCitation } from '../core/matcher';
 import { selectorsForIssue } from './check-core';
 import * as store from '../store/store';
@@ -22,7 +21,10 @@ export interface ValidatorPayload {
   issue?: { key?: string };
   configuration?: { selectors?: string };
   transition?: { to?: { id?: string; name?: string } };
-  context?: { accountId?: string };
+  /** Forge puts the transitioning user here (jira:workflowValidator docs). */
+  user?: { accountId?: string };
+  /** Only `cloudId` — no user. Read as a fallback for older payloads. */
+  context?: { cloudId?: string; accountId?: string };
 }
 
 export interface ValidatorResponse {
@@ -51,15 +53,18 @@ export async function validateTransition(payload: ValidatorPayload): Promise<Val
     .filter(Boolean) as Selector[];
   const enforceOn = configured.length > 0 ? configured : issueSelectors;
 
-  // The validator's selectors derive from the issue the transitioning user
-  // is already acting on, so when the platform gives us no accountId the
-  // permission filter must not silently empty the binding set (that would
-  // fail OPEN). With an accountId, filter strictly like every other caller.
-  const accountId = payload?.context?.accountId;
+  // Every decision binding the issue counts here, unfiltered. The selectors
+  // derive from the issue the transitioning user is already acting on, and a
+  // permission filter can only remove decisions — on a gate that is failing
+  // OPEN. An earlier version said it filtered "strictly" when given an
+  // accountId, but read it from payload.context, where Forge never puts it
+  // (it is payload.user.accountId), so that branch never ran. Found while
+  // fixing the same mistake in the Rovo actions (FEEDBACK D13).
+  const accountId = payload?.user?.accountId ?? payload?.context?.accountId;
   const deps: ResolveDeps = {
     readIndex: (key) => store.readScopeIndex(key),
     getRecord: (id) => store.getCommitment(id),
-    canView: accountId ? makePermissionChecker(accountId) : async () => true,
+    canView: async () => true,
   };
 
   const resolved = await resolveBindingSet(

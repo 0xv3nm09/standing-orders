@@ -12,7 +12,7 @@ import { displayId } from '../core/types';
 import { AssistUnavailableError, draftFromDiscussion } from '../assist/assist';
 import { createCommitment } from '../store/commitments';
 import { getSiteBaseUrl } from './siteInfo';
-import { firstText, viewedIssueKey } from './rovo-input';
+import { firstText, invokingAccountId, viewedIssueKey, type ForgeFunctionContext } from './rovo-input';
 
 export interface ProposeInput {
   issueKey?: string;
@@ -56,7 +56,7 @@ export async function proposeCommitment(
   // siteUrl is read below to build the evidence link. It is declared here
   // rather than cast in at the use site: the signature should say what the
   // function reads.
-  context: { accountId?: string; siteUrl?: string }
+  context: ForgeFunctionContext & { siteUrl?: string }
 ): Promise<ProposeResult> {
   // The declared input first, then the issue the person is viewing.
   const issueKey = firstText(payload?.issueKey) ?? viewedIssueKey(payload);
@@ -122,7 +122,7 @@ export async function proposeCommitment(
         statement: draft.statement,
         kind: draft.kind,
         scope: draft.scope,
-        owner: context.accountId ?? '',
+        owner: invokingAccountId(context) ?? '',
         evidence,
       },
       APP_ACTOR,

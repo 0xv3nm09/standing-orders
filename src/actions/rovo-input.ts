@@ -18,6 +18,24 @@ export interface RovoContext {
   jira?: { issueKey?: string; projectKey?: string };
 }
 
+/**
+ * Forge's second argument to a function. The invoking user is at
+ * `principal.accountId` (developer.atlassian.com/platform/forge/function-reference/arguments/).
+ * Found live: the actions read `context.accountId`, which Forge does not
+ * set, so every agent check came back "identity unverified" and every
+ * proposal "could not be attributed". `accountId` at the top level is
+ * still honoured for the tests and any caller that passes it that way.
+ */
+export interface ForgeFunctionContext {
+  principal?: { accountId?: string };
+  accountId?: string;
+  [k: string]: unknown;
+}
+
+export function invokingAccountId(context: ForgeFunctionContext | undefined): string | undefined {
+  return firstText(context?.principal?.accountId, context?.accountId);
+}
+
 /** The issue the person is viewing, when Rovo says so. */
 export function viewedIssueKey(payload: unknown): string | undefined {
   const ctx = (payload as { context?: unknown } | undefined)?.context;

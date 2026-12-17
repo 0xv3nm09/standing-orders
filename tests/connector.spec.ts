@@ -31,6 +31,9 @@ vi.mock('@forge/teamwork-graph', () => ({
         },
       };
     }),
+    getObjectByExternalId: vi.fn(async (req: { externalId: string }) =>
+      req.externalId in indexStatus ? { success: true, object: { id: req.externalId } } : { success: false, error: 'object not found' }
+    ),
     getObjectIndexStatusByExternalId: vi.fn(async (req: { externalId: string }) =>
       req.externalId in indexStatus
         ? { success: true, status: indexStatus[req.externalId], checkedAt: '2026-12-17T10:30:00Z' }
@@ -104,6 +107,8 @@ describe('T-24 — the document carries the connector API contract', () => {
     expect(doc['atlassian:document'].content.mimeType).toBe('text/plain');
     expect(doc['atlassian:document'].content.text).toContain('Statement of a');
     expect(doc['atlassian:document'].type.mimeType).toBe('text/plain');
+    // Required by the graph although optional in the SDK's types (found live).
+    expect(doc['atlassian:document'].type.category).toBe('DOCUMENT');
   });
 });
 
@@ -226,10 +231,10 @@ describe('checkMirrorIndex — pushed is not the same as searchable', () => {
     expect(last.index.records).toHaveLength(1);
   });
 
-  it('an object the graph cannot find reads ERROR, not indexed', async () => {
+  it('an object the graph never accepted reads NOT_IN_GRAPH, never "not indexed yet" (found live)', async () => {
     records.set('gone', c('gone', []));
     const r = await checkMirrorIndex();
-    expect(r.records[0]!.status).toBe('ERROR');
+    expect(r.records[0]!.status).toBe('NOT_IN_GRAPH');
   });
 });
 

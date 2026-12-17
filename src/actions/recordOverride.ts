@@ -8,7 +8,7 @@
 import { displayId } from '../core/types';
 import { SupersessionIncompleteError, ValidationError, overrideBlock } from '../store/commitments';
 import { runCheck } from './check-core';
-import { firstText, resolveDecisionId, viewedIssueKey } from './rovo-input';
+import { firstText, invokingAccountId, resolveDecisionId, viewedIssueKey, type ForgeFunctionContext } from './rovo-input';
 import * as store from '../store/store';
 
 export interface OverrideInput {
@@ -35,9 +35,10 @@ export type OverrideResult =
 
 export async function recordOverride(
   payload: OverrideInput,
-  context: { accountId?: string }
+  context: ForgeFunctionContext
 ): Promise<OverrideResult> {
-  if (!context.accountId) {
+  const accountId = invokingAccountId(context);
+  if (!accountId) {
     return { ok: false, error: 'no_actor', message: 'an override must be attributed to a person' };
   }
   // A person or a model names the decision as CMT-0007; resolve it.
@@ -50,14 +51,14 @@ export async function recordOverride(
     commitmentId = resolved.id;
   }
   try {
-    const outcome = await overrideBlock(commitmentId, payload.reason, context.accountId);
+    const outcome = await overrideBlock(commitmentId, payload.reason, accountId);
     const recheck = await runCheck(
       {
         context: payload.checkContext,
         selectors: payload.selectors,
         issueKey: firstText(payload.issueKey) ?? viewedIssueKey(payload),
       },
-      context.accountId,
+      accountId,
       { surface: 'action' }
     );
     return {

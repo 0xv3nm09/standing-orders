@@ -191,7 +191,7 @@ describe('T-08 — the capture flow writes drafts, nothing else (FR-08, FR-09)',
 describe('FR-C1 — the workflow validator fails closed (offline half of T-17)', () => {
   it('a binding commitment refuses the transition and names the decision', async () => {
     records.set('a', c('a'));
-    const response = await validateTransition({ issue: { key: 'SHIP-4' }, context: { accountId: 'caller' } });
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(false);
     expect(response.errorMessage).toContain('CMT-A');
     expect(response.errorMessage).toContain('ledger service');
@@ -201,27 +201,27 @@ describe('FR-C1 — the workflow validator fails closed (offline half of T-17)',
     records.set('a', c('a'));
     const store = await import('../src/store/store');
     vi.mocked(store.isAdvisory).mockResolvedValueOnce(true);
-    const response = await validateTransition({ issue: { key: 'SHIP-4' }, context: { accountId: 'caller' } });
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(true);
   });
 
   it('an unreadable store refuses the transition — never waves it through', async () => {
     const store = await import('../src/store/store');
     vi.mocked(store.readScopeIndex).mockRejectedValueOnce(new Error('kvs down'));
-    const response = await validateTransition({ issue: { key: 'SHIP-4' }, context: { accountId: 'caller' } });
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(false);
     expect(response.errorMessage).toContain('could not verify');
   });
 
   it('a corrupted supersession chain still binds, so the refusal stands', async () => {
     records.set('a', c('a', { superseded_by: 'ghost' }));
-    const response = await validateTransition({ issue: { key: 'SHIP-4' }, context: { accountId: 'caller' } });
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(false);
     expect(response.errorMessage).toContain('CMT-A');
   });
 
   it('nothing binding → the transition passes', async () => {
-    const response = await validateTransition({ issue: { key: 'SHIP-4' }, context: { accountId: 'caller' } });
+    const response = await validateTransition({ issue: { key: 'SHIP-4' }, user: { accountId: 'caller' } });
     expect(response.result).toBe(true);
     expect(response.errorMessage).toBeUndefined();
   });

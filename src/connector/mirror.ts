@@ -58,7 +58,10 @@ export function toDocument(c: Commitment, baseUrl: string): GraphDocument {
       accessControls: [{ principals: [{ type: 'ATLASSIAN_WORKSPACE' }] }],
     },
     'atlassian:document': {
-      type: { mimeType: 'text/plain' },
+      // `category` is optional in the SDK's types but required by the graph:
+      // without it every push failed with "AtlassianDocumentType ... category
+      // ... missing" (found live — see FEEDBACK D12).
+      type: { category: 'DOCUMENT', mimeType: 'text/plain' },
       content: { mimeType: 'text/plain', text: lines.join('\n') },
     },
   };
@@ -173,6 +176,18 @@ export async function checkMirrorIndex(): Promise<{ ok: boolean; checkedAt: stri
   const records: store.MirrorIndexRecord[] = [];
   for (const c of all.filter(isMirrorable).slice(0, INDEX_CHECK_MAX)) {
     try {
+      // Is it in the graph at all? The index-status call answers NOT_INDEXED
+      // even for an object the graph never accepted (seen live), so the
+      // object is read back first and "not in the graph" is said plainly.
+      const found = (await graph.getObjectByExternalId({
+        connectionId: connection.connectionId,
+        objectType: 'atlassian:document',
+        externalId: c.id,
+      })) as { success?: boolean; object?: unknown; error?: string };
+      if (!found || found.success === false || !found.object) {
+        records.push({ displayId: displayId(c.id), status: 'NOT_IN_GRAPH', message: found?.error ?? 'the graph has no such object' });
+        continue;
+      }
       const r = (await graph.getObjectIndexStatusByExternalId({
         connectionId: connection.connectionId,
         objectType: 'atlassian:document',

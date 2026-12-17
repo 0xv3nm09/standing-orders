@@ -5,7 +5,7 @@
  */
 import type { CheckResult } from '../core/types';
 import { runCheck, type CheckInput } from './check-core';
-import { firstText, viewedIssueKey } from './rovo-input';
+import { firstText, invokingAccountId, viewedIssueKey, type ForgeFunctionContext } from './rovo-input';
 
 /**
  * Rovo's `payload.context` is its own object (the issue being viewed), so
@@ -14,7 +14,7 @@ import { firstText, viewedIssueKey } from './rovo-input';
  */
 export async function checkCommitment(
   payload: Omit<CheckInput, 'context'> & { intent?: string; target?: string; context?: unknown },
-  context: { accountId?: string }
+  context: ForgeFunctionContext
 ): Promise<CheckResult> {
   // `intent` is deliberately unread: the check resolves scope, not meaning,
   // and nothing derived from the intent may reach the response.
@@ -25,5 +25,5 @@ export async function checkCommitment(
     issueKey: firstText(payload.issueKey) ?? (target || payload.selectors?.length ? undefined : viewedIssueKey(payload)),
     context: target,
   };
-  return runCheck(input, context.accountId, { surface: 'action' });
+  return runCheck(input, invokingAccountId(context), { surface: 'action' });
 }

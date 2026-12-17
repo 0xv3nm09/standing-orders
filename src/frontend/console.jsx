@@ -1057,8 +1057,14 @@ const App = () => {
                         {idx.records.map((r) => (
                           <Inline key={r.displayId} space="space.050" alignBlock="center">
                             <Mono>{r.displayId}</Mono>
-                            <Lozenge appearance={r.status === 'INDEXED' ? 'success' : r.status === 'ERROR' ? 'removed' : 'inprogress'}>
-                              {r.status === 'INDEXED' ? 'Indexed — searchable' : r.status === 'NOT_INDEXED' ? 'Not indexed yet' : r.status}
+                            <Lozenge appearance={r.status === 'INDEXED' ? 'success' : r.status === 'ERROR' || r.status === 'NOT_IN_GRAPH' ? 'removed' : 'inprogress'}>
+                              {r.status === 'INDEXED'
+                                ? 'Indexed — searchable'
+                                : r.status === 'NOT_INDEXED'
+                                  ? 'In the graph, not indexed yet'
+                                  : r.status === 'NOT_IN_GRAPH'
+                                    ? 'Not in the graph — sync it'
+                                    : r.status}
                             </Lozenge>
                           </Inline>
                         ))}

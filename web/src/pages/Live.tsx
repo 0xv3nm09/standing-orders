@@ -17,10 +17,10 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'Register console and audit log after seeding', how: 'Register, live refresh, demo path and the audit log (seed, block, supersede, override) all render on the site.' },
   { done: true, what: 'Proof bundle export', how: 'First click failed on a store page limit (defect 8 below). Fixed in 4.3.0; the bundle below is the first export, unedited.' },
   { done: true, what: 'A future decision reads Scheduled', how: 'CMT-0013 (in force from 2027-07-01) is labelled Scheduled — not binding yet, and counted apart (defect 9).' },
-  { done: true, what: 'Graph mirror connected and synced', how: 'The first sync was skipped — no connection yet (logged in the bundle below, defect 10). After an admin connected it in Atlassian Administration → Connectors, the next sync pushed 1 record: CMT-0013.' },
-  { done: false, what: 'CMT-0013 found through Rovo Search', how: 'Not found 7 minutes after the push. The push is now checked against what the graph accepted (defect 11), and Settings → Check search index asks the graph whether it is indexed.' },
+  { done: true, what: 'Graph mirror connected', how: 'The first sync was skipped — no connection yet (logged in the bundle below, defect 10). An admin connected it in Atlassian Administration → Connectors.' },
+  { done: false, what: 'CMT-0013 found through Rovo Search', how: 'Reading the graph\u2019s answer (defect 11) showed every push had been refused for a missing document category (defect 13). Fix written, deploy pending.' },
   { done: true, what: 'Use cases run against the site', how: 'All four (block, allow, superseded, narrowest scope) as expected, through the real engine.' },
-  { done: false, what: 'Rovo agent proposes a draft from SHIP-5', how: 'First try looped on its confirmation: the actions declared no inputs (defect 12). Fix written, deploy pending.' },
+  { done: false, what: 'Rovo agent proposes a draft from SHIP-5', how: 'Inputs fixed in 4.5.0: the confirmation now names Issue key SHIP-5 and the model drafted the decision. Saving it failed — the action read the caller from the wrong field (defect 14). Fix written, deploy pending.' },
   { done: false, what: 'MCP tool, workflow gate', how: 'Not yet exercised on the live site.' },
 ];
 
@@ -165,6 +165,8 @@ const FOUND = [
   ['A skipped sync that read as a success', 'the mirror had no connection yet, so nothing was pushed, but Settings showed it as a normal last sync.'],
   ['A push that was never checked', 'the graph SDK reports refusals in its answer instead of throwing; the mirror counted what it sent, not what the graph accepted.'],
   ['An agent that could not call its own action', 'no action declared its inputs, so Rovo had nowhere to put the issue key and the Decision Recorder looped on its confirmation.'],
+  ['A mirror the graph had been refusing', 'the graph requires a document category the SDK marks optional; every push had failed, which only showed once the answer was read.'],
+  ['Actions that never knew who called them', 'Forge passes the caller as principal.accountId; the actions read accountId, so agent checks failed closed and proposals could not be saved.'],
 ];
 
 export function LivePage() {
@@ -290,7 +292,7 @@ export function LivePage() {
 
       <section className="card p-5">
         <div className="mb-1 text-[15px] font-semibold">What going live found</div>
-        <p className="mb-3 text-[13.5px] text-muted">Twelve defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
+        <p className="mb-3 text-[13.5px] text-muted">Fourteen defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
         <ol className="space-y-2">
           {FOUND.map(([t, d], i) => (
             <li key={t} className="flex gap-3 text-[13.5px]">
