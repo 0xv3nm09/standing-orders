@@ -88,7 +88,7 @@ Status carries the honest tense.
 | Recorded receipts | ✅ 14 packs | [`../evidence/`](../evidence/) |
 | CI asserting the core guarantee | ✅ | `.github/workflows/ci.yml` |
 | Pages snapshot so the demo outlives the event | ⚠️ workflow in place; goes live when the repo is public (Pages on a private repo needs a paid plan) | `.github/workflows/pages.yml` |
-| Installed, judge-testable app | ❌ never deployed | §2.5 G1 |
+| Installed, judge-testable app | ⚠️ deployed to development and installed on a demo site (Dec 17); production deploy and distribution link pending | §2.5 G1 |
 | Demo video | ❌ | §2.5 G2 |
 | Screenshots / poster | ❌ | §2.5 G3 |
 | Devpost submission | ❌ | §2.5 G6 |

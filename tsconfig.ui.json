@@ -1,0 +1,6 @@
+{
+  "//": "Type-checks the UI Kit .jsx against @forge/react's own prop types. Used only by scripts/check_ui.mjs.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "checkJs": true, "noEmit": true, "allowJs": true, "noImplicitAny": false, "strict": false },
+  "include": ["src/frontend/**/*.jsx"]
+}

@@ -22,7 +22,8 @@
     "check:links": "node scripts/check_links.mjs",
     "bench:e2e": "RECORD=1 vitest run tests/lifecycle.spec.ts",
     "check:counts": "node scripts/check_counts.mjs",
-    "check:contrast": "node scripts/contrast_audit.mjs"
+    "check:contrast": "node scripts/contrast_audit.mjs",
+    "check:ui": "node scripts/check_ui.mjs"
   },
   "dependencies": {
     "@forge/api": "^8.4.0",

@@ -44,6 +44,11 @@ jobs:
 
       # Review 01 found five documents stating stale test and resolver counts,
       # because only docs/RESULTS.md was checked. Now every typed count is.
+      # Plain .jsx is invisible to the typecheck above. The first deploy crashed
+      # on a missing import; this checks the UI Kit files against @forge/react.
+      - name: UI Kit screens against @forge/react's types
+        run: npm run check:ui
+
       - name: Check every count the documents state
         run: npm run check:counts
 

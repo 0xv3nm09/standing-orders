@@ -27,7 +27,7 @@ export function MonoChip({ children }) {
     <Box
       xcss={{
         backgroundColor: 'color.background.neutral',
-        borderRadius: 'border.radius',
+        borderRadius: 'radius.small',
         padding: 'space.025',
       }}
     >

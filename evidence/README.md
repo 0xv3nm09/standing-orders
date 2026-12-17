@@ -58,4 +58,4 @@ Operations a sceptic performs without taking anything here on trust:
 
 They are recorded against a **seeded store with the Forge platform calls mocked**, running the real
 resolver, matcher, verdict and receipt code. They are not recordings from a live Atlassian site:
-the app has never been deployed. See [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
+the app was first deployed on Dec 17 and its live run is not yet recorded. See [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.

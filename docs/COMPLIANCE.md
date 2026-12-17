@@ -20,7 +20,7 @@ requirement into something easier to satisfy.
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| Installation link for a judge's test environment | ❌ | blocked on `forge register` + `forge deploy`, deliberately held. `manifest.yml:6` still reads `app/00000000-0000-0000-0000-000000000000` |
+| Installation link for a judge's test environment | ⚠️ | registered and installed on a development site (Dec 17); the production deploy and the distribution link come after the full run-through |
 | "all instructions for judges to test" | ⚠️ **written against the app's own flows; the link they begin with does not exist yet, so they cannot be rehearsed on a real site until it does** | `../../submission/judge-instructions.md` (kept outside the repo) |
 | Demo video "under 5 minutes", public on YouTube | ❌ | not recorded — [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G2 |
 | "must function as depicted in the video" | ❌ | depends on the two rows above |

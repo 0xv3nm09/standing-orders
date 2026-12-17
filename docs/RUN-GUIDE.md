@@ -56,32 +56,35 @@ OK — 15 cases, false allows: 0 , determinism: 100/100 identical
 
 ## Path B — a real Jira site
 
-Requires a Jira Cloud site; a free [developer site](https://www.atlassian.com/developer) is enough.
+Requires a Jira Cloud site **with Rovo** for the agent and MCP surfaces. A free developer site has
+no Rovo; a Forge demo site (`forge site provision`) has it, one per developer for 90 days.
 
 ```bash
-npm install -g @forge/cli@latest
-forge login
-
-forge register                 # first run only — writes the app id into manifest.yml
-forge lint
-forge deploy -e development
-forge install -e development --site <your-site>.atlassian.net --product jira
+make forge-login               # Atlassian email + API token (id.atlassian.com → Security)
+npx -y -p @forge/cli@latest forge register    # first run only — writes the app id into manifest.yml
+make forge-deploy              # lint → deploy (development) → install on your demo site
+make forge-deploy SITE=<your-site>.atlassian.net   # or on a named site
 ```
+
+`make forge-deploy` runs the Atlassian CLI through `npx` under Node 24, so it works alongside
+Foundry's `forge` binary, and saves each run to `.forge-logs/`. The app needs Jira **and**
+Confluence (it reads page summaries): after the Jira install, run
+`npx -y -p @forge/cli@latest forge install -p Confluence -s <your-site>.atlassian.net -e development`.
 
 Then, in the site:
 
 1. **Apps → Standing Orders → Load the example team.** One click seeds a project (SHIP), 20 issues
-   and 6 standing decisions including 2 supersession chains. Each step reports progress and retries
+   and 7 standing decisions including 2 supersession chains. Each step reports progress and retries
    are idempotent, so a half-finished seed can simply be re-run.
 2. Open **SHIP-4**. The panel already lists the three decisions that bind it.
 3. **Remove example data** undoes the seed in one click.
 
 `forge tunnel` gives live reload against the installed development app.
 
-> **Status:** this path has not been run. The app id in `manifest.yml` is still
-> `00000000-0000-0000-0000-000000000000`, so no distribution link exists yet. Tracked as
-> [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1. Everything in Path A is real and reproducible today;
-> Path B is the documented procedure, not a recorded one.
+> **Status (Dec 17):** registered, deployed to development and installed on a demo site. The
+> first install found two defects no local check could (FEEDBACK D4, D5), both fixed. The full run
+> through every surface is not yet written up, and there is no production deploy or distribution
+> link yet — [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
 
 ## Costs
 

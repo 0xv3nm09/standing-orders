@@ -91,6 +91,9 @@ Kept here because the diagnosis is the interesting part.
 | **D3** | **The resolver was never wired to Forge.** The frontend called `invoke()` for 19 functions, `resolver.ts` defined all 19, and nothing connected them: no `resolver` key on either Jira module, no `function` entry pointing at it, no export from `src/index.ts`. Every call would have failed in a real site and both surfaces would have rendered and done nothing | Starting the Custom UI conversion and reading the manifest's module wiring against the frontend's calls | `export { default as resolver }` added to `src/index.ts`, a `resolver` function key added, and `resolver: function: resolver` attached to both surfaces. `tests/wiring.spec.ts` now asserts the whole chain and fails with the offending module named |
 | D2 | `proposeCommitment`'s signature declared `context: { accountId?: string }` while the body read `context.siteUrl` through a second cast, and the call site passed the extra property through `as never`. Two casts hiding one missing field | grepping `src/` to check the claim in this document that no `as never` remained — the claim was false | `siteUrl` declared on the signature; both casts deleted. `src/` now contains no `as never`: `grep -rn 'as never' src/` returns nothing |
 | F2 | Three paths in the supersession matcher could empty the binding set on a corrupt chain, which returns `allow` | running the real matcher against hand-built corrupt graphs instead of reasoning about it | all three closed; the eight states are now permanent benchmark cases, and CI fails on a regression |
+| **D4** | **The first deploy failed to bundle**: `TypeScript emitted no output for src/index.ts`. The root `tsconfig.json` set `noEmit: true`, which our own typecheck wanted and Forge's `ts-loader` cannot work with | the first `forge deploy`, on Dec 17 | `noEmit` removed from the config; the typecheck script and `make check` pass `--noEmit` explicitly, so nothing else changed |
+| **D5** | **Every UI Kit screen crashed on load** with `ReferenceError: React is not defined`. Forge compiles UI Kit `.jsx` with the classic JSX transform (`React.createElement`) and no frontend file imported React, so the console never left Jira's loading placeholder | opening the app's own frame in a browser after the first install and reading its console — Jira's page showed only grey bars and the backend logs were empty | every `.jsx` imports React, and `tests/wiring.spec.ts` fails if one stops |
+| D6 | A type check of the `.jsx` against `@forge/react`'s own types (which nothing ran, because the files are plain JS) found two components used without being imported — `Code` and `ErrorMessage`, a second crash waiting on the use-case tab — plus design tokens that do not exist (`border.radius`, `color.background.neutral.subtlest`), a Lozenge appearance UI Kit does not have (`confirmation`), and props the components ignore (`Label htmlFor`, `Inline wrap`, `LinkButton openNewTab`) | looking for what else D5's blind spot was hiding | all fixed; `npm run check:ui` runs that type check in `make check` and CI and fails on anything but untyped-property reads |
 | F3 | A test named *"corrupt supersession fails closed"* asserted that the old record was **dropped** — the opposite of its name. It had passed since it was written | reading the assertions, not the test names | assertion corrected to keep the record binding and report it unresolved. A green suite is only worth what its assertions say |
 
 D3 is the most serious defect found in this repo, and the most instructive. Three
@@ -105,7 +108,14 @@ seam between the two halves of the app.
 
 The F2/F3 pair is the reason this repo has a benchmark at all: a passing test suite had been
 asserting the wrong thing, and the only way to stop that recurring was to write the expectations
-down separately, commit them before the run, and have CI compare them.
+down by hand, keep them apart from the results, and have CI compare them.
+
+D4–D6 are D3's lesson again, one layer further out. All 170 tests, the
+typechecker, the manifest schema and a headless run of every web page passed
+while the real app could not draw a single screen. The defects lived in the two
+places nothing local exercised: Forge's own bundler, and the UI Kit files that
+the TypeScript check never read. The first install on a real site found D4 and
+D5 within the hour; D6 was found by asking what else that blind spot covered.
 
 ## Tooling friction
 
@@ -113,6 +123,17 @@ down separately, commit them before the run, and have CI compare them.
   run from a Linux shell against a `node_modules` installed on macOS, through a shared folder. A
   platform artifact of the setup, not a project defect; `npm i --no-save @rollup/rollup-<platform>`
   resolves it, and it is in [`RUN-GUIDE.md`](RUN-GUIDE.md) §Troubleshooting because it looks alarming.
+- **`forge` is also Foundry's binary name.** On a machine with Foundry installed (Homebrew puts it at
+  `/opt/homebrew/bin/forge`), `npm install -g @forge/cli` fails with `EEXIST`, and `--force` would
+  break Foundry. `make forge-deploy` runs the Atlassian CLI through `npx -p @forge/cli` instead, so
+  neither tool needs to move.
+- **The CLI's Node range is narrow**: 16.x requires `^22.23.4 || ^24.22.1 || >=26.12.1`, so a current
+  Node 26.10 is rejected. The script prefers Homebrew's `node@24` when it is installed, matching
+  the app's own `nodejs24.x` runtime.
+- **`forge logs` has no follow mode**, so `make forge-logs` fetches the last 30 minutes and saves them.
+- **`forge lint` warns that `app.rovo` is required with `rovo:mcp` from 5 Jan 2027, while
+  `@forge/manifest` 13.11.0 — the version the same CLI ships — rejects `app.rovo` as an unknown
+  property.** The field cannot be added until the schema accepts it; it is tracked under Known gaps.
 - **`@forge/manifest` validation without a login** is genuinely useful and underadvertised. It is
   wired to `npm run manifest:validate` and runs in CI on every push, which caught two module
   mistakes before any deploy.
@@ -132,17 +153,16 @@ down separately, commit them before the run, and have CI compare them.
 
 ## Known gaps — documented not hidden
 
-1. **The app has never been deployed.** No `forge register`, no distribution link; the app id in
-   `manifest.yml` is still all zeros. This gap hid D3 above — a defect that made every surface
-   non-functional — for the whole build, which is the strongest argument there is for closing it
-   first. Every result in this repo comes from the real engine against a
-   seeded store with the platform calls mocked. This is the largest gap in the submission and it
-   caps the Technological Implementation criterion. Fix: [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
-2. **No demo video** — 20% of the score, entirely unaddressed until the deploy lands. §2.5 G2.
-3. **No screenshots**, so the README carries no poster and the claimed UI states are unillustrated.
-   §2.5 G3.
-4. **Three mutations are unaudited** — `discardDraft`, `removeSeedData`, `syncMirrorNow` take no
-   actor, where every other mutation records actor and UTC timestamp. §2.5 G7.
-5. **`core/` imports `store/store` and `@forge/api`**, so the layering guard is narrower than the
-   architecture document's framing implies. Either the seams move behind injected dependencies or
-   the claim narrows to what the test enforces. §2.5 G8.
+1. **Deployed, not yet proven end to end on a real site.** On Dec 17 the app was registered,
+   deployed to the development environment and installed in Jira and Confluence on a demo site.
+   That first install found D4 and D5 within the hour. The run through every surface — seed,
+   panel, console, Rovo agent, MCP tool, workflow validator, graph mirror — is under way; until it
+   is written up here, every result in this repo still comes from the real engine against a
+   seeded store with the platform calls mocked. The production deploy and the distribution link
+   follow it. [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
+2. **No demo video yet** — recorded on the real site once item 1 is done. §2.5 G2.
+3. **The Jira surfaces render in UI Kit; the screenshots show the web build.** The README says so
+   under the gallery. Serving `web/` as Custom UI waits on item 1. §2.5 G9.
+4. **`app.rovo` is not declared.** `forge lint` warns it becomes required for `rovo:mcp` apps from
+   5 Jan 2027, but the schema the current CLI validates against rejects the field (see Tooling
+   friction). Deploys before that date are unaffected; it is added as soon as the schema accepts it.

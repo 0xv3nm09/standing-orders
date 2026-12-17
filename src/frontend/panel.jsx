@@ -110,7 +110,7 @@ const App = () => {
         setNotice(
           input.status === 'draft'
             ? { appearance: 'information', text: 'Draft saved — it binds nothing until a human confirms it.' }
-            : { appearance: 'confirmation', text: 'Decision recorded — it is binding as of its effective date.' }
+            : { appearance: 'success', text: 'Decision recorded — it is binding as of its effective date.' }
         );
         await reload();
       }
@@ -134,7 +134,7 @@ const App = () => {
         setMode('list');
         setSupersedeTarget(null);
         setNotice({
-          appearance: 'confirmation',
+          appearance: 'success',
           text: `Replaced — ${supersedeTarget.displayId} no longer binds; the chain shows both records.`,
         });
         await reload();
@@ -172,7 +172,7 @@ const App = () => {
       const res = await invoke('proposeFromThread', { issueKey });
       if (res.ok) {
         setNotice({
-          appearance: 'confirmation',
+          appearance: 'success',
           text: `Draft ${res.draft.displayId} proposed from this thread — it binds nothing until you confirm it.`,
         });
         await reload();
@@ -212,7 +212,7 @@ const App = () => {
       if (res.ok) {
         setMode('list');
         setNotice({
-          appearance: 'confirmation',
+          appearance: 'success',
           text: `Override recorded — ${res.newCommitment.displayId} replaces the blocker, with your name and reason on it.`,
         });
         await doCheck();
@@ -249,7 +249,7 @@ const App = () => {
               <MicroLabel>STANDING DECISIONS</MicroLabel>
               <Heading size="small">{issueKey}</Heading>
             </Stack>
-            <Inline space="space.100" alignBlock="center" wrap="wrap">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
               <Button appearance="primary" onClick={startCreate}>
                 Record a decision
               </Button>
@@ -264,9 +264,9 @@ const App = () => {
               borderWidth: 'border.width',
               borderStyle: 'solid',
               borderColor: 'color.border',
-              borderRadius: 'border.radius',
+              borderRadius: 'radius.small',
               padding: 'space.050',
-              backgroundColor: 'color.background.neutral.subtlest',
+              backgroundColor: 'color.background.neutral.subtle',
             }}
           >
             <Inline spread="space-between" alignBlock="center">
@@ -409,7 +409,7 @@ const App = () => {
                 borderWidth: 'border.width',
                 borderStyle: 'solid',
                 borderColor: 'color.border.warning',
-                borderRadius: 'border.radius',
+                borderRadius: 'radius.small',
                 padding: 'space.200',
               }}
             >

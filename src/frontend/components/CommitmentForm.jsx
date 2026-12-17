@@ -99,7 +99,7 @@ export function CommitmentForm({
       ) : null}
 
       <Stack space="space.050">
-        <Label label htmlFor="so-statement">
+        <Label labelFor="so-statement">
           Statement — write it as a rule, not a summary
         </Label>
         <TextArea
@@ -116,7 +116,7 @@ export function CommitmentForm({
       </Stack>
 
       <Stack space="space.050">
-        <Label label htmlFor="so-kind">
+        <Label labelFor="so-kind">
           Kind
         </Label>
         <Select
@@ -132,7 +132,7 @@ export function CommitmentForm({
       </Stack>
 
       <Stack space="space.050">
-        <Label label htmlFor="so-scope">
+        <Label labelFor="so-scope">
           Scope
         </Label>
         <Textfield
@@ -149,7 +149,7 @@ export function CommitmentForm({
       </Stack>
 
       <Stack space="space.050">
-        <Label label htmlFor="so-date">
+        <Label labelFor="so-date">
           Effective from
         </Label>
         <Textfield
@@ -162,7 +162,7 @@ export function CommitmentForm({
       </Stack>
 
       <Stack space="space.050">
-        <Label label htmlFor="so-evidence">
+        <Label labelFor="so-evidence">
           Evidence
         </Label>
         <Textfield

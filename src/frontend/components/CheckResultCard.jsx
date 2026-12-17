@@ -32,7 +32,7 @@ export function CheckResultCard({ result, onOverride, onRetry, overriding = fals
 
   if (result.verdict === 'allow') {
     return (
-      <SectionMessage appearance="confirmation" title="Allowed">
+      <SectionMessage appearance="success" title="Allowed">
         <Stack space="space.100">
           <Text>Nothing binds this context. The relevant standing decisions are listed above.</Text>
           <TraceDisclosure trace={result.trace} show={showTrace} onToggle={() => setShowTrace(!showTrace)} />

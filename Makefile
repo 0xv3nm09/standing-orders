@@ -1,13 +1,17 @@
-.PHONY: forge-login forge-deploy forge-logs check test typecheck manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
+.PHONY: forge-login forge-deploy forge-logs check test typecheck ui manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
-check: typecheck test manifest links counts contrast
+check: typecheck ui test manifest links counts contrast
 
 test:
 	npx vitest run
 
 typecheck:
 	npx tsc --noEmit
+
+# The UI Kit .jsx against @forge/react's own component and prop types.
+ui:
+	npm run -s check:ui
 
 manifest:
 	npm run -s manifest:validate

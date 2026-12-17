@@ -23,6 +23,8 @@ import ForgeReconciler, {
   CodeBlock,
   User,
   useProductContext,
+  Code,
+  ErrorMessage,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { CommitmentCard } from './components/CommitmentCard.jsx';
@@ -204,8 +206,8 @@ const App = () => {
           borderWidth: 'border.width',
           borderStyle: 'solid',
           borderColor: 'color.border',
-          borderRadius: 'border.radius',
-          backgroundColor: 'color.background.neutral.subtlest',
+          borderRadius: 'radius.small',
+          backgroundColor: 'color.background.neutral.subtle',
           padding: 'space.400',
         }}
       >
@@ -278,7 +280,7 @@ const App = () => {
           ) : null}
 
           {seedDone ? (
-            <SectionMessage appearance="confirmation" title="Example team ready">
+            <SectionMessage appearance="success" title="Example team ready">
               <Stack space="space.100">
                 <Text>
                   Open{' '}
@@ -354,7 +356,7 @@ const App = () => {
       else {
         setOverlapTarget(null);
         setNotice({
-          appearance: 'confirmation',
+          appearance: 'success',
           text: `Replaced — ${overlapTarget.displayId} no longer binds; the chain shows both records.`,
         });
         await reload();
@@ -379,7 +381,7 @@ const App = () => {
         setNotice(
           input.status === 'draft'
             ? { appearance: 'information', text: 'Draft saved — it binds nothing until a human confirms it.' }
-            : { appearance: 'confirmation', text: 'Decision recorded.' }
+            : { appearance: 'success', text: 'Decision recorded.' }
         );
         await reload();
       }
@@ -477,8 +479,8 @@ const App = () => {
           borderWidth: 'border.width',
           borderStyle: 'solid',
           borderColor: 'color.border',
-          borderRadius: 'border.radius',
-          backgroundColor: 'color.background.neutral.subtlest',
+          borderRadius: 'radius.small',
+          backgroundColor: 'color.background.neutral.subtle',
           padding: 'space.050',
         }}
       >
@@ -530,8 +532,8 @@ const App = () => {
           borderWidth: 'border.width',
           borderStyle: 'solid',
           borderColor: 'color.border',
-          borderRadius: 'border.radius',
-          backgroundColor: 'color.background.neutral.subtlest',
+          borderRadius: 'radius.small',
+          backgroundColor: 'color.background.neutral.subtle',
           padding: 'space.200',
         }}
       >
@@ -546,7 +548,7 @@ const App = () => {
             prior team decisions as AI context; 6.6% would trust an AI with an important decision
             (Stack Overflow Developer Survey 2026).
           </Text>
-          <Inline space="space.100" alignBlock="center" wrap="wrap">
+          <Inline space="space.100" alignBlock="center" shouldWrap>
             {!data.seeded ? (
               <Button appearance="primary" onClick={() => setSeedFlow(true)}>
                 Load the example team
@@ -556,7 +558,7 @@ const App = () => {
               <LinkButton
                 appearance="subtle"
                 href={`${siteUrl.replace(/\/$/, '')}/browse/SHIP-4`}
-                openNewTab
+                target="_blank"
               >
                 Open SHIP-4
               </LinkButton>
@@ -579,7 +581,7 @@ const App = () => {
         <TabPanel>
           <Stack space="space.200">
             <Inline spread="space-between" alignBlock="center">
-              <Inline space="space.100" alignBlock="center" wrap="wrap">
+              <Inline space="space.100" alignBlock="center" shouldWrap>
                 <MicroLabel>SCOPE</MicroLabel>
                 <Select
                   isSearchable={false}
@@ -598,7 +600,7 @@ const App = () => {
                   onChange={(opt) => setReviewFilter(opt.value)}
                 />
               </Inline>
-              <Inline space="space.100" alignBlock="center" wrap="wrap">
+              <Inline space="space.100" alignBlock="center" shouldWrap>
                 <LoadingButton
                   appearance="subtle"
                   isLoading={csvBusy}
@@ -917,8 +919,8 @@ const App = () => {
                     borderWidth: 'border.width',
                     borderStyle: 'solid',
                     borderColor: 'color.border',
-                    borderRadius: 'border.radius',
-                    backgroundColor: 'color.background.neutral.subtlest',
+                    borderRadius: 'radius.small',
+                    backgroundColor: 'color.background.neutral.subtle',
                     padding: 'space.150',
                   }}
                 >

@@ -38,8 +38,8 @@ export function CommitmentCard({ c, variant = 'binding', actions = null }) {
         borderWidth: 'border.width',
         borderStyle: draft ? 'dashed' : 'solid',
         borderColor: draft ? 'color.border.discovery' : 'color.border',
-        borderRadius: 'border.radius',
-        backgroundColor: 'color.background.neutral.subtlest',
+        borderRadius: 'radius.small',
+        backgroundColor: 'color.background.neutral.subtle',
         padding: 'space.200',
       }}
     >
