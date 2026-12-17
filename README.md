@@ -285,6 +285,7 @@ Rule-by-rule with evidence: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 | Document | What it covers |
 | --- | --- |
 | **[REPO-SPEC.md](REPO-SPEC.md)** | The contract with itself: every requirement lifted verbatim, its status, the file manifest, and the ranked gap list that is the build order |
+| **[PRIVACY.md](PRIVACY.md)** · **[TERMS.md](TERMS.md)** | What the app stores (decision records, the audit log, Atlassian account IDs — no names or emails), that nothing leaves Atlassian, and the terms it is offered under |
 | **[SYSTEM_CARD.md](SYSTEM_CARD.md)** | The agent's identity and nine hard boundaries, each with the code and the test that enforces it, plus seven real limitations |
 | **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** | Licence hygiene — every dependency, and proof nothing binary is bundled |
 | **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | The check pipeline, failure contract, supersession, model containment, KVS layout, layering |
