@@ -46,6 +46,7 @@ export interface ProofBundle {
     effective_from: string; evidence: string[]; supersedes: string | null; supersededBy: string | null; mirrored: boolean;
   }[];
   hiddenCount: number;
+  auditTruncated?: boolean;
   mirror: { ok: boolean; ts: string; pushed?: number; deleted?: number; error?: string; skipped?: string } | null;
   audit: { ts: string; action: string; actor: 'app' | 'person'; decision: string | null; statement: string | null; detail: Record<string, unknown> | null; link: string | null }[];
 }

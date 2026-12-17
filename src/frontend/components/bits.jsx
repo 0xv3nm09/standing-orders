@@ -36,7 +36,19 @@ export function MonoChip({ children }) {
   );
 }
 
-export function StatusLozenge({ status, advisory = false }) {
+/** YYYY-MM-DD, UTC — the same day boundary the matcher's onOrBefore uses. */
+export const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * An active record whose effective date is still ahead does not bind yet —
+ * the matcher drops it as not_effective — so it must not wear "Binding".
+ */
+export const isScheduled = (c) => c.status === 'active' && String(c.effective_from).slice(0, 10) > todayUtc();
+
+export function StatusLozenge({ status, advisory = false, effectiveFrom = null }) {
+  if (status === 'active' && effectiveFrom && String(effectiveFrom).slice(0, 10) > todayUtc()) {
+    return <Lozenge appearance="inprogress">Scheduled — not binding yet</Lozenge>;
+  }
   if (status === 'active') {
     return (
       <Lozenge appearance={advisory ? 'new' : 'success'}>

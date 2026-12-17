@@ -312,7 +312,7 @@ async function auditView(ctx: RequestContext, limit = 100) {
       })
     );
     const hiddenIds = new Set(lookups.filter(([, hidden]) => hidden).map(([id]) => id));
-    return page.entries.map((e) => {
+    const entries = page.entries.map((e) => {
       const hidden = e.commitmentId ? hiddenIds.has(e.commitmentId) : false;
       const detail = hidden && e.detail?.statement ? { ...e.detail, statement: undefined } : e.detail;
       return {
@@ -321,12 +321,14 @@ async function auditView(ctx: RequestContext, limit = 100) {
         commitmentDisplayId: e.commitmentId ? `CMT-${e.commitmentId.slice(-4).toUpperCase()}` : null,
       };
     });
+    return { entries, truncated: Boolean(page.truncated) };
 }
 
 resolver.define('getAudit', async ({ context }) => {
   const ctx = context as unknown as RequestContext;
   try {
-    return { unavailable: false, entries: await auditView(ctx) };
+    const { entries, truncated } = await auditView(ctx);
+    return { unavailable: false, entries, truncated };
   } catch {
     return { unavailable: true, message: 'The audit log is unavailable right now.' };
   }
@@ -344,11 +346,11 @@ resolver.define('getProofBundle', async ({ payload, context }) => {
   const siteUrl = String((payload as { siteUrl?: string } | undefined)?.siteUrl ?? '').replace(/\/$/, '');
   try {
     const canView = makePermissionChecker(ctx.accountId);
-    const [all, advisory, mirrorStatus, audit] = await Promise.all([
+    const [all, advisory, mirrorStatus, auditRead] = await Promise.all([
       store.listAllCommitments(),
       store.isAdvisory(),
       store.getMirrorStatus().catch(() => undefined),
-      auditView(ctx, 200),
+      auditView(ctx, 500),
     ]);
     const { visible, hiddenCount } = await filterRegister(all, canView);
     const byId = new Map(visible.map((c) => [c.id, c]));
@@ -375,8 +377,10 @@ resolver.define('getProofBundle', async ({ payload, context }) => {
           }))
           .sort((a, b) => String(a.displayId).localeCompare(String(b.displayId))),
         hiddenCount,
+        // True when the site's log is longer than this export: the oldest entries are not in it.
+        auditTruncated: auditRead.truncated,
         mirror: mirrorStatus ?? null,
-        audit: audit.map((e) => ({
+        audit: auditRead.entries.map((e) => ({
           ts: e.ts,
           action: e.action,
           actor: e.actor === 'app' ? 'app' : 'person',

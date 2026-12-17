@@ -46,7 +46,7 @@ export function CommitmentCard({ c, variant = 'binding', actions = null }) {
       <Stack space="space.100">
         <Inline space="space.100" alignBlock="center" spread="space-between">
           <Inline space="space.100" alignBlock="center">
-            <StatusLozenge status={c.status} />
+            <StatusLozenge status={c.status} effectiveFrom={c.effective_from} />
             <KindLabel kind={c.kind} />
             <Mono>{c.displayId}</Mono>
           </Inline>

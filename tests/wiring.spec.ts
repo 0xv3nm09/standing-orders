@@ -151,4 +151,15 @@ describe('manifest wiring — the frontend can actually reach the backend', () =
     expect(exported).toContain('resolver');
     expect(indexTs).toMatch(/export\s*\{\s*default as resolver\s*\}\s*from\s*'\.\/frontend\/resolver'/);
   });
+
+  it('a decision whose effective date is ahead is never labelled Binding (found live: CMT-0013)', () => {
+    const bits = readFileSync('src/frontend/components/bits.jsx', 'utf8');
+    const card = readFileSync('src/frontend/components/CommitmentCard.jsx', 'utf8');
+    const consoleSrc = readFileSync('src/frontend/console.jsx', 'utf8');
+    // The lozenge checks the date before it says Binding.
+    expect(bits.indexOf('Scheduled — not binding yet')).toBeLessThan(bits.indexOf("'Binding'"));
+    expect(card).toContain('effectiveFrom={c.effective_from}');
+    // The headline count excludes scheduled records.
+    expect(consoleSrc).toContain('active.length - scheduled.length');
+  });
 });

@@ -109,22 +109,58 @@ export async function appendAudit(entry: AuditEntry): Promise<void> {
 
 export interface AuditPage {
   entries: AuditEntry[];
+  /** True when the log is longer than the read cap — the oldest entries were not read. */
+  truncated?: boolean;
+}
+
+/** Forge KVS answers at most 100 values per query page (LIST_QUERY_LIMIT_EXCEEDED above it). */
+export const KVS_PAGE_MAX = 100;
+/** Most audit pages one call will read — 2,000 entries — so a long log cannot exhaust an invocation. */
+export const AUDIT_MAX_PAGES = 20;
+
+/**
+ * Pure paging loop, exported for tests: follow cursors until the store has no
+ * more or the page cap is hit. Returns everything read and whether it stopped early.
+ */
+export async function readAllPages<T>(
+  fetchPage: (cursor?: string) => Promise<{ results: T[]; nextCursor?: string }>,
+  maxPages: number
+): Promise<{ items: T[]; truncated: boolean }> {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < maxPages; i++) {
+    const page = await fetchPage(cursor);
+    items.push(...(page.results ?? []));
+    if (!page.nextCursor) return { items, truncated: false };
+    cursor = page.nextCursor;
+  }
+  return { items, truncated: true };
+}
+
+/** Most register pages one call will read — 5,000 decisions. */
+export const REGISTER_MAX_PAGES = 50;
+
+/** One page of keys under a prefix, at the KVS page maximum. */
+async function prefixPage(prefix: string, cursor?: string) {
+  let q = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(KVS_PAGE_MAX);
+  if (cursor) q = q.cursor(cursor);
+  const page = await q.getMany();
+  return { results: page.results ?? [], nextCursor: page.nextCursor };
 }
 
 /**
- * Audit listing — the one legitimate kvs.query use: `beginsWith('audit:')`,
- * eventual consistency harmless here. Keys sort chronologically; newest first.
+ * Audit listing — a legitimate kvs.query use: `beginsWith('audit:')`,
+ * eventual consistency harmless here. KVS returns keys in ascending order
+ * (oldest first) and at most 100 per page, so this pages through the log and
+ * keeps the newest `limit`. Reading only the first page would hide every
+ * entry after the hundredth.
  */
 export async function listAudit(limit = 100): Promise<AuditPage> {
   try {
-    const page = await kvs
-      .query()
-      .where('key', WhereConditions.beginsWith('audit:'))
-      .limit(limit)
-      .getMany();
-    const entries = (page.results ?? []).map((r) => r.value as AuditEntry);
+    const { items, truncated } = await readAllPages((cursor) => prefixPage('audit:', cursor), AUDIT_MAX_PAGES);
+    const entries = items.map((r) => r.value as AuditEntry);
     entries.sort((a, b) => (a.ts < b.ts ? 1 : -1));
-    return { entries };
+    return { entries: entries.slice(0, limit), truncated: truncated || entries.length > limit };
   } catch (e) {
     throw new StoreUnavailableError(e);
   }
@@ -136,12 +172,10 @@ export async function listAudit(limit = 100): Promise<AuditPage> {
  */
 export async function listAllCommitments(): Promise<Commitment[]> {
   try {
-    const page = await kvs
-      .query()
-      .where('key', WhereConditions.beginsWith('commitment:'))
-      .limit(100)
-      .getMany();
-    return (page.results ?? []).map((r) => r.value as Commitment);
+    // Every page, not just the first 100 — a register past 100 decisions
+    // must not silently lose its tail in the console, the export or the mirror.
+    const { items } = await readAllPages((cursor) => prefixPage('commitment:', cursor), REGISTER_MAX_PAGES);
+    return items.map((r) => r.value as Commitment);
   } catch (e) {
     throw new StoreUnavailableError(e);
   }
@@ -155,12 +189,8 @@ export interface ScopeCount {
 /** Selector counts for the console dropdown — the counts are the feature. */
 export async function listScopeCounts(): Promise<ScopeCount[]> {
   try {
-    const page = await kvs
-      .query()
-      .where('key', WhereConditions.beginsWith('scope:'))
-      .limit(100)
-      .getMany();
-    return (page.results ?? [])
+    const { items } = await readAllPages((cursor) => prefixPage('scope:', cursor), REGISTER_MAX_PAGES);
+    return items
       .filter((r) => r.key !== SITE_INDEX_KEY)
       .map((r) => ({
         selector: (r.key as string).slice('scope:'.length),

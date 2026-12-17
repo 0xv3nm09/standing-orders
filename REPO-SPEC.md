@@ -26,7 +26,7 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 |---|---|---|---|---|
 | R1 | A Forge app "integrating at least one of Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph, or Rovo" | ✅ | `manifest.yml` — Jira (`issuePanel`, `globalPage`, `workflowValidator`), Rovo (`rovo:agent`, `rovo:mcp`), Teamwork Graph (`graph:connector`) | `npm run manifest:validate` |
 | R2 | Stage One: "unmistakably a Forge app using the platform" (pass/fail gate) | ✅ | 10 module types, Forge KVS storage, `@forge/*` only — no external backend | `grep -c '^  [a-z]' manifest.yml`; `docs/ARCHITECTURE.md` §Manifest modules |
-| R3 | "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **partial — deployed and installed on a real site for the first time on Dec 17; the full run-through is in progress** | One resolver shared by all five callers; 185 tests | `make check`; see §2.5 G1 |
+| R3 | "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **partial — deployed and installed on a real site for the first time on Dec 17; the full run-through is in progress** | One resolver shared by all five callers; 191 tests | `make check`; see §2.5 G1 |
 | R4 | Category selection: Apps for Software Teams | ✅ | `docs/COMPETITION.md` §The mandate | — |
 | R5 | "must be capable of being successfully installed in a judge's test environment via an installation link, it must run consistently" | ❌ | — | — (blocked on `forge register` + `forge deploy`; deliberately held — see §2.5 G1) |
 | R6 | "must function as depicted in the video" | ❌ | — | — (no video yet; depends on R5) |
@@ -53,7 +53,7 @@ Lifted from the rules page. Wording in the second column is the brief's, not a r
 | `.gitignore` | No secrets, no build output | present |
 | `.env.example` | A reader configures the project without asking | present |
 | `Makefile` | One obvious command per intent | present — `check` `test` `typecheck` `manifest` `bench` `render` `guarantee` `dev` |
-| `.github/workflows/ci.yml` | A green badge that means something | present — typecheck + 185 tests + manifest schema + a case-sensitive link check + a counts check + a contrast audit on Node 22 and 24, **plus** a `guarantee` job asserting zero false allows and reproducible receipts, **plus** `numbers-in-sync` failing the build if a figure in `docs/RESULTS.md` was hand-edited |
+| `.github/workflows/ci.yml` | A green badge that means something | present — typecheck + 191 tests + manifest schema + a case-sensitive link check + a counts check + a contrast audit on Node 22 and 24, **plus** a `guarantee` job asserting zero false allows and reproducible receipts, **plus** `numbers-in-sync` failing the build if a figure in `docs/RESULTS.md` was hand-edited |
 | `.github/workflows/pages.yml` | The demo outlives the event | present — builds `web/` and publishes it with the recorded runs |
 | `index.html` | Pages entry stub | not needed — the interface's own `web/dist/index.html` is the site root, and Vite's hashed asset names make the old cache-busting redirect redundant |
 | `SYSTEM_CARD.md` | Agent identity, hard boundaries, limitations | present |

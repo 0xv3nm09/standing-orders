@@ -31,7 +31,7 @@ import { invoke } from '@forge/bridge';
 import seedData from '../store/seed-data.json';
 import { CommitmentCard } from './components/CommitmentCard.jsx';
 import { CommitmentForm } from './components/CommitmentForm.jsx';
-import { UnavailableCard, MicroLabel, Mono } from './components/bits.jsx';
+import { UnavailableCard, MicroLabel, Mono, isScheduled } from './components/bits.jsx';
 import { RecordDisclosure } from './components/CommitmentCard.jsx';
 
 /**
@@ -426,6 +426,9 @@ const App = () => {
     .filter((c) => c.status === 'active')
     .sort((a, b) => (a.effective_from < b.effective_from ? 1 : -1));
   const drafts = all.filter((c) => c.status === 'draft');
+  // Scheduled: active on the record, but its effective date is still ahead,
+  // so the matcher drops it as not_effective. Counted apart from binding.
+  const scheduled = active.filter(isScheduled);
   const superseded = all
     .filter((c) => c.status === 'superseded')
     .sort((a, b) => (a.effective_from < b.effective_from ? 1 : -1));
@@ -525,6 +528,18 @@ const App = () => {
     }
   };
 
+  // What each audit entry was about, in words: the issue a block happened on,
+  // the reason an override gave, or the decision's statement (only for
+  // decisions this person can see — the register is already filtered).
+  const statementById = new Map((data.commitments ?? []).map((c) => [c.id, c.statement]));
+  const auditDetail = (e) => {
+    const d = e.detail ?? {};
+    if (e.action === 'block' && d.issueKey) return `on ${d.issueKey}`;
+    if (e.action === 'override' && d.reason) return `reason: ${d.reason}`;
+    if (e.action === 'seed' && d.project) return `${d.project}${d.commitments ? ` · ${d.commitments} decisions` : ''}`;
+    if (e.action === 'mirror-sync' && d.pushed !== undefined) return `${d.pushed} pushed`;
+    return d.statement ?? (e.commitmentId ? statementById.get(e.commitmentId) : undefined) ?? null;
+  };
   const auditRows = (audit?.entries ?? []).map((e, i) => ({
     key: `${e.ts}-${i}`,
     cells: [
@@ -551,9 +566,9 @@ const App = () => {
       },
       {
         key: 'detail',
-        content: e.detail?.statement ? (
+        content: auditDetail(e) ? (
           <Text size="small" color="color.text.subtlest">
-            {String(e.detail.statement).slice(0, 90)}
+            {String(auditDetail(e)).slice(0, 90)}
           </Text>
         ) : null,
       },
@@ -607,10 +622,18 @@ const App = () => {
           <Inline space="space.200" alignBlock="center">
             <Inline space="space.050" alignBlock="center">
               <Text size="large" weight="semibold">
-                {active.length}
+                {active.length - scheduled.length}
               </Text>
               <MicroLabel>BINDING</MicroLabel>
             </Inline>
+            {scheduled.length ? (
+              <Inline space="space.050" alignBlock="center">
+                <Text size="large" weight="semibold" color="color.text.subtlest">
+                  {scheduled.length}
+                </Text>
+                <MicroLabel>SCHEDULED</MicroLabel>
+              </Inline>
+            ) : null}
             <Inline space="space.050" alignBlock="center">
               <Text size="large" weight="semibold" color="color.text.subtlest">
                 {superseded.length}
@@ -893,7 +916,7 @@ const App = () => {
                     { key: 'actor', content: 'Actor' },
                     { key: 'action', content: 'Action' },
                     { key: 'commitment', content: 'Decision' },
-                    { key: 'detail', content: 'Statement' },
+                    { key: 'detail', content: 'Detail' },
                   ],
                 }}
                 rows={auditRows}
@@ -902,6 +925,11 @@ const App = () => {
                 isLoading={false}
               />
             )}
+            {audit?.truncated ? (
+              <Text size="small" color="color.text.subtlest">
+                Showing the newest {(audit.entries ?? []).length} entries. Older ones are kept and not shown here.
+              </Text>
+            ) : null}
 
             <Box
               xcss={{
@@ -928,7 +956,8 @@ const App = () => {
                   {proof && proof.ok ? (
                     <Text size="small" color="color.text.subtlest">
                       {proof.bundle.register.length} decisions · {proof.bundle.audit.length} audit
-                      entries · exported {proof.bundle.exportedAt}
+                      entries{proof.bundle.auditTruncated ? ' (newest only)' : ''} · exported{' '}
+                      {proof.bundle.exportedAt}
                     </Text>
                   ) : null}
                 </Inline>
