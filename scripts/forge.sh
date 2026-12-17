@@ -30,6 +30,17 @@ case "${1:-deploy}" in
     # A deploy updates an installed development app in place; installing again
     # only asks two questions and reports "already installed". Skip it then.
     installed=$(afc install list -e development 2>/dev/null)
+    # New scopes only take effect after an upgrade, in every product the app is installed in.
+    if grep -q "new scopes" "$log" && [[ -n "$installed" ]]; then
+      site="${SITE#https://}"
+      [[ -z "$site" ]] && site=$(print -r -- "$installed" | grep -oE '[a-z0-9-]+\.atlassian\.net' | head -1)
+      for product in jira confluence; do
+        step "new scopes — upgrading the install in $product on $site"
+        afc install --upgrade --site "$site" --product "$product" -e development 2>&1 | tee -a "$log"
+      done
+      step "done — log saved to $log"
+      exit 0
+    fi
     if [[ -n "$SITE" && "$installed" == *"${SITE#https://}"* ]] || [[ -z "$SITE" && "$installed" == *[Jj]ira* ]]; then
       step "already installed — the deploy has updated it in place"
       step "done — log saved to $log"

@@ -16,6 +16,8 @@ permissions:
     # them on unseed.
     - manage:jira-configuration
     - read:confluence-content.summary
+    # FR-13 space:KEY selectors: the permission probe reads /wiki/api/v2/spaces
+    - read:space:confluence
     # Teamwork Graph mirror (best effort — app is fully functional without it)
     - read:object:jira
     - write:object:jira
