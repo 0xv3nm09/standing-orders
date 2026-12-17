@@ -1,0 +1,249 @@
+# Every feature, in plain words — the text the Achievements page and
+# docs/ACHIEVEMENTS.md are built from. Words only: every count, date and
+# "proven" mark comes from evidence/live/ (scripts/live_summary.mjs), and the
+# check fails if a feature in manifest.yml or the resolver file has no entry
+# here, or if a screenshot listed here is missing.
+#
+# key      — the manifest module key, or the resolver name
+# name     — what a person would call it
+# everyday — one sentence, for someone who has never used Jira
+# judges   — why it matters, one sentence
+# how      — how it ran in the proof run: ui (clicked in Jira), rovo (asked in
+#            Rovo chat), rest (Jira's own workflow API), call (the console's own
+#            request, sent from the signed-in Jira page — the same request its
+#            button sends), auto (runs by itself), none (not run, with why)
+# screens  — files in evidence/live/screens/, taken on the site in the run
+# note     — anything a reader of the numbers should know
+
+# One line per screenshot, used as its caption and alt text.
+captions:
+  panel-ship4.jpg: The Standing Orders panel on SHIP-4 — the decisions that bind it, with owner, date, scope and evidence.
+  panel-check-ship4.jpg: Check this work on SHIP-4 — the verdict names the standing decision, who made it and when.
+  gate-refused-ship4.jpg: Jira refuses Start Progress on SHIP-4 and names the decision that blocks it.
+  agent-check.jpg: The Decision Recorder in Rovo chat checks SHIP-4 and answers Block, with the citing decision.
+  agent-draft.jpg: The agent drafts a decision from the SHIP-5 discussion; the draft binds nothing until a person confirms.
+  agent-override-confirm.jpg: Rovo asks the person to confirm before the agent records an override.
+  agent-override-result.jpg: The override is recorded as a new decision that replaces the old one, with the reason.
+  register-supersede.jpg: The register after a replacement — the new decision binds, the old one stays on the record.
+  audit-log.jpg: The audit log — every block, draft, confirmation, discard, replacement and override, with who and when.
+  console-after-reset.jpg: The console after a reset — 4 binding, 1 scheduled, 2 replaced, 0 drafts.
+  reset-result.jpg: Reset example decisions — what was removed and rewritten; the SHIP project is unchanged.
+  settings-mirror-indexed.jpg: Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed.
+  use-cases.jpg: The use cases run on the site — each verdict next to what was expected.
+  rovo-search-mirror.jpg: Rovo Search on the site finds CMT-0013 as a document from the mirror.
+  deploy-broken-runtime.jpg: Version 4.8.0 for a few minutes — the console failing because the runtime files were an HTML page (defect D18).
+
+groups:
+  - title: See what binds the work
+    lead: Open any Jira issue and the decisions that apply to it are right there, newest first.
+    features:
+      - key: so-issue-panel
+        name: Standing Orders panel on every issue
+        everyday: A box on each Jira ticket listing the team rules that apply to that ticket.
+        judges: The decision is in front of the person doing the work, not in a wiki nobody opens.
+        how: [ui]
+        screens: [panel-ship4.jpg]
+      - key: getPanelData
+        name: Load the decisions for this issue
+        everyday: Works out which rules apply, from the ticket's project and components.
+        judges: Scope matching is deterministic code, the same in the panel, the gate and the agent.
+        how: [ui, call]
+        screens: [panel-ship4.jpg]
+      - key: runCheck
+        name: Check this work
+        everyday: One button that says whether the work is allowed, and which rule says no.
+        judges: The verdict names a person, a date and the evidence, and replays to the same receipt.
+        how: [ui, call]
+        screens: [panel-check-ship4.jpg]
+
+  - title: Agents ask before they act
+    lead: Rovo agents get the same answer a person gets, and they can propose but never decide.
+    features:
+      - key: so-capture-agent
+        name: Decision Recorder (Rovo agent)
+        everyday: A chat assistant in Jira that checks the rules, drafts new ones and records exceptions.
+        judges: It runs the same three actions as everything else; nothing it drafts binds until a person confirms.
+        how: [rovo]
+        screens: [agent-check.jpg, agent-draft.jpg]
+      - key: check-commitment
+        name: Agent checks the rules before work starts
+        everyday: Before an AI starts a task, it asks whether a team rule forbids it.
+        judges: An agent is refused with a citation it can show the user, not a silent failure.
+        how: [rovo]
+        screens: [agent-check.jpg]
+      - key: propose-commitment
+        name: Agent drafts a decision from a discussion
+        everyday: The AI reads a ticket's comment thread and writes down what the team decided.
+        judges: Drafts arrive unbound; a human has to confirm, so the model never makes law.
+        how: [rovo]
+        screens: [agent-draft.jpg]
+      - key: record-override
+        name: Agent records an exception, with a reason
+        everyday: When a rule has to be broken, the AI writes down who decided, why, and when.
+        judges: Overrides are new records that replace the old one, so the history stays readable.
+        how: [rovo]
+        screens: [agent-override-confirm.jpg, agent-override-result.jpg]
+      - key: so-mcp
+        name: The same checks for outside AI tools (MCP)
+        everyday: Lets AI tools outside Jira ask the same question through a standard plug.
+        judges: One answer for every agent, inside Atlassian or not.
+        how: [none]
+        why_not: needs an external MCP client connected to the site, which this run did not use
+      - key: proposeFromThread
+        name: Propose from this thread
+        everyday: The panel's button that turns a ticket's discussion into a draft decision.
+        judges: Uses the Forge LLM for wording only; the draft is checked and stored by code.
+        how: [call]
+
+  - title: Decisions on the record
+    lead: Every decision has an owner, a date, evidence and the record it replaced.
+    features:
+      - key: so-console
+        name: Standing Orders console
+        everyday: One page listing every team rule, its history and the log of who did what.
+        judges: The register, audit log, settings and use cases live in one Jira page.
+        how: [ui]
+        screens: [console-after-reset.jpg, register-supersede.jpg]
+      - key: getConsoleData
+        name: Load the register
+        everyday: Shows how many rules bind now, how many start later, and how many were replaced.
+        judges: Counts are computed from stored records on every load, not cached text.
+        how: [ui]
+        screens: [console-after-reset.jpg]
+      - key: createCommitment
+        name: Record a decision
+        everyday: Write down a rule with its owner, start date, scope and the ticket that proves it.
+        judges: Typed records with evidence links, not free text.
+        how: [call]
+      - key: confirmDraft
+        name: Confirm a draft
+        everyday: A person approves a draft so it becomes a real rule.
+        judges: The human gate between what a model suggests and what binds.
+        how: [call]
+        screens: [audit-log.jpg]
+      - key: discardDraft
+        name: Discard a draft
+        everyday: Throw away a suggestion nobody agreed to.
+        judges: Rejected drafts leave a trace in the audit log.
+        how: [call]
+        screens: [audit-log.jpg]
+      - key: supersedeCommitment
+        name: Replace a decision
+        everyday: Change a rule by writing a new one that points back to the old one.
+        judges: Nothing is edited in place, so "what did we believe in June?" has an answer.
+        how: [call]
+        screens: [register-supersede.jpg]
+        note: The refused call was the test script's mistake — it sent no decision id, and the app answered "not found" instead of guessing.
+      - key: overrideBlock
+        name: Override a block, with a reason
+        everyday: Go ahead anyway, but your name and reason are written down first.
+        judges: Overrides are never silent, and the reason is required.
+        how: [call]
+        screens: [panel-check-ship4.jpg, audit-log.jpg]
+      - key: checkOverlap
+        name: Warn about overlapping decisions
+        everyday: Tells you when a new rule covers the same ground as an existing one.
+        judges: Flags existing decisions on the same scope before a new one is recorded.
+        how: [call]
+
+  - title: Work stops where a decision says so
+    lead: A Jira workflow transition is refused while a narrow decision still binds the issue.
+    features:
+      - key: so-validator
+        name: Workflow gate
+        everyday: Jira itself refuses to start a task that breaks a team rule, and says which rule.
+        judges: Enforcement in Jira's own workflow, scoped so project-wide decisions inform but do not block.
+        how: [rest, ui]
+        screens: [gate-refused-ship4.jpg]
+        proof: evidence/live/gate-2026-12-17T20-34-57Z.json
+      - key: setAdvisory
+        name: Advisory mode switch
+        everyday: Turn enforcement off for the whole site while still showing every answer.
+        judges: A safe rollout path, and every switch is in the audit log.
+        how: [call]
+        screens: [settings-mirror-indexed.jpg]
+
+  - title: Found from anywhere
+    lead: Site-wide decisions are mirrored into the Teamwork Graph, so Rovo Search finds them.
+    features:
+      - key: so-graph-mirror
+        name: Teamwork Graph mirror
+        everyday: Copies site-wide rules into Atlassian search so people find them without this app.
+        judges: The graph confirms the record is indexed; the app checks instead of assuming.
+        how: [ui]
+        screens: [rovo-search-mirror.jpg, settings-mirror-indexed.jpg]
+      - key: so-mirror-sync
+        name: Daily mirror sync
+        everyday: Keeps the search copy up to date by itself, once a day.
+        judges: No one has to remember to publish decisions.
+        how: [auto]
+      - key: syncMirrorNow
+        name: Sync mirror now
+        everyday: Push the latest rules into search right away.
+        judges: The answer counts what the graph accepted, not what was sent.
+        how: [ui]
+        screens: [settings-mirror-indexed.jpg]
+      - key: checkMirrorIndex
+        name: Check search index
+        everyday: Asks Atlassian whether each copied rule is searchable yet.
+        judges: Proof from the graph itself — INDEXED, not "sent".
+        how: [ui]
+        screens: [settings-mirror-indexed.jpg]
+
+  - title: Proof you can check
+    lead: Every action is logged, and the whole state can be exported and replayed.
+    features:
+      - key: getAudit
+        name: Audit log
+        everyday: A list of who blocked, decided, replaced or overrode what, and when.
+        judges: Every surface writes to one log — panel, agent, gate and console.
+        how: [ui]
+        screens: [audit-log.jpg]
+      - key: getProofBundle
+        name: Build proof bundle
+        everyday: Downloads everything the app knows as one file anyone can check.
+        judges: The figures on this page are computed from these exported files.
+        how: [call]
+      - key: getDiagnostics
+        name: Diagnostics
+        everyday: Shows what the app currently believes, as plain data.
+        judges: Configuration is readable, not hidden.
+        how: [ui]
+      - key: getRegisterCsv
+        name: Export to CSV
+        everyday: Download the rules as a spreadsheet.
+        judges: The register leaves the app in a standard format.
+        how: [call]
+      - key: listScenarios
+        name: Use cases list
+        everyday: The example situations the app is tested against on the site.
+        judges: The same scenarios as the offline benchmark.
+        how: [ui]
+        screens: [use-cases.jpg]
+      - key: runScenario
+        name: Run the use cases
+        everyday: Runs each example on the real site and shows whether the answer was right.
+        judges: Each verdict is compared with what was expected, and the receipt is kept.
+        how: [ui, call]
+        screens: [use-cases.jpg]
+
+  - title: A demo team, one click away
+    lead: An example project with issues, a discussion and seven decisions, for trying it safely.
+    features:
+      - key: seedStep
+        name: Set up the example team
+        everyday: Creates a sample project so you can try the app without touching real work.
+        judges: Each step is idempotent; running it again reuses what exists.
+        how: [call]
+      - key: resetExampleDecisions
+        name: Reset example decisions
+        everyday: Puts the sample rules back as they started, keeping the sample project.
+        judges: A clean demo without deleting anything a person created outside the example.
+        how: [ui]
+        screens: [reset-result.jpg, console-after-reset.jpg]
+      - key: removeSeedData
+        name: Remove example data
+        everyday: Deletes the sample project and its rules.
+        judges: Cleans up completely when you are done.
+        how: [none]
+        why_not: it deletes the SHIP project the demo runs on, so it is never run on the demo site

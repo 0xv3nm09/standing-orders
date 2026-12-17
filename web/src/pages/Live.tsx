@@ -8,7 +8,7 @@ import { BUNDLES, LIVE, LIVE_DEFECTS, LIVE_SUMMARY, compareLive, fileHref, recor
  * list is dated and written by hand — it is a log of what was exercised, not
  * a figure — and every receipt below is read from evidence/live/.
  */
-const AS_OF = '2026-12-17';
+const AS_OF = '2026-12-18';
 const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'Deployed and installed', how: 'Version 4.7.0, development environment, a Forge demo site with Rovo; installed in Jira and Confluence. Example team loaded: SHIP, 2 components, 20 issues, the 15-comment thread on SHIP-5, 7 decisions.' },
   { done: true, what: 'Reset to a clean slate', how: 'Settings \u2192 Reset example decisions: "9 removed, 7 written; the SHIP project is unchanged". Register: 4 binding, 1 scheduled, 2 replaced, 0 drafts. CMT-0013 (in force July 2027) reads Scheduled.' },
@@ -20,8 +20,9 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: '5 \u00b7 Found from anywhere', how: 'Teamwork Graph mirror connected by an admin. Sync pushed 1 record; the graph reports CMT-0013 INDEXED; Rovo Search returns "CMT-0013: Every production change links the Jira issue that approved it" with Standing Orders mirror as a source.' },
   { done: true, what: '6 \u00b7 Every use case against the site', how: 'All four (block, allow, superseded, narrowest scope) as expected, through the real engine.' },
   { done: true, what: 'Proof bundle', how: 'Exported from the Audit tab, captured from the app\u2019s own response and checked byte for byte: 9 decisions, 27 audit events, below. The site was then reset again for filming.' },
+  { done: true, what: 'The full feature run, on 4.9.0', how: `With the call ledger deployed: every console feature, the gate on SHIP-4 and SHIP-6, all three Rovo actions, mirror sync and index check, the use cases, then a reset for filming. ${LIVE_SUMMARY ? `${LIVE_SUMMARY.features.provenLive} of ${LIVE_SUMMARY.features.total} features are on the ledger` : 'The ledger'} — feature by feature, with screenshots, on the Achievements page.` },
   { done: false, what: 'MCP tool from an external client', how: 'Not exercised: it needs an MCP client signed in to the site. The same action ran through the Rovo agent.' },
-  { done: false, what: 'Production deploy and distribution link', how: 'Development only so far.' },
+  { done: false, what: 'Distribution link', how: 'Production is deployed (version 2.0.0, the 4.7.0 code); the installation link is not shared yet.' },
 ];
 
 const ACTION: Record<string, string> = {

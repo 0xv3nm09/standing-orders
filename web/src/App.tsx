@@ -11,6 +11,7 @@ import { HowPage } from './pages/How';
 import { UseCasesPage } from './pages/UseCases';
 import { StackPage } from './pages/Stack';
 import { LivePage } from './pages/Live';
+import { AchievementsPage } from './pages/Achievements';
 
 const VALID = new Set(PAGES.flatMap((g) => g.items.map((i) => i.id)));
 const fromHash = (): Page => {
@@ -37,6 +38,7 @@ export default function App() {
         {page === 'register' && <RegisterPage />}
         {page === 'evidence' && <EvidencePage />}
         {page === 'live' && <LivePage />}
+        {page === 'achievements' && <AchievementsPage />}
         {page === 'mcp' && <McpPage />}
         {page === 'rovo' && <RovoPage go={go} />}
         {page === 'validator' && <ValidatorPage />}

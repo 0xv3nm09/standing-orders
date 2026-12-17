@@ -17,3 +17,5 @@ web/node_modules/
 web/dist/
 web/*.tsbuildinfo
 .forge-logs/
+# Forge runtime files fetched with curl when Node cannot reach the CDN (scripts/forge.sh)
+.forge-runtime/

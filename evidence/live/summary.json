@@ -1,28 +1,28 @@
 {
   "schema": "standing-orders/live-summary@1",
   "generatedFrom": [
-    "evidence/live/bundle-2026-12-17T13-36-24-807Z.json",
+    "evidence/live/bundle-2026-12-17T20-43-12-242Z.json",
     "evidence/live/2026-12-17-SHIP-4-check.json",
     "evidence/live/receipt-2026-12-17T13-30-42-325Z.json",
     "evidence/live/defects.json"
   ],
   "site": "https://one-atlas-vipr.atlassian.net",
   "firstEvent": "2026-12-17T08:53:34.846Z",
-  "latestExport": "2026-12-17T13:36:24.807Z",
-  "bundle": "evidence/live/bundle-2026-12-17T13-36-24-807Z.json",
+  "latestExport": "2026-12-17T20:43:12.242Z",
+  "bundle": "evidence/live/bundle-2026-12-17T20-43-12-242Z.json",
   "register": {
-    "decisions": 9,
-    "inForce": 5,
+    "decisions": 7,
+    "inForce": 4,
     "scheduled": [
       "CMT-0013"
     ],
-    "replaced": 3,
+    "replaced": 2,
     "hiddenFromExporter": 0
   },
   "audit": {
-    "events": 27,
+    "events": 58,
     "truncated": false,
-    "blocks": 12,
+    "blocks": 25,
     "issuesBlocked": [
       "SHIP-4",
       "SHIP-7"
@@ -30,28 +30,32 @@
     "surfaces": [
       "Rovo agent / MCP action",
       "issue panel",
-      "console use cases"
+      "console use cases",
+      "workflow gate"
     ],
-    "overrides": 2,
-    "overridesWithReason": 2,
+    "overrides": 4,
+    "overridesWithReason": 4,
     "agentDrafts": [
+      "CMT-172A",
+      "CMT-F4C2",
       "CMT-0B3E",
       "CMT-D403"
     ],
     "confirmedByAPerson": [
+      "CMT-A71E",
       "CMT-0B3E"
     ],
-    "resets": 1
+    "resets": 3
   },
   "mirror": {
-    "syncs": 5,
-    "pushed": 3,
+    "syncs": 6,
+    "pushed": 4,
     "refusedByGraph": 1,
     "skippedNoConnection": 1,
     "indexed": [
       "CMT-0013"
     ],
-    "indexCheckedAt": "2026-12-17T13:35:55.932Z"
+    "indexCheckedAt": "2026-12-17T20:41:40.567Z"
   },
   "receipts": [
     {
@@ -84,12 +88,89 @@
     }
   ],
   "receiptsMatchingRecorded": 2,
-  "defectsFound": 16,
+  "defectsFound": 18,
   "defectsFile": "evidence/live/defects.json",
   "features": {
-    "ledgerInBundle": false,
+    "ledgerInBundle": true,
     "total": 32,
-    "provenLive": 15,
+    "provenLive": 29,
+    "screenshots": 14,
+    "groups": [
+      {
+        "title": "See what binds the work",
+        "lead": "Open any Jira issue and the decisions that apply to it are right there, newest first.",
+        "keys": [
+          "so-issue-panel",
+          "getPanelData",
+          "runCheck"
+        ]
+      },
+      {
+        "title": "Agents ask before they act",
+        "lead": "Rovo agents get the same answer a person gets, and they can propose but never decide.",
+        "keys": [
+          "so-capture-agent",
+          "check-commitment",
+          "propose-commitment",
+          "record-override",
+          "so-mcp",
+          "proposeFromThread"
+        ]
+      },
+      {
+        "title": "Decisions on the record",
+        "lead": "Every decision has an owner, a date, evidence and the record it replaced.",
+        "keys": [
+          "so-console",
+          "getConsoleData",
+          "createCommitment",
+          "confirmDraft",
+          "discardDraft",
+          "supersedeCommitment",
+          "overrideBlock",
+          "checkOverlap"
+        ]
+      },
+      {
+        "title": "Work stops where a decision says so",
+        "lead": "A Jira workflow transition is refused while a narrow decision still binds the issue.",
+        "keys": [
+          "so-validator",
+          "setAdvisory"
+        ]
+      },
+      {
+        "title": "Found from anywhere",
+        "lead": "Site-wide decisions are mirrored into the Teamwork Graph, so Rovo Search finds them.",
+        "keys": [
+          "so-graph-mirror",
+          "so-mirror-sync",
+          "syncMirrorNow",
+          "checkMirrorIndex"
+        ]
+      },
+      {
+        "title": "Proof you can check",
+        "lead": "Every action is logged, and the whole state can be exported and replayed.",
+        "keys": [
+          "getAudit",
+          "getProofBundle",
+          "getDiagnostics",
+          "getRegisterCsv",
+          "listScenarios",
+          "runScenario"
+        ]
+      },
+      {
+        "title": "A demo team, one click away",
+        "lead": "An example project with issues, a discussion and seven decisions, for trying it safely.",
+        "keys": [
+          "seedStep",
+          "resetExampleDecisions",
+          "removeSeedData"
+        ]
+      }
+    ],
     "list": [
       {
         "kind": "module",
@@ -98,8 +179,29 @@
         "name": "Standing Orders",
         "entry": "resolver:*",
         "calls": null,
-        "other": null,
-        "provenLive": true
+        "other": {
+          "count": 8,
+          "what": "block from the issue panel"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "See what binds the work",
+          "name": "Standing Orders panel on every issue",
+          "everyday": "A box on each Jira ticket listing the team rules that apply to that ticket.",
+          "judges": "The decision is in front of the person doing the work, not in a wiki nobody opens.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/panel-ship4.jpg",
+              "caption": "The Standing Orders panel on SHIP-4 — the decisions that bind it, with owner, date, scope and evidence."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -108,8 +210,33 @@
         "name": "Standing Orders",
         "entry": "resolver:*",
         "calls": null,
-        "other": null,
-        "provenLive": true
+        "other": {
+          "count": 18,
+          "what": "console action on the record"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Standing Orders console",
+          "everyday": "One page listing every team rule, its history and the log of who did what.",
+          "judges": "The register, audit log, settings and use cases live in one Jira page.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/console-after-reset.jpg",
+              "caption": "The console after a reset — 4 binding, 1 scheduled, 2 replaced, 0 drafts."
+            },
+            {
+              "file": "evidence/live/screens/register-supersede.jpg",
+              "caption": "The register after a replacement — the new decision binds, the old one stays on the record."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -117,12 +244,35 @@
         "key": "check-commitment",
         "name": "Check standing commitments",
         "entry": "action:check-commitment",
-        "calls": null,
-        "other": {
+        "calls": {
           "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:36:52.490Z",
+          "last": "2026-12-17T20:36:52.490Z"
+        },
+        "other": {
+          "count": 3,
           "what": "block from the Rovo agent / MCP action"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Agents ask before they act",
+          "name": "Agent checks the rules before work starts",
+          "everyday": "Before an AI starts a task, it asks whether a team rule forbids it.",
+          "judges": "An agent is refused with a citation it can show the user, not a silent failure.",
+          "how": [
+            "rovo"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/agent-check.jpg",
+              "caption": "The Decision Recorder in Rovo chat checks SHIP-4 and answers Block, with the citing decision."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -130,12 +280,35 @@
         "key": "propose-commitment",
         "name": "Propose a decision from a discussion",
         "entry": "action:propose-commitment",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:38:24.429Z",
+          "last": "2026-12-17T20:38:24.429Z"
+        },
         "other": {
-          "count": 2,
+          "count": 4,
           "what": "draft the agent proposed"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Agents ask before they act",
+          "name": "Agent drafts a decision from a discussion",
+          "everyday": "The AI reads a ticket's comment thread and writes down what the team decided.",
+          "judges": "Drafts arrive unbound; a human has to confirm, so the model never makes law.",
+          "how": [
+            "rovo"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/agent-draft.jpg",
+              "caption": "The agent drafts a decision from the SHIP-5 discussion; the draft binds nothing until a person confirms."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -143,9 +316,36 @@
         "key": "record-override",
         "name": "Record an override",
         "entry": "action:record-override",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:37:34.533Z",
+          "last": "2026-12-17T20:37:34.533Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Agents ask before they act",
+          "name": "Agent records an exception, with a reason",
+          "everyday": "When a rule has to be broken, the AI writes down who decided, why, and when.",
+          "judges": "Overrides are new records that replace the old one, so the history stays readable.",
+          "how": [
+            "rovo"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/agent-override-confirm.jpg",
+              "caption": "Rovo asks the person to confirm before the agent records an override."
+            },
+            {
+              "file": "evidence/live/screens/agent-override-result.jpg",
+              "caption": "The override is recorded as a new decision that replaces the old one, with the reason."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -154,8 +354,33 @@
         "name": "Decision Recorder",
         "entry": null,
         "calls": null,
-        "other": null,
-        "provenLive": true
+        "other": {
+          "count": 7,
+          "what": "agent check or draft on the record"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Agents ask before they act",
+          "name": "Decision Recorder (Rovo agent)",
+          "everyday": "A chat assistant in Jira that checks the rules, drafts new ones and records exceptions.",
+          "judges": "It runs the same three actions as everything else; nothing it drafts binds until a person confirms.",
+          "how": [
+            "rovo"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/agent-check.jpg",
+              "caption": "The Decision Recorder in Rovo chat checks SHIP-4 and answers Block, with the citing decision."
+            },
+            {
+              "file": "evidence/live/screens/agent-draft.jpg",
+              "caption": "The agent drafts a decision from the SHIP-5 discussion; the draft binds nothing until a person confirms."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -165,7 +390,20 @@
         "entry": null,
         "calls": null,
         "other": null,
-        "provenLive": false
+        "provenLive": false,
+        "plain": {
+          "group": "Agents ask before they act",
+          "name": "The same checks for outside AI tools (MCP)",
+          "everyday": "Lets AI tools outside Jira ask the same question through a standard plug.",
+          "judges": "One answer for every agent, inside Atlassian or not.",
+          "how": [
+            "none"
+          ],
+          "whyNot": "needs an external MCP client connected to the site, which this run did not use",
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "module",
@@ -173,9 +411,36 @@
         "key": "so-validator",
         "name": "Standing Orders validator",
         "entry": "workflow:validator",
-        "calls": null,
-        "other": null,
-        "provenLive": false
+        "calls": {
+          "count": 3,
+          "failures": 0,
+          "first": "2026-12-17T20:34:57.982Z",
+          "last": "2026-12-17T20:39:39.533Z"
+        },
+        "other": {
+          "count": 2,
+          "what": "transition refused, on the record"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Work stops where a decision says so",
+          "name": "Workflow gate",
+          "everyday": "Jira itself refuses to start a task that breaks a team rule, and says which rule.",
+          "judges": "Enforcement in Jira's own workflow, scoped so project-wide decisions inform but do not block.",
+          "how": [
+            "rest",
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": "evidence/live/gate-2026-12-17T20-34-57Z.json",
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/gate-refused-ship4.jpg",
+              "caption": "Jira refuses Start Progress on SHIP-4 and names the decision that blocks it."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -183,9 +448,37 @@
         "key": "so-graph-mirror",
         "name": "Standing Orders mirror",
         "entry": "graph:connection-change",
-        "calls": null,
-        "other": null,
-        "provenLive": true
+        "calls": {
+          "count": 0,
+          "failures": 0
+        },
+        "other": {
+          "count": 1,
+          "what": "record the graph reports INDEXED"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Found from anywhere",
+          "name": "Teamwork Graph mirror",
+          "everyday": "Copies site-wide rules into Atlassian search so people find them without this app.",
+          "judges": "The graph confirms the record is indexed; the app checks instead of assuming.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/rovo-search-mirror.jpg",
+              "caption": "Rovo Search on the site finds CMT-0013 as a document from the mirror."
+            },
+            {
+              "file": "evidence/live/screens/settings-mirror-indexed.jpg",
+              "caption": "Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed."
+            }
+          ]
+        }
       },
       {
         "kind": "module",
@@ -193,9 +486,25 @@
         "key": "so-mirror-sync",
         "name": "so-mirror-sync",
         "entry": "trigger:mirror-sync",
-        "calls": null,
+        "calls": {
+          "count": 0,
+          "failures": 0
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": false,
+        "plain": {
+          "group": "Found from anywhere",
+          "name": "Daily mirror sync",
+          "everyday": "Keeps the search copy up to date by itself, once a day.",
+          "judges": "No one has to remember to publish decisions.",
+          "how": [
+            "auto"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -203,9 +512,33 @@
         "key": "getPanelData",
         "name": "getPanelData",
         "entry": "resolver:getPanelData",
-        "calls": null,
+        "calls": {
+          "count": 2,
+          "failures": 0,
+          "first": "2026-12-17T20:35:10.437Z",
+          "last": "2026-12-17T20:36:27.287Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "See what binds the work",
+          "name": "Load the decisions for this issue",
+          "everyday": "Works out which rules apply, from the ticket's project and components.",
+          "judges": "Scope matching is deterministic code, the same in the panel, the gate and the agent.",
+          "how": [
+            "ui",
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/panel-ship4.jpg",
+              "caption": "The Standing Orders panel on SHIP-4 — the decisions that bind it, with owner, date, scope and evidence."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -213,12 +546,36 @@
         "key": "runCheck",
         "name": "runCheck",
         "entry": "resolver:runCheck",
-        "calls": null,
+        "calls": {
+          "count": 3,
+          "failures": 0,
+          "first": "2026-12-17T20:35:12.318Z",
+          "last": "2026-12-17T20:39:58.537Z"
+        },
         "other": {
-          "count": 5,
+          "count": 8,
           "what": "block from the issue panel"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "See what binds the work",
+          "name": "Check this work",
+          "everyday": "One button that says whether the work is allowed, and which rule says no.",
+          "judges": "The verdict names a person, a date and the evidence, and replays to the same receipt.",
+          "how": [
+            "ui",
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/panel-check-ship4.jpg",
+              "caption": "Check this work on SHIP-4 — the verdict names the standing decision, who made it and when."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -226,9 +583,30 @@
         "key": "createCommitment",
         "name": "createCommitment",
         "entry": "resolver:createCommitment",
-        "calls": null,
-        "other": null,
-        "provenLive": false
+        "calls": {
+          "count": 2,
+          "failures": 0,
+          "first": "2026-12-17T20:35:44.968Z",
+          "last": "2026-12-17T20:35:46.091Z"
+        },
+        "other": {
+          "count": 2,
+          "what": "decision a person wrote"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Record a decision",
+          "everyday": "Write down a rule with its owner, start date, scope and the ticket that proves it.",
+          "judges": "Typed records with evidence links, not free text.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -236,12 +614,35 @@
         "key": "confirmDraft",
         "name": "confirmDraft",
         "entry": "resolver:confirmDraft",
-        "calls": null,
-        "other": {
+        "calls": {
           "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:35:45.529Z",
+          "last": "2026-12-17T20:35:45.529Z"
+        },
+        "other": {
+          "count": 2,
           "what": "draft confirmed by a person"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Confirm a draft",
+          "everyday": "A person approves a draft so it becomes a real rule.",
+          "judges": "The human gate between what a model suggests and what binds.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/audit-log.jpg",
+              "caption": "The audit log — every block, draft, confirmation, discard, replacement and override, with who and when."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -249,9 +650,35 @@
         "key": "discardDraft",
         "name": "discardDraft",
         "entry": "resolver:discardDraft",
-        "calls": null,
-        "other": null,
-        "provenLive": false
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:36:07.417Z",
+          "last": "2026-12-17T20:36:07.417Z"
+        },
+        "other": {
+          "count": 1,
+          "what": "draft discarded"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Discard a draft",
+          "everyday": "Throw away a suggestion nobody agreed to.",
+          "judges": "Rejected drafts leave a trace in the audit log.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/audit-log.jpg",
+              "caption": "The audit log — every block, draft, confirmation, discard, replacement and override, with who and when."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -259,9 +686,35 @@
         "key": "supersedeCommitment",
         "name": "supersedeCommitment",
         "entry": "resolver:supersedeCommitment",
-        "calls": null,
-        "other": null,
-        "provenLive": false
+        "calls": {
+          "count": 2,
+          "failures": 1,
+          "first": "2026-12-17T20:35:46.559Z",
+          "last": "2026-12-17T20:35:55.741Z"
+        },
+        "other": {
+          "count": 1,
+          "what": "plain supersession"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Replace a decision",
+          "everyday": "Change a rule by writing a new one that points back to the old one.",
+          "judges": "Nothing is edited in place, so \"what did we believe in June?\" has an answer.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": "The refused call was the test script's mistake — it sent no decision id, and the app answered \"not found\" instead of guessing.",
+          "screens": [
+            {
+              "file": "evidence/live/screens/register-supersede.jpg",
+              "caption": "The register after a replacement — the new decision binds, the old one stays on the record."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -269,12 +722,39 @@
         "key": "overrideBlock",
         "name": "overrideBlock",
         "entry": "resolver:overrideBlock",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:35:56.482Z",
+          "last": "2026-12-17T20:35:56.482Z"
+        },
         "other": {
-          "count": 2,
+          "count": 4,
           "what": "override, with its reason"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Override a block, with a reason",
+          "everyday": "Go ahead anyway, but your name and reason are written down first.",
+          "judges": "Overrides are never silent, and the reason is required.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/panel-check-ship4.jpg",
+              "caption": "Check this work on SHIP-4 — the verdict names the standing decision, who made it and when."
+            },
+            {
+              "file": "evidence/live/screens/audit-log.jpg",
+              "caption": "The audit log — every block, draft, confirmation, discard, replacement and override, with who and when."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -282,9 +762,27 @@
         "key": "proposeFromThread",
         "name": "proposeFromThread",
         "entry": "resolver:proposeFromThread",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:35:58.233Z",
+          "last": "2026-12-17T20:35:58.233Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Agents ask before they act",
+          "name": "Propose from this thread",
+          "everyday": "The panel's button that turns a ticket's discussion into a draft decision.",
+          "judges": "Uses the Forge LLM for wording only; the draft is checked and stored by code.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -292,9 +790,32 @@
         "key": "getConsoleData",
         "name": "getConsoleData",
         "entry": "resolver:getConsoleData",
-        "calls": null,
+        "calls": {
+          "count": 67,
+          "failures": 0,
+          "first": "2026-12-17T20:30:42.216Z",
+          "last": "2026-12-17T20:43:11.027Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Load the register",
+          "everyday": "Shows how many rules bind now, how many start later, and how many were replaced.",
+          "judges": "Counts are computed from stored records on every load, not cached text.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/console-after-reset.jpg",
+              "caption": "The console after a reset — 4 binding, 1 scheduled, 2 replaced, 0 drafts."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -302,9 +823,32 @@
         "key": "getAudit",
         "name": "getAudit",
         "entry": "resolver:getAudit",
-        "calls": null,
+        "calls": {
+          "count": 67,
+          "failures": 0,
+          "first": "2026-12-17T20:30:41.775Z",
+          "last": "2026-12-17T20:43:11.493Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Proof you can check",
+          "name": "Audit log",
+          "everyday": "A list of who blocked, decided, replaced or overrode what, and when.",
+          "judges": "Every surface writes to one log — panel, agent, gate and console.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/audit-log.jpg",
+              "caption": "The audit log — every block, draft, confirmation, discard, replacement and override, with who and when."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -312,12 +856,28 @@
         "key": "getProofBundle",
         "name": "getProofBundle",
         "entry": "resolver:getProofBundle",
-        "calls": null,
+        "calls": {
+          "count": 0,
+          "failures": 0
+        },
         "other": {
-          "count": 2,
+          "count": 3,
           "what": "proof bundle committed"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Proof you can check",
+          "name": "Build proof bundle",
+          "everyday": "Downloads everything the app knows as one file anyone can check.",
+          "judges": "The figures on this page are computed from these exported files.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -325,9 +885,27 @@
         "key": "getDiagnostics",
         "name": "getDiagnostics",
         "entry": "resolver:getDiagnostics",
-        "calls": null,
+        "calls": {
+          "count": 5,
+          "failures": 0,
+          "first": "2026-12-17T20:30:58.117Z",
+          "last": "2026-12-17T20:43:11.017Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Proof you can check",
+          "name": "Diagnostics",
+          "everyday": "Shows what the app currently believes, as plain data.",
+          "judges": "Configuration is readable, not hidden.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -335,9 +913,27 @@
         "key": "getRegisterCsv",
         "name": "getRegisterCsv",
         "entry": "resolver:getRegisterCsv",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:35:27.154Z",
+          "last": "2026-12-17T20:35:27.154Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Proof you can check",
+          "name": "Export to CSV",
+          "everyday": "Download the rules as a spreadsheet.",
+          "judges": "The register leaves the app in a standard format.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -345,9 +941,27 @@
         "key": "checkOverlap",
         "name": "checkOverlap",
         "entry": "resolver:checkOverlap",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:35:31.554Z",
+          "last": "2026-12-17T20:35:31.554Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Decisions on the record",
+          "name": "Warn about overlapping decisions",
+          "everyday": "Tells you when a new rule covers the same ground as an existing one.",
+          "judges": "Flags existing decisions on the same scope before a new one is recorded.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -355,9 +969,32 @@
         "key": "listScenarios",
         "name": "listScenarios",
         "entry": "resolver:listScenarios",
-        "calls": null,
+        "calls": {
+          "count": 3,
+          "failures": 0,
+          "first": "2026-12-17T20:35:12.768Z",
+          "last": "2026-12-17T20:41:54.302Z"
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": true,
+        "plain": {
+          "group": "Proof you can check",
+          "name": "Use cases list",
+          "everyday": "The example situations the app is tested against on the site.",
+          "judges": "The same scenarios as the offline benchmark.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/use-cases.jpg",
+              "caption": "The use cases run on the site — each verdict next to what was expected."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -365,12 +1002,36 @@
         "key": "runScenario",
         "name": "runScenario",
         "entry": "resolver:runScenario",
-        "calls": null,
+        "calls": {
+          "count": 8,
+          "failures": 0,
+          "first": "2026-12-17T20:35:23.737Z",
+          "last": "2026-12-17T20:41:58.296Z"
+        },
         "other": {
-          "count": 6,
+          "count": 12,
           "what": "block from the console use cases"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Proof you can check",
+          "name": "Run the use cases",
+          "everyday": "Runs each example on the real site and shows whether the answer was right.",
+          "judges": "Each verdict is compared with what was expected, and the receipt is kept.",
+          "how": [
+            "ui",
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/use-cases.jpg",
+              "caption": "The use cases run on the site — each verdict next to what was expected."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -378,9 +1039,35 @@
         "key": "setAdvisory",
         "name": "setAdvisory",
         "entry": "resolver:setAdvisory",
-        "calls": null,
-        "other": null,
-        "provenLive": false
+        "calls": {
+          "count": 2,
+          "failures": 0,
+          "first": "2026-12-17T20:35:27.850Z",
+          "last": "2026-12-17T20:35:30.815Z"
+        },
+        "other": {
+          "count": 2,
+          "what": "enforcement switch"
+        },
+        "provenLive": true,
+        "plain": {
+          "group": "Work stops where a decision says so",
+          "name": "Advisory mode switch",
+          "everyday": "Turn enforcement off for the whole site while still showing every answer.",
+          "judges": "A safe rollout path, and every switch is in the audit log.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/settings-mirror-indexed.jpg",
+              "caption": "Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -388,12 +1075,39 @@
         "key": "resetExampleDecisions",
         "name": "resetExampleDecisions",
         "entry": "resolver:resetExampleDecisions",
-        "calls": null,
-        "other": {
+        "calls": {
           "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:40:46.643Z",
+          "last": "2026-12-17T20:40:46.643Z"
+        },
+        "other": {
+          "count": 3,
           "what": "reset to the seeded state"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "A demo team, one click away",
+          "name": "Reset example decisions",
+          "everyday": "Puts the sample rules back as they started, keeping the sample project.",
+          "judges": "A clean demo without deleting anything a person created outside the example.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/reset-result.jpg",
+              "caption": "Reset example decisions — what was removed and rewritten; the SHIP project is unchanged."
+            },
+            {
+              "file": "evidence/live/screens/console-after-reset.jpg",
+              "caption": "The console after a reset — 4 binding, 1 scheduled, 2 replaced, 0 drafts."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -401,12 +1115,30 @@
         "key": "seedStep",
         "name": "seedStep",
         "entry": "resolver:seedStep",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:36:08.162Z",
+          "last": "2026-12-17T20:36:08.162Z"
+        },
         "other": {
-          "count": 2,
+          "count": 4,
           "what": "example-team seed"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "A demo team, one click away",
+          "name": "Set up the example team",
+          "everyday": "Creates a sample project so you can try the app without touching real work.",
+          "judges": "Each step is idempotent; running it again reuses what exists.",
+          "how": [
+            "call"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -414,9 +1146,25 @@
         "key": "removeSeedData",
         "name": "removeSeedData",
         "entry": "resolver:removeSeedData",
-        "calls": null,
+        "calls": {
+          "count": 0,
+          "failures": 0
+        },
         "other": null,
-        "provenLive": false
+        "provenLive": false,
+        "plain": {
+          "group": "A demo team, one click away",
+          "name": "Remove example data",
+          "everyday": "Deletes the sample project and its rules.",
+          "judges": "Cleans up completely when you are done.",
+          "how": [
+            "none"
+          ],
+          "whyNot": "it deletes the SHIP project the demo runs on, so it is never run on the demo site",
+          "proof": null,
+          "note": null,
+          "screens": []
+        }
       },
       {
         "kind": "resolver",
@@ -424,12 +1172,35 @@
         "key": "syncMirrorNow",
         "name": "syncMirrorNow",
         "entry": "resolver:syncMirrorNow",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:41:18.462Z",
+          "last": "2026-12-17T20:41:18.462Z"
+        },
         "other": {
-          "count": 5,
+          "count": 6,
           "what": "mirror sync on record"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Found from anywhere",
+          "name": "Sync mirror now",
+          "everyday": "Push the latest rules into search right away.",
+          "judges": "The answer counts what the graph accepted, not what was sent.",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/settings-mirror-indexed.jpg",
+              "caption": "Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed."
+            }
+          ]
+        }
       },
       {
         "kind": "resolver",
@@ -437,12 +1208,35 @@
         "key": "checkMirrorIndex",
         "name": "checkMirrorIndex",
         "entry": "resolver:checkMirrorIndex",
-        "calls": null,
+        "calls": {
+          "count": 1,
+          "failures": 0,
+          "first": "2026-12-17T20:41:41.761Z",
+          "last": "2026-12-17T20:41:41.761Z"
+        },
         "other": {
           "count": 1,
           "what": "index answer from the graph"
         },
-        "provenLive": true
+        "provenLive": true,
+        "plain": {
+          "group": "Found from anywhere",
+          "name": "Check search index",
+          "everyday": "Asks Atlassian whether each copied rule is searchable yet.",
+          "judges": "Proof from the graph itself — INDEXED, not \"sent\".",
+          "how": [
+            "ui"
+          ],
+          "whyNot": null,
+          "proof": null,
+          "note": null,
+          "screens": [
+            {
+              "file": "evidence/live/screens/settings-mirror-indexed.jpg",
+              "caption": "Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed."
+            }
+          ]
+        }
       }
     ]
   }

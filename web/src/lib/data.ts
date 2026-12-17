@@ -80,6 +80,18 @@ export interface LiveFeature {
   calls: { count: number; failures: number } | null;
   other: { count: number; what: string } | null;
   provenLive: boolean;
+  /** Plain words from docs/features.yaml; the numbers above never come from there. */
+  plain: {
+    group: string;
+    name: string;
+    everyday: string;
+    judges: string;
+    how: string[];
+    whyNot: string | null;
+    proof: string | null;
+    note: string | null;
+    screens: { file: string; caption: string }[];
+  };
 }
 export interface LiveSummary {
   site: string;
@@ -92,7 +104,7 @@ export interface LiveSummary {
   receipts: { file: string; checkedAt: string; verdict: string; citing: string | null; recordedCase: string | null; fieldsMatching: number; fieldsCompared: number }[];
   receiptsMatchingRecorded: number;
   defectsFound: number;
-  features: { ledgerInBundle: boolean; total: number; provenLive: number; list: LiveFeature[] };
+  features: { ledgerInBundle: boolean; total: number; provenLive: number; screenshots: number; groups: { title: string; lead: string; keys: string[] }[]; list: LiveFeature[] };
 }
 const bySchema = (schema: string) => liveDocs.find((d) => d.doc.schema === schema)?.doc;
 export const LIVE_SUMMARY = bySchema('standing-orders/live-summary@1') as LiveSummary | undefined;

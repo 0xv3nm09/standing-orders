@@ -523,7 +523,9 @@ resolver.define('setAdvisory', async ({ payload, context }) => {
   const ctx = context as unknown as RequestContext;
   const value = Boolean(payload?.value);
   await store.setAdvisory(value);
-  await audit(value ? 'advisory-off' : 'advisory-on', actor(ctx));
+  // advisory-on = enforcement switched off (checks still answer, nothing blocks).
+  // Found live: this was inverted, so the log said the opposite of what happened.
+  await audit(value ? 'advisory-on' : 'advisory-off', actor(ctx));
   return { ok: true, advisory: value };
 });
 

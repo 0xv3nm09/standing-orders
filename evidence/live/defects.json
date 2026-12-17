@@ -81,6 +81,16 @@
       "n": 16,
       "title": "A gate that refused all work",
       "detail": "a scope matched on any one selector, so the payments rule bound a checkout-copy change, and every project-wide decision stopped every transition."
+    },
+    {
+      "n": 17,
+      "title": "An audit log that said the opposite",
+      "detail": "turning advisory mode on was logged as advisory-off, and turning it off as advisory-on — the switch itself worked. Found by reading the exported audit log after toggling it on the site; the two entries at 20:35:27 and 20:35:30 on Dec 17 carry the swapped labels."
+    },
+    {
+      "n": 18,
+      "title": "A deploy that could not package, then one that shipped HTML as the runtime",
+      "detail": "Node on the developer's network could not fetch the Forge runtime files from Atlassian's CDN while curl could, so every deploy stopped at Packaging app files after 30 s. The first workaround fetched the CDN's index page instead of the files, and 4.8.0 ran every function as HTML (Unexpected token '<') for a few minutes, until 4.9.0."
     }
   ]
 }

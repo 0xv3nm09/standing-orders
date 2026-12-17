@@ -1,4 +1,4 @@
-.PHONY: forge-login forge-deploy forge-logs live-import check test typecheck ui manifest links counts contrast live bench render web dev preview site guarantee tunnel clean port-free
+.PHONY: forge-login forge-deploy forge-deploy-prod forge-logs live-import check test typecheck ui manifest links counts contrast live bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
 check: typecheck ui test manifest links counts contrast live
@@ -94,6 +94,11 @@ forge-login:
 # Lint, deploy to development, install on your demo site (or SITE=x.atlassian.net).
 forge-deploy:
 	@SITE=$(SITE) zsh scripts/forge.sh deploy
+
+# Lint and deploy to production. Installs nothing: production is shared from the
+# developer console's distribution link.
+forge-deploy-prod:
+	@zsh scripts/forge.sh production
 
 forge-logs:
 	@zsh scripts/forge.sh logs

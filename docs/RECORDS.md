@@ -20,6 +20,7 @@ holds the proof, [architecture](ARCHITECTURE.md) the design.
 
 | Date | Review | Outcome |
 | --- | --- | --- |
+| Dec 18 | The full feature run on 4.9.0, with the call ledger | 29 of 32 features on the ledger, each with its plain-words entry and screenshots in [ACHIEVEMENTS.md](ACHIEVEMENTS.md). Two more defects: the advisory switch logged the opposite action (D17), and deploys could not package on the developer's network, one workaround shipping HTML as the runtime for a few minutes (D18). Both fixed; `make forge-deploy` now handles the network case |
 | Dec 17 | First live deploy and end-to-end run on a real site | **16 defects that every local check had passed** — D4–D15 in [FEEDBACK](FEEDBACK.md), listed in [defects.json](../evidence/live/defects.json). Ended with the full demo path on 4.7.0, every figure in [LIVE.md](LIVE.md) read from the app's own exports. Building the proofs then found two more gaps, closed in 4.8.0: the gate did not audit its refusals, and calls that change nothing (opening the panel, reading the register) left no trace — now counted by the call ledger |
 | Nov 7 | First external code review | 5 findings; the fail-open supersession read path (the most important) closed Nov 8; version control established |
 | Nov 8 | Internal end-to-end audit | 12 fixes: fail-open permission probes (5xx now throw), validator fail-open without an account id, Confluence probe path, seed idempotency, explicit draft-save path; layering contract added to the architecture tests |

@@ -51,8 +51,11 @@ vi.mock('../src/store/store', () => ({
   getCommitment: vi.fn(async (id: string) => records.find((r) => r.id === id)),
   recordCall: vi.fn(async (name: string, ok: boolean) => void callLog.push([name, ok])),
   listCalls: vi.fn(async () => ({ 'resolver:getPanelData': { count: 4, failures: 0, first: 'a', last: 'b' } })),
+  setAdvisory: vi.fn(async () => undefined),
+  appendAudit: vi.fn(async (e: { action: string }) => void appended.push(e.action)),
 }));
 const callLog: [string, boolean][] = [];
+const appended: string[] = [];
 vi.mock('../src/core/permissions', () => ({
   makePermissionChecker: () => async (scope: string[]) => !scope.includes('project:SECRET'),
   filterRegister: async (all: ReturnType<typeof rec>[], canView: (s: string[]) => Promise<boolean>) => {
@@ -236,5 +239,15 @@ describe('counted()', () => {
     expect(await noFn()).toEqual({ ok: false });
     await expect(boom()).rejects.toThrow('x');
     expect(callLog).toEqual([['t:ok', true], ['t:no', false], ['t:boom', false]]);
+  });
+});
+
+describe('the advisory switch', () => {
+  // D17, found on the live site: the audit log recorded the opposite action.
+  it('logs advisory-on when advisory mode is turned on, and advisory-off when it is turned off', async () => {
+    appended.length = 0;
+    await defs.setAdvisory!({ payload: { value: true }, context: ctx });
+    await defs.setAdvisory!({ payload: { value: false }, context: ctx });
+    expect(appended).toEqual(['advisory-on', 'advisory-off']);
   });
 });

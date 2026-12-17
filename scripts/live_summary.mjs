@@ -10,12 +10,13 @@
  *   evidence/live/summary.json   — the figures, each with the file it came from
  *   docs/LIVE.md                 — the live run record, every claim linked to its proof
  *   README.md                    — the block between <!-- live:start --> and <!-- live:end -->
+ *   docs/ACHIEVEMENTS.md         — every feature in plain words, with its calls and screenshots
  *
  * The figures come from the newest proof bundle (what the site's register
  * and audit log said when exported), the receipts (each compared with the
  * recorded benchmark case for the same binding set), and defects.json.
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
@@ -186,11 +187,61 @@ const surfaceProof = {
   'so-graph-mirror': indexed.length > 0,
 };
 for (const f of features) if (f.key in surfaceProof && surfaceProof[f.key]) f.provenLive = true;
+// …and what that proof is, in the same "N × what" form as the other entries.
+const surfaceOther = {
+  'so-issue-panel': [ev.blocksVia('panel'), 'block from the issue panel'],
+  'so-console': [B.audit.filter((e) => ['seed', 'unseed', 'confirm', 'discard', 'mirror-sync', 'advisory-on', 'advisory-off'].includes(e.action)).length, 'console action on the record'],
+  'so-capture-agent': [agentDrafts.length + ev.blocksVia('action'), 'agent check or draft on the record'],
+  'so-graph-mirror': [indexed.length, 'record the graph reports INDEXED'],
+};
+for (const f of features) {
+  const o = surfaceOther[f.key];
+  if (!f.other && o && o[0]) f.other = { count: o[0], what: o[1] };
+}
+// ── plain words for every feature (docs/features.yaml) ───────────────────
+// Words only: the counts above come from the bundle. A feature with no entry,
+// an entry for a feature the code does not have, or a missing screenshot
+// fails the run — so the Achievements page cannot drift from the code.
+const SCREENS = 'evidence/live/screens';
+const catalog = parseYaml(readFileSync('docs/features.yaml', 'utf8'));
+const plain = new Map();
+for (const g of catalog.groups) for (const it of g.features) plain.set(it.key, { ...it, group: g.title });
+const problems = [];
+for (const f of features) if (!plain.has(f.key)) problems.push(`docs/features.yaml has no entry for ${f.key}`);
+for (const k of plain.keys()) if (!features.some((f) => f.key === k)) problems.push(`docs/features.yaml names ${k}, which is not in manifest.yml or the resolver file`);
+for (const it of plain.values()) {
+  for (const sc of it.screens ?? []) {
+    if (!existsSync(join(SCREENS, sc))) problems.push(`${it.key}: screenshot ${sc} is not in ${SCREENS}/`);
+    if (!catalog.captions?.[sc]) problems.push(`${it.key}: screenshot ${sc} has no caption`);
+  }
+  if (it.proof && !existsSync(it.proof)) problems.push(`${it.key}: proof file ${it.proof} does not exist`);
+  if ((it.how ?? []).includes('none') && !it.why_not) problems.push(`${it.key}: not run, but no why_not`);
+}
+if (problems.length) {
+  console.error(problems.map((p) => `live_summary: ${p}`).join('\n'));
+  process.exit(1);
+}
+for (const f of features) {
+  const it = plain.get(f.key);
+  f.plain = {
+    group: it.group,
+    name: it.name,
+    everyday: it.everyday,
+    judges: it.judges,
+    how: it.how ?? [],
+    whyNot: it.why_not ?? null,
+    proof: it.proof ?? null,
+    note: it.note ?? null,
+    screens: (it.screens ?? []).map((sc) => ({ file: `${SCREENS}/${sc}`, caption: catalog.captions[sc] })),
+  };
+}
 summary.features = {
   ledgerInBundle: Boolean(calls),
   total: features.length,
   provenLive: features.filter((f) => f.provenLive).length,
-  list: features.map(({ kind, type, key, name, entry, calls: c, other, provenLive }) => ({ kind, type, key, name, entry, calls: c, other, provenLive })),
+  screenshots: new Set(features.flatMap((f) => f.plain.screens.map((x) => x.file))).size,
+  groups: catalog.groups.map((g) => ({ title: g.title, lead: g.lead, keys: g.features.map((it) => it.key) })),
+  list: features.map(({ kind, type, key, name, entry, calls: c, other, provenLive, plain: p }) => ({ kind, type, key, name, entry, calls: c, other, provenLive, plain: p })),
 };
 
 // ── docs/LIVE.md ──────────────────────────────────────────────────────────
@@ -276,6 +327,63 @@ Every one passed the local checks first. Write-ups: [FEEDBACK.md](FEEDBACK.md).
 ${defects.doc.defects.map((d) => `${d.n}. **${d.title}** — ${d.detail}`).join('\n')}
 `;
 
+// ── docs/ACHIEVEMENTS.md ──────────────────────────────────────────────────
+const HOW = {
+  ui: 'clicked in Jira',
+  rovo: 'asked in Rovo chat',
+  rest: "Jira's own workflow API",
+  call: "the console's own request, sent from the signed-in Jira page",
+  auto: 'runs by itself on a schedule',
+  none: 'not run',
+};
+const byFeatureKey = new Map(S.features.list.map((f) => [f.key, f]));
+const ranLine = (f) => f.provenLive
+  ? `✅ ran on the site${f.calls?.count ? ` — ${f.calls.count} call${f.calls.count === 1 ? '' : 's'}` : ''}`
+  : '⏳ not shown on the site yet';
+const notRun = S.features.list.filter((f) => !f.provenLive);
+const achievementsMd = `# Achievements
+
+<!-- Generated by scripts/live_summary.mjs from docs/features.yaml and evidence/live/ — do not edit by hand. -->
+
+Every feature of Standing Orders, in plain words, with its proof from a real Jira site —
+**${S.site}**, exported ${S.latestExport} (UTC). Open a feature to see what it does, why it
+matters, its name in the code, how many times it ran on the site, and screenshots taken there.
+
+**${S.features.provenLive} of ${S.features.total} features ran on the live site**, with ${S.features.screenshots} screenshots.
+${notRun.length ? `Not shown yet: ${notRun.map((f) => `${f.plain.name} (${f.plain.whyNot ?? 'it has not run since the call ledger was added'})`).join('; ')}.` : ''}
+
+Call counts are the app's own call ledger, in ${L(bundleFile)} — recompute one with
+${jq('.calls', bundleFile)}. The words come from [features.yaml](features.yaml); the numbers never do.
+
+How a feature was run: ${Object.entries(HOW).map(([k, v]) => `**${k}** — ${v}`).join(' · ')}.
+
+${S.features.groups.map((g) => `## ${g.title}
+
+${g.lead}
+
+${g.keys.map((k) => {
+  const f = byFeatureKey.get(k);
+  const p = f.plain;
+  const proofBits = [
+    f.calls?.count ? `${f.calls.count} call${f.calls.count === 1 ? '' : 's'}${f.calls.failures ? ` (${f.calls.failures} refused)` : ''} in the ledger — ${jq(`.calls["${f.entry}"]`, bundleFile)}` : f.calls ? 'no runs in the ledger yet' : '',
+    f.other ? `${f.other.count} × ${f.other.what} in the audit log` : '',
+    p.proof ? `${L(p.proof)}` : '',
+  ].filter(Boolean);
+  return `<details>
+<summary><b>${p.name}</b> — ${ranLine(f)}</summary>
+
+- **What it is:** ${p.everyday}
+- **Why it matters:** ${p.judges}
+- **In the code:** \`${f.key}\` (${f.type})${f.entry && f.entry !== 'resolver:*' ? ` · ledger name \`${f.entry}\`` : ''}
+- **How it ran here:** ${p.how.map((h) => HOW[h] ?? h).join('; ')}${p.whyNot ? ` — ${p.whyNot}` : ''}
+- **Proof:** ${proofBits.length ? proofBits.join(' · ') : 'none on file yet'}
+${p.note ? `- **Note:** ${p.note}\n` : ''}${p.screens.map((sc) => `
+<a href="../${sc.file}"><img src="../${sc.file}" width="360" alt="${sc.caption.replace(/"/g, '&quot;')}"></a><br><sub>${sc.caption}</sub>
+`).join('')}
+</details>
+`;
+}).join('\n')}`).join('\n')}`;
+
 // ── README block ──────────────────────────────────────────────────────────
 const badge = (label, value) => `![${label}](https://img.shields.io/badge/${encodeURIComponent(label).replace(/-/g, '--')}-${encodeURIComponent(value).replace(/-/g, '--')}-1f845a)`;
 const readmeBlock = `<!-- live:start — generated by scripts/live_summary.mjs; do not edit by hand -->
@@ -293,7 +401,7 @@ recomputable in [docs/LIVE.md](docs/LIVE.md):
 | Overrides, each with its reason on the record | **${S.audit.overridesWithReason} of ${S.audit.overrides}** |
 | Found through Rovo Search (graph says \`INDEXED\`) | ${S.mirror.indexed.join(', ') || 'none'} |
 | Register at export | ${S.register.decisions} decisions — ${S.register.inForce} in force, ${S.register.scheduled.length} scheduled, ${S.register.replaced} replaced |
-| Features with proof on file from the site | **${S.features.provenLive} of ${S.features.total}** — [feature by feature](docs/LIVE.md#every-feature-and-its-proof) |
+| Features with proof on file from the site | **${S.features.provenLive} of ${S.features.total}** — [feature by feature, with screenshots](docs/ACHIEVEMENTS.md) |
 | Defects found by going live, all fixed | **${S.defectsFound}** — [list](docs/LIVE.md#defects-found-by-going-live) |
 <!-- live:end -->`;
 
@@ -307,6 +415,7 @@ const outputs = [
   ['evidence/live/summary.json', JSON.stringify(summary, null, 2) + '\n'],
   ['docs/LIVE.md', liveMd],
   ['README.md', readme.replace(re, readmeBlock)],
+  ['docs/ACHIEVEMENTS.md', achievementsMd],
 ];
 
 let stale = 0;

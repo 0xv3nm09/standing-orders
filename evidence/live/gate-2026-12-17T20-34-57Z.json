@@ -1,0 +1,25 @@
+{
+  "schema": "standing-orders/live-gate@1",
+  "site": "https://one-atlas-vipr.atlassian.net",
+  "appVersion": "4.9.0",
+  "note": "Jira's own answers to two workflow transitions, sent through Jira's REST API (POST /rest/api/3/issue/{key}/transitions, transition 11 'Start Progress') from the signed-in site. The Standing Orders validator runs on that transition. Copied from the responses as returned; the audit log in bundle-2026-12-17T20-43-12-242Z.json records the same refusal at 20:34:57.927Z (surface: workflow).",
+  "transitions": [
+    {
+      "issue": "SHIP-4",
+      "components": ["payments"],
+      "transition": "11: Start Progress -> In Progress",
+      "httpStatus": 400,
+      "response": "{\"errorMessages\":[\"Blocked by standing decision CMT-0007 (effective 2026-06-21): \\\"Payments writes go through the ledger service only.\\\". If this no longer applies, supersede it on the record — see the Standing Orders panel.\"],\"errors\":{}}",
+      "statusAfter": "To Do"
+    },
+    {
+      "issue": "SHIP-6",
+      "components": [],
+      "transition": "11: Start Progress -> In Progress",
+      "httpStatus": 204,
+      "response": "",
+      "statusAfter": "In Progress",
+      "restored": { "transition": "31: Stop Progress -> To Do", "httpStatus": 204 }
+    }
+  ]
+}
