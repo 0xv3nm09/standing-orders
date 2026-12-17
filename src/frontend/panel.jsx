@@ -11,6 +11,7 @@ import ForgeReconciler, {
   Spinner,
   Textfield,
   useProductContext,
+  ErrorMessage,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { CommitmentCard } from './components/CommitmentCard.jsx';
@@ -239,6 +240,7 @@ const App = () => {
       ) : null}
 
       {notice ? <SectionMessage appearance={notice.appearance}>{notice.text}</SectionMessage> : null}
+      {error && mode === 'list' ? <SectionMessage appearance="error">{error}</SectionMessage> : null}
 
       {inListMode ? (
         <>
@@ -269,7 +271,7 @@ const App = () => {
               backgroundColor: 'color.background.neutral.subtle',
             }}
           >
-            <Inline spread="space-between" alignBlock="center">
+            <Inline spread="space-between" alignBlock="center" shouldWrap>
               <Inline space="space.150" alignBlock="center">
                 <Inline space="space.050" alignBlock="center">
                   <Text size="large" weight="semibold">
@@ -292,7 +294,7 @@ const App = () => {
                   <MicroLabel>DRAFTS</MicroLabel>
                 </Inline>
               </Inline>
-              <Inline space="space.050" alignBlock="center">
+              <Inline space="space.050" alignBlock="center" shouldWrap>
                 <MicroLabel>SCOPE CHECKED</MicroLabel>
                 {(data.selectors ?? []).length === 0 ? (
                   <Mono>—</Mono>
@@ -421,9 +423,13 @@ const App = () => {
                 </Text>
                 <Textfield
                   value={overrideReason}
-                  onChange={(e) => setOverrideReason(e.target.value)}
+                  onChange={(e) => {
+                    setOverrideReason(e.target.value);
+                    if (error) setError(null);
+                  }}
                   placeholder="Why does this decision no longer apply?"
                 />
+                {error ? <ErrorMessage>{error}</ErrorMessage> : null}
                 <Inline space="space.100" alignBlock="center">
                   <Button appearance="warning" onClick={submitOverride} isDisabled={busy}>
                     Record override

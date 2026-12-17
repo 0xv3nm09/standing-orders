@@ -321,4 +321,20 @@ describe('overrideBlock — override is a record (UC-07, FR-11, T-11)', () => {
     };
     expect(overrideAudit?.detail?.reason).toBe('Platform team now owns the bus.');
   });
+
+  // Found on the first live run: the override copied the old record's review
+  // date (2026-10-01), so a decision made today was shown as overdue.
+  it('does not inherit the overridden record\'s review date', async () => {
+    const old = activeRecord({ id: 'old-7', review_by: '2026-10-01' });
+    records.set(old.id, old);
+    const outcome = await overrideBlock(old.id, 'Ledger is down for the migration.', ACTOR2);
+    expect(outcome.newRecord.review_by).toBeNull();
+  });
+
+  it('a plain supersede still carries the review date forward unless told otherwise', async () => {
+    const old = activeRecord({ id: 'old-8', review_by: '2027-02-01' });
+    records.set(old.id, old);
+    const outcome = await supersedeCommitment(old.id, baseInput({ statement: 'A narrower rule.' }), ACTOR);
+    expect(outcome.newRecord.review_by).toBe('2027-02-01');
+  });
 });

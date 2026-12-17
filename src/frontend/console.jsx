@@ -72,6 +72,75 @@ function ReceiptDisclosure({ receipt }) {
   );
 }
 
+/**
+ * The path a first-time viewer (or a demo video) takes through the product:
+ * every step happens on a real Jira or Rovo surface, in the order that tells
+ * the story — a decision binds, the check cites it, an agent proposes, a
+ * human confirms or overrides on the record, the gate holds, the graph finds it.
+ */
+const DemoPath = ({ siteUrl, onUseCases, onAudit, onSettings }) => {
+  const base = siteUrl.replace(/\/$/, '');
+  const steps = [
+    {
+      title: 'See what binds a real issue',
+      body: 'Open SHIP-4. The Standing Orders panel (the app button under the title) lists the 3 decisions that bind it, newest first.',
+      link: { href: `${base}/browse/SHIP-4`, label: 'Open SHIP-4' },
+    },
+    {
+      title: 'Check the work — code decides, and cites',
+      body: 'Click Check this work. The verdict is BLOCK, citing CMT-0007 with its owner, date and evidence. Expand the receipt: every step is deterministic.',
+    },
+    {
+      title: 'Let an agent propose — a person confirms',
+      body: 'Open SHIP-5 and ask the Decision Recorder in Rovo to propose a decision from the thread. It arrives here as a draft; it binds nothing until you confirm it.',
+      link: { href: `${base}/browse/SHIP-5`, label: 'Open SHIP-5' },
+    },
+    {
+      title: 'Override on the record',
+      body: 'Back on SHIP-4, override the block with a reason. The override replaces CMT-0007 with your name and reason on it, and appears in the audit log.',
+      action: { label: 'Open the audit log', onClick: onAudit },
+    },
+    {
+      title: 'Find it from anywhere',
+      body: 'Sync the Teamwork Graph mirror, then search Rovo for "production change": the site-wide decision CMT-0013 is there, readable by every agent.',
+      action: { label: 'Open settings', onClick: onSettings },
+    },
+    {
+      title: 'Prove it end to end',
+      body: 'Run every use case against this site: each one runs the real write path and shows its receipt.',
+      action: { label: 'Run the use cases', onClick: onUseCases },
+    },
+  ];
+  return (
+    <Stack space="space.100">
+      <MicroLabel>THE DEMO PATH — SIX STEPS ON REAL SURFACES</MicroLabel>
+      {steps.map((s, i) => (
+        <Inline key={s.title} space="space.100" alignBlock="start">
+          <Lozenge appearance="new">{String(i + 1)}</Lozenge>
+          <Stack space="space.025">
+            <Text weight="semibold">{s.title}</Text>
+            <Text size="small" color="color.text.subtle">
+              {s.body}
+            </Text>
+            {s.link ? (
+              <Link href={s.link.href} openNewTab>
+                {s.link.label}
+              </Link>
+            ) : null}
+            {s.action ? (
+              <Inline>
+                <Button appearance="subtle" spacing="compact" onClick={s.action.onClick}>
+                  {s.action.label}
+                </Button>
+              </Inline>
+            ) : null}
+          </Stack>
+        </Inline>
+      ))}
+    </Stack>
+  );
+};
+
 const ACTION_LABELS = {
   create: 'created',
   confirm: 'confirmed',
@@ -126,6 +195,7 @@ const App = () => {
   const [useCaseLoaded, setUseCaseLoaded] = useState(false);
   const [receiptOpenFor, setReceiptOpenFor] = useState(null);
   const [overlapTarget, setOverlapTarget] = useState(null);
+  const [updatedAt, setUpdatedAt] = useState(null);
   const toggleReceipt = (key) => setReceiptOpenFor(receiptOpenFor === key ? null : key);
 
   const reload = async () => {
@@ -139,6 +209,7 @@ const App = () => {
       setData(d);
       setAudit(a);
       setDiagnostics(diag);
+      setUpdatedAt(new Date());
     } catch (e) {
       setData({ unavailable: true, message: String(e) });
     } finally {
@@ -146,10 +217,35 @@ const App = () => {
     }
   };
 
+  // Live register: a decision confirmed from an issue panel, a draft proposed
+  // by the Rovo agent, or an override recorded elsewhere appears here without
+  // a reload. A quiet refresh — no spinner, the page never jumps — and only
+  // while nothing on this page is mid-edit.
+  const refreshQuietly = async () => {
+    try {
+      const [d, a] = await Promise.all([invoke('getConsoleData'), invoke('getAudit')]);
+      if (d && !d.unavailable) {
+        setData(d);
+        setAudit(a);
+        setUpdatedAt(new Date());
+      }
+    } catch {
+      /* keep the last good view; the next tick retries */
+    }
+  };
+
   useEffect(() => {
     reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const quiet = !seeding && !creating && !busy && !removing && !supersedeTarget && !overlapTarget;
+  useEffect(() => {
+    if (!quiet) return undefined;
+    const id = setInterval(refreshQuietly, 10000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quiet]);
 
   const runSeed = async () => {
     setSeeding(true);
@@ -494,7 +590,7 @@ const App = () => {
           padding: 'space.050',
         }}
       >
-        <Inline spread="space-between">
+        <Inline spread="space-between" shouldWrap>
           <Inline space="space.200" alignBlock="center">
             <Inline space="space.050" alignBlock="center">
               <Text size="large" weight="semibold">
@@ -515,13 +611,24 @@ const App = () => {
               <MicroLabel>DRAFTS</MicroLabel>
             </Inline>
           </Inline>
-          <Inline space="space.050" alignBlock="center">
-            <MicroLabel>MODE</MicroLabel>
-            {data.advisory ? (
-              <Lozenge appearance="moved">ADVISORY</Lozenge>
-            ) : (
-              <Lozenge appearance="success">ENFORCING</Lozenge>
-            )}
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Inline space="space.050" alignBlock="center">
+              <MicroLabel>MODE</MicroLabel>
+              {data.advisory ? (
+                <Lozenge appearance="moved">ADVISORY</Lozenge>
+              ) : (
+                <Lozenge appearance="success">ENFORCING</Lozenge>
+              )}
+            </Inline>
+            <Inline space="space.050" alignBlock="center">
+              <Lozenge appearance="inprogress">LIVE</Lozenge>
+              <Text size="small" color="color.text.subtlest">
+                {updatedAt ? `updated ${updatedAt.toLocaleTimeString()}` : 'loading'}
+              </Text>
+              <Button appearance="subtle" spacing="compact" onClick={refreshQuietly}>
+                Refresh
+              </Button>
+            </Inline>
           </Inline>
         </Inline>
       </Box>
@@ -554,10 +661,11 @@ const App = () => {
             and what it replaced.
           </Text>
           <Text size="small" color="color.text.subtlest">
-            93% of developers say source attribution matters for trusting an AI answer; 44% want
+            93% of developers call source attribution at least somewhat important for trusting an AI answer; 44% want
             prior team decisions as AI context; 6.6% would trust an AI with an important decision
             (Stack Overflow Developer Survey 2026).
           </Text>
+          {data.seeded && siteUrl ? <DemoPath siteUrl={siteUrl} onUseCases={() => setSelectedTab(3)} onAudit={() => setSelectedTab(1)} onSettings={() => setSelectedTab(2)} /> : null}
           <Inline space="space.100" alignBlock="center" shouldWrap>
             {!data.seeded ? (
               <Button appearance="primary" onClick={() => setSeedFlow(true)}>

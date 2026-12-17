@@ -42,11 +42,17 @@ export function CheckResultCard({ result, onOverride, onRetry, overriding = fals
   }
 
   const c = result.citing;
+  // An override is a decision too: it replaced the blocker and now binds this
+  // scope, so the verdict is still 'block' (the check resolves scope, not
+  // meaning). Say so plainly instead of presenting it as a fresh refusal.
+  const isOverride = typeof c.statement === 'string' && c.statement.startsWith('Override:');
+  const title = result.advisory
+    ? 'Blocked — enforcement is off (advisory only)'
+    : isOverride
+      ? 'Overridden on the record — the override is now the standing decision'
+      : 'Blocked by a standing decision';
   return (
-    <SectionMessage
-      appearance={result.advisory ? 'warning' : 'error'}
-      title={result.advisory ? 'Blocked — enforcement is off (advisory only)' : 'Blocked by a standing decision'}
-    >
+    <SectionMessage appearance={result.advisory || isOverride ? 'warning' : 'error'} title={title}>
       <Stack space="space.100">
         <Text weight="semibold">{c.statement}</Text>
         <Inline space="space.050" alignBlock="center">

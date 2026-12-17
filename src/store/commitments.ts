@@ -49,7 +49,7 @@ export interface CommitmentInput {
   serves_goal?: string | null;
   supersedes?: string | null;
   /** Optional owner-set review date. A fact for the register; never a verdict input. */
-  review_by?: string;
+  review_by?: string | null;
 }
 
 export function validateInput(input: CommitmentInput, requireEvidence: boolean): void {
@@ -246,7 +246,8 @@ export async function supersedeCommitment(
       created_at: nowIso(),
       confirmed_by: actor,
       confirmed_at: nowIso(),
-      review_by: input.review_by ?? old.review_by ?? null,
+      // undefined inherits the old record's review date; an explicit null clears it.
+      review_by: input.review_by !== undefined ? input.review_by : (old.review_by ?? null),
     };
   }
 
@@ -328,6 +329,9 @@ export async function overrideBlock(
       scope: old.scope,
       owner: actor,
       evidence: old.evidence,
+      // An override is a new decision made today; it does not inherit the
+      // old record's review date (which made it read as overdue on creation).
+      review_by: null,
     },
     actor
   );
