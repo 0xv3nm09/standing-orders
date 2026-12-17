@@ -1,7 +1,7 @@
-.PHONY: forge-login forge-deploy forge-logs live-import check test typecheck ui manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
+.PHONY: forge-login forge-deploy forge-logs live-import check test typecheck ui manifest links counts contrast live bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
-check: typecheck ui test manifest links counts contrast
+check: typecheck ui test manifest links counts contrast live
 
 test:
 	npx vitest run
@@ -28,6 +28,10 @@ counts:
 # WCAG 2.2 contrast for every colour pair the interface uses.
 contrast:
 	npm run -s check:contrast
+
+# Every live-site figure in README, docs/LIVE.md and summary.json, against evidence/live/.
+live:
+	npm run -s check:live
 
 # Re-run the benchmark against the committed expectations and rewrite the
 # machine artifact, then re-render the document from it. Run both before any
@@ -76,6 +80,7 @@ dev: web/node_modules port-free
 
 # The exact site GitHub Pages serves, built and served locally.
 site: web
+	@node scripts/live_summary.mjs
 	@node scripts/build_site.mjs
 
 preview: site port-free

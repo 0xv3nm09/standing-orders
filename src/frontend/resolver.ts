@@ -33,8 +33,31 @@ import * as seed from '../store/seed';
 import { checkMirrorIndex, syncMirror } from '../connector/mirror';
 import { SCENARIOS, runScenario } from '../actions/scenarios';
 import { findOverlaps } from '../store/commitments';
+import { recordCall, failed as callFailed, listCalls } from '../store/calls';
 
 const resolver = new Resolver();
+
+// Count every resolver call in the call ledger (src/store/calls.ts) — the
+// proof that each console and panel feature ran on the site. Wrapped once,
+// here, so no resolver can be added without being counted.
+{
+  const define = resolver.define.bind(resolver);
+  type Fn = Parameters<typeof define>[1];
+  (resolver as unknown as { define: (name: string, fn: Fn) => void }).define = (name, fn) =>
+    define(name, (async (req: Parameters<Fn>[0]) => {
+      let ok = true;
+      try {
+        const result = await fn(req);
+        ok = !callFailed(result);
+        return result;
+      } catch (e) {
+        ok = false;
+        throw e;
+      } finally {
+        await recordCall(`resolver:${name}`, ok);
+      }
+    }) as Fn);
+}
 
 interface RequestContext {
   accountId?: string;
@@ -346,11 +369,12 @@ resolver.define('getProofBundle', async ({ payload, context }) => {
   const siteUrl = String((payload as { siteUrl?: string } | undefined)?.siteUrl ?? '').replace(/\/$/, '');
   try {
     const canView = makePermissionChecker(ctx.accountId);
-    const [all, advisory, mirrorStatus, auditRead] = await Promise.all([
+    const [all, advisory, mirrorStatus, auditRead, calls] = await Promise.all([
       store.listAllCommitments(),
       store.isAdvisory(),
       store.getMirrorStatus().catch(() => undefined),
       auditView(ctx, 500),
+      listCalls().catch(() => ({})),
     ]);
     const { visible, hiddenCount } = await filterRegister(all, canView);
     const byId = new Map(visible.map((c) => [c.id, c]));
@@ -380,6 +404,8 @@ resolver.define('getProofBundle', async ({ payload, context }) => {
         // True when the site's log is longer than this export: the oldest entries are not in it.
         auditTruncated: auditRead.truncated,
         mirror: mirrorStatus ?? null,
+        // How many times each entry point ran on this site (src/store/calls.ts).
+        calls,
         audit: auditRead.entries.map((e) => ({
           ts: e.ts,
           action: e.action,

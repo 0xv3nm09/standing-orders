@@ -297,3 +297,43 @@ export async function setGraphConnection(conn: GraphConnection | undefined): Pro
     throw new StoreUnavailableError(e);
   }
 }
+
+// ── Call ledger (read by src/store/calls.ts) ────────────────────────────────
+
+export interface CallStats {
+  count: number;
+  failures: number;
+  first: string;
+  last: string;
+}
+
+const CALL_PREFIX = 'calls:';
+
+/**
+ * Count one run of an entry point. A read-modify-write, so two calls in the
+ * same instant can count once: the ledger is a lower bound, never inflated.
+ * Never throws — the ledger must not change what a call returns.
+ */
+export async function recordCall(name: string, ok: boolean): Promise<void> {
+  try {
+    const key = `${CALL_PREFIX}${name}`;
+    const now = new Date().toISOString();
+    const prev = (await kvs.get(key)) as CallStats | undefined;
+    await kvs.set(key, {
+      count: (prev?.count ?? 0) + 1,
+      failures: (prev?.failures ?? 0) + (ok ? 0 : 1),
+      first: prev?.first ?? now,
+      last: now,
+    } satisfies CallStats);
+  } catch {
+    /* the ledger never decides an answer */
+  }
+}
+
+/** Every entry in the call ledger, by name. */
+export async function listCalls(): Promise<Record<string, CallStats>> {
+  const { items } = await readAllPages((cursor) => prefixPage(CALL_PREFIX, cursor), 10);
+  const out: Record<string, CallStats> = {};
+  for (const r of items) out[(r as { key: string }).key.slice(CALL_PREFIX.length)] = (r as { value: CallStats }).value;
+  return out;
+}

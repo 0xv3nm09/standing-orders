@@ -89,3 +89,23 @@ describe('no KVS query asks for more than one page', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('the call ledger in storage', () => {
+  it('counts runs and failures, keeps the first time, and lists past one page', async () => {
+    await store.recordCall('resolver:getPanelData', true);
+    await store.recordCall('resolver:getPanelData', false);
+    for (let i = 0; i < 120; i++) await store.recordCall(`resolver:r${i}`, true);
+    const calls = await store.listCalls();
+    expect(calls['resolver:getPanelData']).toMatchObject({ count: 2, failures: 1 });
+    expect(calls['resolver:getPanelData']!.first <= calls['resolver:getPanelData']!.last).toBe(true);
+    expect(Object.keys(calls)).toHaveLength(121);
+  });
+
+  it('never throws, even when storage does', async () => {
+    const { kvs } = await import('@forge/kvs');
+    const orig = kvs.get;
+    (kvs as { get: unknown }).get = async () => { throw new Error('down'); };
+    await expect(store.recordCall('x', true)).resolves.toBeUndefined();
+    (kvs as { get: unknown }).get = orig;
+  });
+});

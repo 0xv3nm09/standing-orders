@@ -17,6 +17,7 @@ import { pickCitation } from '../core/matcher';
 import { selectorsForIssue } from './check-core';
 import * as store from '../store/store';
 import { isNarrowScope } from '../core/selectors';
+import { audit } from '../store/commitments';
 
 export interface ValidatorPayload {
   issue?: { key?: string };
@@ -89,6 +90,15 @@ export async function validateTransition(payload: ValidatorPayload): Promise<Val
 
   const citing = pickCitation(enforced, enforceOn);
   if (!citing) return { result: true };
+  // On the record like every other block, so a refused transition shows in
+  // the audit log and the proof bundle. Best effort: a failed write must
+  // never turn a refusal into an allow.
+  await audit('block', accountId ?? 'app', citing.id, {
+    surface: 'workflow',
+    issueKey,
+    citing: displayId(citing.id),
+    binding: enforced.map((c) => displayId(c.id)),
+  }).catch(() => undefined);
   return {
     result: false,
     errorMessage: `Blocked by standing ${citing.kind} ${displayId(citing.id)} (effective ${citing.effective_from}): "${citing.statement}". If this no longer applies, supersede it on the record — see the Standing Orders panel.`,

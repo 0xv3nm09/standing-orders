@@ -53,6 +53,8 @@ const exported = uniq([
       return as ? as[1] : t;
     })
     .filter(Boolean),
+  // export const name = … (the counted entry points)
+  ...[...indexTs.matchAll(/export\s+const\s+(\w+)\s*=/g)].map((m) => m[1]!),
 ]);
 
 describe('manifest wiring — the frontend can actually reach the backend', () => {

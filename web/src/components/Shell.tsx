@@ -3,7 +3,7 @@ import {
   Home, PanelRight, Library, FlaskConical, Radio, TerminalSquare, Bot, GitPullRequestClosed,
   Network, ListChecks, Layers, Github, Menu, X, ShieldCheck,
 } from 'lucide-react';
-import { FACTS, MISSING_PACKS } from '../lib/data';
+import { FACTS, MISSING_PACKS, LIVE_SUMMARY } from '../lib/data';
 
 export type Page = 'home' | 'panel' | 'register' | 'evidence' | 'live' | 'mcp' | 'rovo' | 'validator' | 'how' | 'usecases' | 'stack';
 
@@ -82,6 +82,7 @@ function Rail({ page, go, onNav }: { page: Page; go: (p: Page) => void; onNav?: 
         </div>
         <div className="mt-2.5 space-y-0.5 font-mono text-[10.5px] leading-relaxed text-white/55">
           <div>{FACTS.totalCases} recorded cases · {FACTS.determinism} replay</div>
+          {LIVE_SUMMARY ? <div>live · {LIVE_SUMMARY.audit.blocks} blocks · {LIVE_SUMMARY.receiptsMatchingRecorded}/{LIVE_SUMMARY.receipts.length} receipts match</div> : null}
           <div>matcher.ts · pure · no model</div>
           <div>Forge nodejs24.x · Apache-2.0</div>
         </div>

@@ -7,9 +7,18 @@
 // invoke() in the frontend fails at runtime — the surfaces render and do
 // nothing. tests/wiring.spec.ts now asserts the whole chain.
 export { default as resolver } from './frontend/resolver';
-export { checkCommitment } from './actions/checkCommitment';
-export { proposeCommitment } from './actions/proposeCommitment';
-export { recordOverride } from './actions/recordOverride';
-export { validateTransition } from './actions/validateTransition';
-export { syncMirror as mirrorSync } from './connector/mirror';
-export { onConnectionChange } from './connector/mirror';
+// Every entry point below is counted in the call ledger (src/store/calls.ts),
+// so the proof bundle can show each feature ran on the site, and how often.
+import { counted } from './store/calls';
+import { checkCommitment as check } from './actions/checkCommitment';
+import { proposeCommitment as propose } from './actions/proposeCommitment';
+import { recordOverride as override } from './actions/recordOverride';
+import { validateTransition as validate } from './actions/validateTransition';
+import { syncMirror, onConnectionChange as connectionChange } from './connector/mirror';
+
+export const checkCommitment = counted('action:check-commitment', check);
+export const proposeCommitment = counted('action:propose-commitment', propose);
+export const recordOverride = counted('action:record-override', override);
+export const validateTransition = counted('workflow:validator', validate);
+export const mirrorSync = counted('trigger:mirror-sync', syncMirror);
+export const onConnectionChange = counted('graph:connection-change', connectionChange);

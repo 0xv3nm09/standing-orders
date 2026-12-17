@@ -1,7 +1,7 @@
 import type React from 'react';
 import { CheckCircle2, CircleDashed, ExternalLink, FileJson, Radio, XCircle } from 'lucide-react';
 import { Json, Trace, Verdict } from '../components/ui';
-import { BUNDLES, LIVE, compareLive, recordedMatch, type ProofBundle } from '../lib/data';
+import { BUNDLES, LIVE, LIVE_DEFECTS, LIVE_SUMMARY, compareLive, fileHref, recordedMatch, type ProofBundle } from '../lib/data';
 
 /**
  * What has been shown on a real Jira site, and what has not yet. The status
@@ -152,24 +152,72 @@ function BundleView({ id, b }: { id: string; b: ProofBundle }) {
   );
 }
 
-const FOUND = [
-  ['Bundling', 'the build config told TypeScript to emit nothing, so the first deploy could not package the app.'],
-  ['Every screen crashed on load', 'UI Kit compiles JSX to React.createElement and no file imported React.'],
-  ['The seed failed at step one', 'Jira returned 415: the requests carried JSON without saying so.'],
-  ['A retired Jira endpoint', '/rest/api/3/search now answers 410 Gone; the permission check and the seed used it.'],
-  ['Two missing scopes', 'creating components needs manage:jira-project; the Confluence space probe needs read:space:confluence.'],
-  ['The console went blank after seeding', 'a hook declared below an early return (React error #310).'],
-  ['Overrides read as fresh refusals', 'and inherited the overridden decision\u2019s review date.'],
-  ['A store page limit', 'Forge KVS returns at most 100 values per query; the export asked for 200, and the audit log, register and scope counts read one page each, so the 101st entry would have vanished.'],
-  ['A future decision labelled Binding', 'CMT-0013 takes effect in July 2027; the matcher dropped it correctly, the console label did not.'],
-  ['A skipped sync that read as a success', 'the mirror had no connection yet, so nothing was pushed, but Settings showed it as a normal last sync.'],
-  ['A push that was never checked', 'the graph SDK reports refusals in its answer instead of throwing; the mirror counted what it sent, not what the graph accepted.'],
-  ['An agent that could not call its own action', 'no action declared its inputs, so Rovo had nowhere to put the issue key and the Decision Recorder looped on its confirmation.'],
-  ['A mirror the graph had been refusing', 'the graph requires a document category the SDK marks optional; every push had failed, which only showed once the answer was read.'],
-  ['Actions that never knew who called them', 'Forge passes the caller as principal.accountId; the actions read accountId, so agent checks failed closed and proposals could not be saved.'],
-  ['A demo that could not be reset', 'removing the example data left the override and the agent\u2019s draft behind, so a reload would have put CMT-0007 back beside the override that replaced it.'],
-  ['A gate that refused all work', 'a scope matched on any one selector, so the payments rule bound a checkout-copy change, and every project-wide decision stopped every transition.'],
-];
+/** The headline figures, each linked to the committed file it is read from. */
+function LiveFigures() {
+  const S = LIVE_SUMMARY!;
+  const bundle = fileHref(S.bundle);
+  const tiles: [string, string, string, string][] = [
+    [String(S.audit.blocks), 'blocks logged on the site', `on ${S.audit.issuesBlocked.join(', ')} · ${S.audit.surfaces.length} surfaces`, bundle],
+    [`${S.receiptsMatchingRecorded}/${S.receipts.length}`, 'live receipts identical to the recorded case', 'verdict, citation, binding set, trace', fileHref(S.receipts[S.receipts.length - 1]!.file)],
+    [`${S.features.provenLive}/${S.features.total}`, 'features with proof on file', S.features.ledgerInBundle ? 'call ledger included' : 'call ledger from 4.8.0', '#live-features'],
+    [`${S.audit.agentDrafts.length} → ${S.audit.confirmedByAPerson.length}`, 'agent drafts → confirmed by a person', S.audit.confirmedByAPerson.join(', ') || 'none confirmed', bundle],
+    [`${S.audit.overridesWithReason}/${S.audit.overrides}`, 'overrides with a reason on record', 'never silent', bundle],
+    [S.mirror.indexed.join(', ') || '—', 'found through Rovo Search', 'the graph answers INDEXED', bundle],
+    [String(S.register.decisions), 'decisions on the register', `${S.register.inForce} in force · ${S.register.scheduled.length} scheduled · ${S.register.replaced} replaced`, bundle],
+    [String(S.defectsFound), 'defects found by going live', 'all fixed', fileHref('evidence/live/defects.json')],
+  ];
+  return (
+    <section className="card p-5" aria-label="Live figures">
+      <div className="mb-1 text-[15px] font-semibold">On {S.site.replace(/^https:\/\//, '')}, {S.latestExport.slice(0, 10)}</div>
+      <p className="mb-4 text-[13px] text-muted">
+        Every figure is read from a committed file by <code className="chip">scripts/live_summary.mjs</code>, and CI fails if one drifts.
+        Click a figure to open its file; <code className="chip">docs/LIVE.md</code> gives the command that recomputes each one.
+      </p>
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map(([v, l, sub, href]) => (
+          <a key={l} href={href} target={href.startsWith('#') ? undefined : '_blank'} rel="noreferrer"
+            className="rounded-lg border border-edge p-3 transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <dd className="text-[22px] font-semibold tabular-nums text-ink">{v}</dd>
+            <dt className="mt-0.5 text-[13px] text-ink">{l}</dt>
+            <div className="mt-0.5 text-[12px] text-faint">{sub}</div>
+          </a>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Every manifest module and every resolver, read from the code, with what proves it ran here. */
+function FeatureTable() {
+  const S = LIVE_SUMMARY!;
+  return (
+    <section className="card p-5" id="live-features" aria-label="Every feature, and its proof">
+      <div className="mb-1 text-[15px] font-semibold">Every feature, and its proof</div>
+      <p className="mb-3 text-[13px] text-muted">
+        {S.features.provenLive} of {S.features.total} have proof on file from the site. The list comes from <code className="chip">manifest.yml</code> and the resolver file, so nothing is left off.
+        {S.features.ledgerInBundle ? ' Call counts are from the call ledger in the bundle.' : ' This bundle predates the call ledger (4.8.0 on), so calls are not counted yet; the proof column is what each feature left on the record.'}
+      </p>
+      <div className="overflow-x-auto rounded-lg border border-edge">
+        <table className="w-full text-left text-[13px]">
+          <thead className="bg-surface text-faint">
+            <tr><th className="px-3 py-2 font-medium">Feature</th><th className="px-3 py-2 font-medium">Kind</th><th className="px-3 py-2 font-medium">Calls</th><th className="px-3 py-2 font-medium">Other proof</th><th className="px-3 py-2 font-medium">Live</th></tr>
+          </thead>
+          <tbody>
+            {S.features.list.map((f) => (
+              <tr key={`${f.type}-${f.key}`} className="border-t border-edge/70 align-top">
+                <td className="px-3 py-2">{f.kind === 'module' ? <><b className="font-semibold">{f.name}</b> <code className="chip">{f.key}</code></> : <code className="chip">{f.key}</code>}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-muted">{f.type}</td>
+                <td className="px-3 py-2 tabular-nums">{f.calls ? `${f.calls.count}${f.calls.failures ? ` (${f.calls.failures} failed)` : ''}` : '—'}</td>
+                <td className="px-3 py-2 text-muted">{f.other ? `${f.other.count} × ${f.other.what}` : '—'}</td>
+                <td className="px-3 py-2">{f.provenLive ? <CheckCircle2 size={15} className="text-bind" aria-label="proven live" /> : <CircleDashed size={15} className="text-faint" aria-label="not yet on file" />}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 export function LivePage() {
   return (
@@ -183,6 +231,8 @@ export function LivePage() {
           what is still to be shown. Status as of {AS_OF}.
         </p>
       </div>
+
+      {LIVE_SUMMARY ? <LiveFigures /> : null}
 
       <section className="card p-5">
         <div className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><FileJson size={16} className="text-accent" />How a live export reaches this page</div>
@@ -292,14 +342,16 @@ export function LivePage() {
         );
       })}
 
+      {LIVE_SUMMARY ? <FeatureTable /> : null}
+
       <section className="card p-5">
         <div className="mb-1 text-[15px] font-semibold">What going live found</div>
-        <p className="mb-3 text-[13.5px] text-muted">Sixteen defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
+        <p className="mb-3 text-[13.5px] text-muted">{LIVE_DEFECTS.length} defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>; the list is <Link href={fileHref('evidence/live/defects.json')}>defects.json</Link>.</p>
         <ol className="space-y-2">
-          {FOUND.map(([t, d], i) => (
-            <li key={t} className="flex gap-3 text-[13.5px]">
-              <span className="w-5 shrink-0 font-mono text-faint">{i + 1}</span>
-              <span><b className="font-semibold">{t}:</b> <span className="text-muted">{d}</span></span>
+          {LIVE_DEFECTS.map((d) => (
+            <li key={d.n} className="flex gap-3 text-[13.5px]">
+              <span className="w-5 shrink-0 font-mono text-faint">{d.n}</span>
+              <span><b className="font-semibold">{d.title}:</b> <span className="text-muted">{d.detail}</span></span>
             </li>
           ))}
         </ol>

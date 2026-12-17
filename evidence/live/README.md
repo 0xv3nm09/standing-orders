@@ -20,7 +20,14 @@ exporting it could not see in the console.
 | `receipt-2026-12-17T13-30-42-325Z.json` | The check on SHIP-4 on version 4.7.0, after **Reset example decisions** and the all-of scope rule (FEEDBACK D15): **block**, citing **CMT-0007**, binding CMT-0011, CMT-0007, CMT-0009 — the same verdict, citation and trace steps as the first receipt above and as the recorded case. Captured from the app's response; its checksum matched. |
 | `bundle-2026-12-17T13-36-24-807Z.json` | The full live run on 4.7.0 in one export: the reset, the SHIP-4 check, the agent's draft CMT-0B3E and the person who confirmed it, the override CMT-15D8 with its reason, all four use cases, a mirror sync with the graph's own answer (`INDEXED`), and the day's earlier history — including the mirror's refused push with Atlassian's error text (D12). 9 decisions, 27 audit events. Captured from the app's response and compared character for character. |
 
+| `defects.json` | The 16 defects found by running on the real site, each with what went wrong. Written up in `docs/FEEDBACK.md` D4 onward. |
+| `summary.json` | **Generated** by `scripts/live_summary.mjs` from the files above — every live figure the README, `docs/LIVE.md` and the web build show, with the file each came from. `make check` fails if it is stale. |
+
 ## How to verify independently
+
+Every figure: `node scripts/live_summary.mjs --check`, and the `jq` command beside it in
+[`docs/LIVE.md`](../../docs/LIVE.md).
+
 
 1. Install the app and load the example team (`docs/RUN-GUIDE.md` Path B).
 2. Open SHIP-4 → Standing Orders → **Check this work** → **View receipt JSON**.

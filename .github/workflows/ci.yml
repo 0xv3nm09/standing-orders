@@ -55,6 +55,9 @@ jobs:
       - name: Contrast audit (WCAG 2.2) of the interface palette
         run: npm run check:contrast
 
+      - name: Live-site figures match evidence/live/
+        run: npm run check:live
+
   web:
     name: interface · typecheck and build
     runs-on: ubuntu-latest

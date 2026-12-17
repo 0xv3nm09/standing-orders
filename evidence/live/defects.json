@@ -1,0 +1,86 @@
+{
+  "schema": "standing-orders/live-defects@1",
+  "note": "Defects found by running the app on a real Jira site, 17 Dec 2026. Each was fixed; docs/FEEDBACK.md D4 onward has the write-up.",
+  "defects": [
+    {
+      "n": 1,
+      "title": "Bundling",
+      "detail": "the build config told TypeScript to emit nothing, so the first deploy could not package the app."
+    },
+    {
+      "n": 2,
+      "title": "Every screen crashed on load",
+      "detail": "UI Kit compiles JSX to React.createElement and no file imported React."
+    },
+    {
+      "n": 3,
+      "title": "The seed failed at step one",
+      "detail": "Jira returned 415: the requests carried JSON without saying so."
+    },
+    {
+      "n": 4,
+      "title": "A retired Jira endpoint",
+      "detail": "/rest/api/3/search now answers 410 Gone; the permission check and the seed used it."
+    },
+    {
+      "n": 5,
+      "title": "Two missing scopes",
+      "detail": "creating components needs manage:jira-project; the Confluence space probe needs read:space:confluence."
+    },
+    {
+      "n": 6,
+      "title": "The console went blank after seeding",
+      "detail": "a hook declared below an early return (React error #310)."
+    },
+    {
+      "n": 7,
+      "title": "Overrides read as fresh refusals",
+      "detail": "and inherited the overridden decision’s review date."
+    },
+    {
+      "n": 8,
+      "title": "A store page limit",
+      "detail": "Forge KVS returns at most 100 values per query; the export asked for 200, and the audit log, register and scope counts read one page each, so the 101st entry would have vanished."
+    },
+    {
+      "n": 9,
+      "title": "A future decision labelled Binding",
+      "detail": "CMT-0013 takes effect in July 2027; the matcher dropped it correctly, the console label did not."
+    },
+    {
+      "n": 10,
+      "title": "A skipped sync that read as a success",
+      "detail": "the mirror had no connection yet, so nothing was pushed, but Settings showed it as a normal last sync."
+    },
+    {
+      "n": 11,
+      "title": "A push that was never checked",
+      "detail": "the graph SDK reports refusals in its answer instead of throwing; the mirror counted what it sent, not what the graph accepted."
+    },
+    {
+      "n": 12,
+      "title": "An agent that could not call its own action",
+      "detail": "no action declared its inputs, so Rovo had nowhere to put the issue key and the Decision Recorder looped on its confirmation."
+    },
+    {
+      "n": 13,
+      "title": "A mirror the graph had been refusing",
+      "detail": "the graph requires a document category the SDK marks optional; every push had failed, which only showed once the answer was read."
+    },
+    {
+      "n": 14,
+      "title": "Actions that never knew who called them",
+      "detail": "Forge passes the caller as principal.accountId; the actions read accountId, so agent checks failed closed and proposals could not be saved."
+    },
+    {
+      "n": 15,
+      "title": "A demo that could not be reset",
+      "detail": "removing the example data left the override and the agent’s draft behind, so a reload would have put CMT-0007 back beside the override that replaced it."
+    },
+    {
+      "n": 16,
+      "title": "A gate that refused all work",
+      "detail": "a scope matched on any one selector, so the payments rule bound a checkout-copy change, and every project-wide decision stopped every transition."
+    }
+  ]
+}

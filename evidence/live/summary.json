@@ -1,0 +1,449 @@
+{
+  "schema": "standing-orders/live-summary@1",
+  "generatedFrom": [
+    "evidence/live/bundle-2026-12-17T13-36-24-807Z.json",
+    "evidence/live/2026-12-17-SHIP-4-check.json",
+    "evidence/live/receipt-2026-12-17T13-30-42-325Z.json",
+    "evidence/live/defects.json"
+  ],
+  "site": "https://one-atlas-vipr.atlassian.net",
+  "firstEvent": "2026-12-17T08:53:34.846Z",
+  "latestExport": "2026-12-17T13:36:24.807Z",
+  "bundle": "evidence/live/bundle-2026-12-17T13-36-24-807Z.json",
+  "register": {
+    "decisions": 9,
+    "inForce": 5,
+    "scheduled": [
+      "CMT-0013"
+    ],
+    "replaced": 3,
+    "hiddenFromExporter": 0
+  },
+  "audit": {
+    "events": 27,
+    "truncated": false,
+    "blocks": 12,
+    "issuesBlocked": [
+      "SHIP-4",
+      "SHIP-7"
+    ],
+    "surfaces": [
+      "Rovo agent / MCP action",
+      "issue panel",
+      "console use cases"
+    ],
+    "overrides": 2,
+    "overridesWithReason": 2,
+    "agentDrafts": [
+      "CMT-0B3E",
+      "CMT-D403"
+    ],
+    "confirmedByAPerson": [
+      "CMT-0B3E"
+    ],
+    "resets": 1
+  },
+  "mirror": {
+    "syncs": 5,
+    "pushed": 3,
+    "refusedByGraph": 1,
+    "skippedNoConnection": 1,
+    "indexed": [
+      "CMT-0013"
+    ],
+    "indexCheckedAt": "2026-12-17T13:35:55.932Z"
+  },
+  "receipts": [
+    {
+      "file": "evidence/live/2026-12-17-SHIP-4-check.json",
+      "checkedAt": "2026-12-17T08:57:53.726Z",
+      "verdict": "block",
+      "citing": "CMT-0007",
+      "binding": [
+        "CMT-0011",
+        "CMT-0007",
+        "CMT-0009"
+      ],
+      "recordedCase": "evidence/blocked-by-june-decision.json",
+      "fieldsMatching": 4,
+      "fieldsCompared": 4
+    },
+    {
+      "file": "evidence/live/receipt-2026-12-17T13-30-42-325Z.json",
+      "checkedAt": "2026-12-17T13:30:42.325Z",
+      "verdict": "block",
+      "citing": "CMT-0007",
+      "binding": [
+        "CMT-0011",
+        "CMT-0007",
+        "CMT-0009"
+      ],
+      "recordedCase": "evidence/blocked-by-june-decision.json",
+      "fieldsMatching": 4,
+      "fieldsCompared": 4
+    }
+  ],
+  "receiptsMatchingRecorded": 2,
+  "defectsFound": 16,
+  "defectsFile": "evidence/live/defects.json",
+  "features": {
+    "ledgerInBundle": false,
+    "total": 32,
+    "provenLive": 15,
+    "list": [
+      {
+        "kind": "module",
+        "type": "jira:issuePanel",
+        "key": "so-issue-panel",
+        "name": "Standing Orders",
+        "entry": "resolver:*",
+        "calls": null,
+        "other": null,
+        "provenLive": true
+      },
+      {
+        "kind": "module",
+        "type": "jira:globalPage",
+        "key": "so-console",
+        "name": "Standing Orders",
+        "entry": "resolver:*",
+        "calls": null,
+        "other": null,
+        "provenLive": true
+      },
+      {
+        "kind": "module",
+        "type": "action",
+        "key": "check-commitment",
+        "name": "Check standing commitments",
+        "entry": "action:check-commitment",
+        "calls": null,
+        "other": {
+          "count": 1,
+          "what": "block from the Rovo agent / MCP action"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "module",
+        "type": "action",
+        "key": "propose-commitment",
+        "name": "Propose a decision from a discussion",
+        "entry": "action:propose-commitment",
+        "calls": null,
+        "other": {
+          "count": 2,
+          "what": "draft the agent proposed"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "module",
+        "type": "action",
+        "key": "record-override",
+        "name": "Record an override",
+        "entry": "action:record-override",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "module",
+        "type": "rovo:agent",
+        "key": "so-capture-agent",
+        "name": "Decision Recorder",
+        "entry": null,
+        "calls": null,
+        "other": null,
+        "provenLive": true
+      },
+      {
+        "kind": "module",
+        "type": "rovo:mcp",
+        "key": "so-mcp",
+        "name": "Standing Orders",
+        "entry": null,
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "module",
+        "type": "jira:workflowValidator",
+        "key": "so-validator",
+        "name": "Standing Orders validator",
+        "entry": "workflow:validator",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "module",
+        "type": "graph:connector",
+        "key": "so-graph-mirror",
+        "name": "Standing Orders mirror",
+        "entry": "graph:connection-change",
+        "calls": null,
+        "other": null,
+        "provenLive": true
+      },
+      {
+        "kind": "module",
+        "type": "scheduledTrigger",
+        "key": "so-mirror-sync",
+        "name": "so-mirror-sync",
+        "entry": "trigger:mirror-sync",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "getPanelData",
+        "name": "getPanelData",
+        "entry": "resolver:getPanelData",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "runCheck",
+        "name": "runCheck",
+        "entry": "resolver:runCheck",
+        "calls": null,
+        "other": {
+          "count": 5,
+          "what": "block from the issue panel"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "createCommitment",
+        "name": "createCommitment",
+        "entry": "resolver:createCommitment",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "confirmDraft",
+        "name": "confirmDraft",
+        "entry": "resolver:confirmDraft",
+        "calls": null,
+        "other": {
+          "count": 1,
+          "what": "draft confirmed by a person"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "discardDraft",
+        "name": "discardDraft",
+        "entry": "resolver:discardDraft",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "supersedeCommitment",
+        "name": "supersedeCommitment",
+        "entry": "resolver:supersedeCommitment",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "overrideBlock",
+        "name": "overrideBlock",
+        "entry": "resolver:overrideBlock",
+        "calls": null,
+        "other": {
+          "count": 2,
+          "what": "override, with its reason"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "proposeFromThread",
+        "name": "proposeFromThread",
+        "entry": "resolver:proposeFromThread",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "getConsoleData",
+        "name": "getConsoleData",
+        "entry": "resolver:getConsoleData",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "getAudit",
+        "name": "getAudit",
+        "entry": "resolver:getAudit",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "getProofBundle",
+        "name": "getProofBundle",
+        "entry": "resolver:getProofBundle",
+        "calls": null,
+        "other": {
+          "count": 2,
+          "what": "proof bundle committed"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "getDiagnostics",
+        "name": "getDiagnostics",
+        "entry": "resolver:getDiagnostics",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "getRegisterCsv",
+        "name": "getRegisterCsv",
+        "entry": "resolver:getRegisterCsv",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "checkOverlap",
+        "name": "checkOverlap",
+        "entry": "resolver:checkOverlap",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "listScenarios",
+        "name": "listScenarios",
+        "entry": "resolver:listScenarios",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "runScenario",
+        "name": "runScenario",
+        "entry": "resolver:runScenario",
+        "calls": null,
+        "other": {
+          "count": 6,
+          "what": "block from the console use cases"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "setAdvisory",
+        "name": "setAdvisory",
+        "entry": "resolver:setAdvisory",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "resetExampleDecisions",
+        "name": "resetExampleDecisions",
+        "entry": "resolver:resetExampleDecisions",
+        "calls": null,
+        "other": {
+          "count": 1,
+          "what": "reset to the seeded state"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "seedStep",
+        "name": "seedStep",
+        "entry": "resolver:seedStep",
+        "calls": null,
+        "other": {
+          "count": 2,
+          "what": "example-team seed"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "removeSeedData",
+        "name": "removeSeedData",
+        "entry": "resolver:removeSeedData",
+        "calls": null,
+        "other": null,
+        "provenLive": false
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "syncMirrorNow",
+        "name": "syncMirrorNow",
+        "entry": "resolver:syncMirrorNow",
+        "calls": null,
+        "other": {
+          "count": 5,
+          "what": "mirror sync on record"
+        },
+        "provenLive": true
+      },
+      {
+        "kind": "resolver",
+        "type": "resolver",
+        "key": "checkMirrorIndex",
+        "name": "checkMirrorIndex",
+        "entry": "resolver:checkMirrorIndex",
+        "calls": null,
+        "other": {
+          "count": 1,
+          "what": "index answer from the graph"
+        },
+        "provenLive": true
+      }
+    ]
+  }
+}

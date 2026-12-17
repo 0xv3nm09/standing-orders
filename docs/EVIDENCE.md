@@ -18,7 +18,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | What | Proof |
 | --- | --- |
 | One resolver serves all five callers — panel, MCP tool, Rovo agent, workflow validator, console | [`src/core/resolve.ts`](../src/core/resolve.ts); [`ARCHITECTURE.md`](ARCHITECTURE.md) §The check pipeline |
-| 218 tests across 19 suites, typecheck clean, manifest schema valid | `make check` |
+| 225 tests across 19 suites, typecheck clean, manifest schema valid | `make check` |
 | The verdict is deterministic — no model on the path, enforced by the import graph | [`tests/architecture.spec.ts`](../tests/architecture.spec.ts), 10 assertions |
 | Zero false allows across 15 committed expectations | [`RESULTS.md`](RESULTS.md) §Headline; `make guarantee` |
 | Receipts reproducible 100/100 | [`RESULTS.md`](RESULTS.md) §Determinism |
@@ -26,7 +26,11 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | Strictly-consistent index reads — `kvs.get`, not `kvs.query`, on the check path | [`ARCHITECTURE.md`](ARCHITECTURE.md) §Storage layout; [`FEEDBACK.md`](FEEDBACK.md) §2 |
 | Per-request permission filtering, fail-closed on an inconclusive probe | [`src/core/permissions.ts`](../src/core/permissions.ts); `tests/resolve.spec.ts` |
 | CI asserts the guarantee, not just formatting | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) — the `guarantee` and `numbers-in-sync` jobs |
-| ⚠️ **Never executed on a real Jira site** | [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 — stated rather than left to be discovered |
+| Run end to end on a real Jira site — panel, gate, Rovo agent, override, graph mirror via Rovo Search, use cases | [`LIVE.md`](LIVE.md) — every figure read from the app's own exports in [`evidence/live/`](../evidence/live/), each with the `jq` command that recomputes it; `make check` fails if one drifts |
+| Live receipts identical to the recorded benchmark case — verdict, citation, binding set, every trace step | [`LIVE.md`](LIVE.md) §Receipts against the recorded benchmark |
+| Every feature listed from the code, each with its proof on file from the site | [`LIVE.md`](LIVE.md) §Every feature, and its proof — read from `manifest.yml` and the resolver file |
+| Going live found 16 defects every local check had passed; all fixed and guarded | [`evidence/live/defects.json`](../evidence/live/defects.json); [`FEEDBACK.md`](FEEDBACK.md) D4–D16 |
+| ⚠️ Development only: production deployed Dec 17, install link not yet enabled | [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 |
 
 ### Design (20%)
 
@@ -82,13 +86,14 @@ Status carries the honest tense.
 | Deliverable | Status | Where |
 | --- | --- | --- |
 | Forge app, all modules declared and schema-valid | ✅ validated offline on every push | `manifest.yml`; CI `check` job |
-| Working engine | ✅ 218 tests, 15 recorded cases, zero false allows — against a seeded store with platform calls mocked | `make check`; `make guarantee` |
+| Working engine | ✅ 225 tests, 15 recorded cases, zero false allows — against a seeded store with platform calls mocked | `make check`; `make guarantee` |
 | Zero-credential interface — ten pages, the shipped matcher | ✅ runs today | `make dev` |
 | Benchmark scored against hand-authored expectations kept apart from the results | ✅ | `eval_cases/cases.json` → `eval_results/latest.json` |
 | Recorded receipts | ✅ 14 packs | [`../evidence/`](../evidence/) |
 | CI asserting the core guarantee | ✅ | `.github/workflows/ci.yml` |
 | Pages snapshot so the demo outlives the event | ⚠️ workflow in place; goes live when the repo is public (Pages on a private repo needs a paid plan) | `.github/workflows/pages.yml` |
-| Installed, judge-testable app | ⚠️ deployed to development and installed on a demo site (Dec 17); production deploy and distribution link pending | §2.5 G1 |
+| Installed, judge-testable app | ⚠️ run end to end on a demo site in development ([LIVE.md](LIVE.md)); deployed to production Dec 17; the install link is not enabled yet | §2.5 G1 |
+| Live run record | ✅ generated from the app's own exports, checked in CI | [`LIVE.md`](LIVE.md); [`../evidence/live/`](../evidence/live/) |
 | Demo video | ❌ | §2.5 G2 |
 | Screenshots / poster | ❌ | §2.5 G3 |
 | Devpost submission | ❌ | §2.5 G6 |

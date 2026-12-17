@@ -49,7 +49,10 @@ vi.mock('../src/store/store', () => ({
   getMirrorStatus: vi.fn(async () => ({ ok: true, ts: '2026-12-17T09:00:00.000Z', pushed: 1, deleted: 0 })),
   listAudit: vi.fn(async () => ({ entries: audits })),
   getCommitment: vi.fn(async (id: string) => records.find((r) => r.id === id)),
+  recordCall: vi.fn(async (name: string, ok: boolean) => void callLog.push([name, ok])),
+  listCalls: vi.fn(async () => ({ 'resolver:getPanelData': { count: 4, failures: 0, first: 'a', last: 'b' } })),
 }));
+const callLog: [string, boolean][] = [];
 vi.mock('../src/core/permissions', () => ({
   makePermissionChecker: () => async (scope: string[]) => !scope.includes('project:SECRET'),
   filterRegister: async (all: ReturnType<typeof rec>[], canView: (s: string[]) => Promise<boolean>) => {
@@ -184,5 +187,54 @@ describe('make live-import', () => {
     writeFileSync(partial, JSON.stringify({ schema: 'standing-orders/receipt@1', checkedAt: '2026-12-17T09:00:00Z' }));
     expect(run(partial).status).toBe(1);
     expect(readdirSync(join(dir, 'evidence/live'))).toHaveLength(1);
+  });
+});
+
+describe('the call ledger', () => {
+  it('every resolver call is counted, by name, with whether it failed', async () => {
+    callLog.length = 0;
+    await defs.getProofBundle!({ payload: {}, context: ctx });
+    throwOnList = true;
+    await defs.getProofBundle!({ payload: {}, context: ctx });
+    expect(callLog).toEqual([
+      ['resolver:getProofBundle', true],
+      ['resolver:getProofBundle', false],
+    ]);
+  });
+
+  it('the bundle carries the ledger — counts and times only', async () => {
+    const res = (await defs.getProofBundle!({ payload: {}, context: ctx })) as { bundle: { calls: Record<string, { count: number }> } };
+    expect(res.bundle.calls['resolver:getPanelData']!.count).toBe(4);
+  });
+
+  it('every resolver defined in resolver.ts goes through the counting wrapper', () => {
+    const src = readFileSync('src/frontend/resolver.ts', 'utf8');
+    const wrap = src.indexOf('recordCall(`resolver:${name}`');
+    const firstDefine = src.indexOf("resolver.define('");
+    expect(wrap).toBeGreaterThan(-1);
+    expect(wrap).toBeLessThan(firstDefine);
+  });
+
+  it('every non-resolver entry point in index.ts is counted', () => {
+    const src = readFileSync('src/index.ts', 'utf8');
+    for (const name of ['checkCommitment', 'proposeCommitment', 'recordOverride', 'validateTransition', 'mirrorSync', 'onConnectionChange']) {
+      expect(src, name).toMatch(new RegExp(`export const ${name} = counted\\(`));
+    }
+  });
+});
+
+describe('counted()', () => {
+  it('counts a thrown error and an { ok: false } answer as failures, and never changes the answer', async () => {
+    const { counted } = await import('../src/store/calls');
+    callLog.length = 0;
+    const okFn = counted('t:ok', async () => ({ ok: true, v: 1 }));
+    const noFn = counted('t:no', async () => ({ ok: false }));
+    const boom = counted('t:boom', async () => {
+      throw new Error('x');
+    });
+    expect(await okFn()).toEqual({ ok: true, v: 1 });
+    expect(await noFn()).toEqual({ ok: false });
+    await expect(boom()).rejects.toThrow('x');
+    expect(callLog).toEqual([['t:ok', true], ['t:no', false], ['t:boom', false]]);
   });
 });

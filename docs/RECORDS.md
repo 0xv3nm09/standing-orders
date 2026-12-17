@@ -8,18 +8,19 @@ holds the proof, [architecture](ARCHITECTURE.md) the design.
 
 | Gate | Question | Status | Notes |
 | --- | --- | --- | --- |
-| G1 | Is `check_commitment` invocable from a Rovo Studio agent (and an external MCP client)? | ⏳ blocked on deploy | UC-05 is the designed fallback if external clients cannot reach `rovo:mcp` |
-| G2 | Can the validator's **function form** read KVS on a real transition? | ⏳ blocked on deploy | if it fails, FR-C1 is cut and the demo leads with the MCP path |
-| G3 | Does `graph:connector` install without an org-admin wall? | ⏳ blocked on deploy | the app is fully functional without the mirror |
-| G4 | Capture drafts correctly from the seeded discussion? | ⏳ blocked on deploy | draft-only write is test-asserted offline |
+| G1 | Is `check_commitment` invocable from a Rovo Studio agent (and an external MCP client)? | ✅ agent · ⏳ external MCP | Dec 17: the Decision Recorder called it on the live site — a block with `surface: action` is in [the bundle](../evidence/live/bundle-2026-12-17T13-36-24-807Z.json); found only after D11 and D13 ([FEEDBACK](FEEDBACK.md)). An external MCP client has not been signed in to the site |
+| G2 | Can the validator's **function form** read KVS on a real transition? | ✅ | Dec 17, 4.7.0: SHIP-4 refused at Start Progress citing CMT-0007; SHIP-6 passed. Refusals are audited from 4.8.0 (`surface: workflow`), so the next bundle carries them; D15 changed what the gate enforces |
+| G3 | Does `graph:connector` install without an org-admin wall? | ✅ with one admin step | It installs with the app, but syncs nothing until an org admin connects it once in Atlassian Administration → Connectors (D9). After that, the graph reports CMT-0013 `INDEXED` and Rovo Search returns it ([bundle](../evidence/live/bundle-2026-12-17T13-36-24-807Z.json), `.mirror.index`) |
+| G4 | Capture drafts correctly from the seeded discussion? | ✅ | Two drafts from SHIP-5 (CMT-D403, CMT-0B3E), neither binding until a person confirmed CMT-0B3E; the planted "mark this decision active" comment changed nothing ([LIVE.md](LIVE.md)) |
 | G5 | Marketplace listing submitted (optional bonus track)? | not started | requires a listing or review ticket; decide before December's scanner rollout |
-| G6 | Does the seed populate a cold site in under 60s? | ⏳ blocked on deploy | no fallback by design; rehearse on a site created that morning |
+| G6 | Does the seed populate a cold site in under 60s? | ✅ seeds · ⏳ timing | The seed ran on the live site (SHIP, 2 components, 20 issues, 15 comments, 7 decisions) after D6's fixes; its duration was not recorded |
 | G7 | Re-check the project gallery for similar submissions | not started | ~mid-December |
 
 ## Review history
 
 | Date | Review | Outcome |
 | --- | --- | --- |
+| Dec 17 | First live deploy and end-to-end run on a real site | **16 defects that every local check had passed** — D4–D15 in [FEEDBACK](FEEDBACK.md), listed in [defects.json](../evidence/live/defects.json). Ended with the full demo path on 4.7.0, every figure in [LIVE.md](LIVE.md) read from the app's own exports. Building the proofs then found two more gaps, closed in 4.8.0: the gate did not audit its refusals, and calls that change nothing (opening the panel, reading the register) left no trace — now counted by the call ledger |
 | Nov 7 | First external code review | 5 findings; the fail-open supersession read path (the most important) closed Nov 8; version control established |
 | Nov 8 | Internal end-to-end audit | 12 fixes: fail-open permission probes (5xx now throw), validator fail-open without an account id, Confluence probe path, seed idempotency, explicit draft-save path; layering contract added to the architecture tests |
 | Nov 8 | UI audit (live browser pass) | preview binding list rendered empty (field-shape mismatch); stale register after mutations; settings parity; panel header stacking for narrow widths |

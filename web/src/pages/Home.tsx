@@ -7,7 +7,7 @@ import {
 import type { Page } from '../components/Shell';
 import { REPO_URL } from '../components/Shell';
 import { SectionHead, Verdict, Stat, personName } from '../components/ui';
-import { FACTS, LIFECYCLE, LIVE, MATCHER, PACKS, SURVEY_SOURCE, compareLive } from '../lib/data';
+import { FACTS, LIFECYCLE, LIVE, LIVE_SUMMARY, MATCHER, PACKS, SURVEY_SOURCE, compareLive } from '../lib/data';
 import { ISSUE_CONTEXT, cmt, runCheck } from '../lib/engine';
 import { useStore } from '../lib/store';
 
@@ -41,7 +41,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
         <div className="flex flex-wrap items-center justify-between gap-3 bg-night px-5 py-3">
           <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.16em] text-white/75">
             <span className="h-1.5 w-1.5 rounded-full bg-[#22c07a] animate-pulseSoft" />
-            RECORDED ENGINE · {FACTS.totalCases} CASES · EVERY VERDICT TYPE · DETERMINISTIC REPLAY
+            RECORDED ENGINE · {FACTS.totalCases} CASES · EVERY VERDICT TYPE · DETERMINISTIC REPLAY{LIVE_SUMMARY ? ` · LIVE ON JIRA: ${LIVE_SUMMARY.audit.blocks} BLOCKS, ${LIVE_SUMMARY.receiptsMatchingRecorded}/${LIVE_SUMMARY.receipts.length} RECEIPTS IDENTICAL` : ''}
           </div>
           <span className="rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-white">Codegeist 2026 · Apps for Software Teams</span>
         </div>
@@ -135,6 +135,20 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
                   <code className="chip">{first.citing?.displayId}</code>
                   {cmp ? (same ? ' — same verdict, citation, binding set and trace as the recorded case.' : ' — differs from the recorded case; see the comparison.') : '.'}
                 </div>
+                {LIVE_SUMMARY ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[12.5px]">
+                    {[
+                      `${LIVE_SUMMARY.audit.blocks} blocks on the site`,
+                      `${LIVE_SUMMARY.receiptsMatchingRecorded}/${LIVE_SUMMARY.receipts.length} receipts identical`,
+                      `${LIVE_SUMMARY.features.provenLive}/${LIVE_SUMMARY.features.total} features proven live`,
+                      `${LIVE_SUMMARY.audit.agentDrafts.length} agent drafts → ${LIVE_SUMMARY.audit.confirmedByAPerson.length} confirmed by a person`,
+                      `${LIVE_SUMMARY.mirror.indexed.join(', ')} found in Rovo Search`,
+                      `${LIVE_SUMMARY.defectsFound} defects found live, all fixed`,
+                    ].map((t) => (
+                      <span key={t} className="chip">{t}</span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </div>
             <button className="btn-ghost btn-sm" onClick={() => go('live')}>See the live run <ArrowRight size={14} /></button>
