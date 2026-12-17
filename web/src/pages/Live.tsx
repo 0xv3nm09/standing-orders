@@ -19,7 +19,9 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'A future decision reads Scheduled', how: 'CMT-0013 (in force from 2027-07-01) is labelled Scheduled — not binding yet, and counted apart (defect 9).' },
   { done: true, what: 'Graph mirror connected and synced', how: 'The first sync was skipped — no connection yet (logged in the bundle below, defect 10). After an admin connected it in Atlassian Administration → Connectors, the next sync pushed 1 record: CMT-0013.' },
   { done: false, what: 'CMT-0013 found through Rovo Search', how: 'Not found 7 minutes after the push. The push is now checked against what the graph accepted (defect 11), and Settings → Check search index asks the graph whether it is indexed.' },
-  { done: false, what: 'Rovo agent, MCP tool, workflow gate', how: 'Not yet exercised on the live site.' },
+  { done: true, what: 'Use cases run against the site', how: 'All four (block, allow, superseded, narrowest scope) as expected, through the real engine.' },
+  { done: false, what: 'Rovo agent proposes a draft from SHIP-5', how: 'First try looped on its confirmation: the actions declared no inputs (defect 12). Fix written, deploy pending.' },
+  { done: false, what: 'MCP tool, workflow gate', how: 'Not yet exercised on the live site.' },
 ];
 
 const ACTION: Record<string, string> = {
@@ -162,6 +164,7 @@ const FOUND = [
   ['A future decision labelled Binding', 'CMT-0013 takes effect in July 2027; the matcher dropped it correctly, the console label did not.'],
   ['A skipped sync that read as a success', 'the mirror had no connection yet, so nothing was pushed, but Settings showed it as a normal last sync.'],
   ['A push that was never checked', 'the graph SDK reports refusals in its answer instead of throwing; the mirror counted what it sent, not what the graph accepted.'],
+  ['An agent that could not call its own action', 'no action declared its inputs, so Rovo had nowhere to put the issue key and the Decision Recorder looped on its confirmation.'],
 ];
 
 export function LivePage() {
@@ -287,7 +290,7 @@ export function LivePage() {
 
       <section className="card p-5">
         <div className="mb-1 text-[15px] font-semibold">What going live found</div>
-        <p className="mb-3 text-[13.5px] text-muted">Eleven defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
+        <p className="mb-3 text-[13.5px] text-muted">Twelve defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
         <ol className="space-y-2">
           {FOUND.map(([t, d], i) => (
             <li key={t} className="flex gap-3 text-[13.5px]">

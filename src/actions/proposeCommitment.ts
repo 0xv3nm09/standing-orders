@@ -12,9 +12,12 @@ import { displayId } from '../core/types';
 import { AssistUnavailableError, draftFromDiscussion } from '../assist/assist';
 import { createCommitment } from '../store/commitments';
 import { getSiteBaseUrl } from './siteInfo';
+import { firstText, viewedIssueKey } from './rovo-input';
 
 export interface ProposeInput {
-  issueKey: string;
+  issueKey?: string;
+  /** Rovo's own context object — see rovo-input.ts. */
+  context?: unknown;
 }
 
 export type ProposeResult =
@@ -55,9 +58,10 @@ export async function proposeCommitment(
   // function reads.
   context: { accountId?: string; siteUrl?: string }
 ): Promise<ProposeResult> {
-  const issueKey = payload?.issueKey?.trim();
+  // The declared input first, then the issue the person is viewing.
+  const issueKey = firstText(payload?.issueKey) ?? viewedIssueKey(payload);
   if (!issueKey) {
-    return { ok: false, error: 'no_comments', message: 'pass the issueKey whose thread should be read' };
+    return { ok: false, error: 'no_comments', message: 'pass the issueKey whose thread should be read, or ask from the issue itself' };
   }
 
   // Read through the invoking user's credentials: capture cannot see more

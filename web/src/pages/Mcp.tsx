@@ -49,7 +49,7 @@ export function McpPage() {
           </label>
           <label className="flex items-center gap-2 text-[13px] text-muted"><input type="checkbox" checked={down} onChange={(e) => setDown(e.target.checked)} />Simulate an unreadable store</label>
           <button className="btn-primary w-full" onClick={() => setRan((n) => n + 1)}><Play size={15} />Call check_commitment</button>
-          <Json value={{ tool: 'check_commitment', arguments: { context: ctx, intent } }} />
+          <Json value={{ tool: 'check_commitment', arguments: { target: ctx, intent } }} />
           <p className="text-[12px] text-faint">Change the intent to anything. The verdict does not move, because the decision never reads it.</p>
         </div>
         <div key={ran} className="card animate-fadeUp space-y-4 p-5">

@@ -9,7 +9,7 @@ npx tsc --noEmit          # typecheck
 npm run manifest:validate # official @forge/manifest schema validation
 ```
 
-**Current state: 196 tests across 17 suites, all passing; typecheck clean;
+**Current state: 204 tests across 18 suites, all passing; typecheck clean;
 manifest valid. `make check` re-counts both, and fails if this line drifts.**
 
 ## Test inventory

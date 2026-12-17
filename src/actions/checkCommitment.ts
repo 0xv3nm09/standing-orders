@@ -5,13 +5,25 @@
  */
 import type { CheckResult } from '../core/types';
 import { runCheck, type CheckInput } from './check-core';
+import { firstText, viewedIssueKey } from './rovo-input';
 
+/**
+ * Rovo's `payload.context` is its own object (the issue being viewed), so
+ * the declared input is `target`. The MCP tool and older callers may still
+ * pass `context` as a string; that is honoured too.
+ */
 export async function checkCommitment(
-  payload: CheckInput & { intent?: string },
+  payload: Omit<CheckInput, 'context'> & { intent?: string; target?: string; context?: unknown },
   context: { accountId?: string }
 ): Promise<CheckResult> {
   // `intent` is deliberately unread: the check resolves scope, not meaning,
   // and nothing derived from the intent may reach the response.
   void payload.intent;
-  return runCheck(payload, context.accountId, { surface: 'action' });
+  const target = firstText(payload.target, typeof payload.context === 'string' ? payload.context : undefined);
+  const input: CheckInput = {
+    selectors: payload.selectors,
+    issueKey: firstText(payload.issueKey) ?? (target || payload.selectors?.length ? undefined : viewedIssueKey(payload)),
+    context: target,
+  };
+  return runCheck(input, context.accountId, { surface: 'action' });
 }

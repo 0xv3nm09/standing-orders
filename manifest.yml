@@ -54,18 +54,60 @@ modules:
       description: Returns the commitments binding a given Jira issue, project,
         component or selector context, with a deterministic allow/block verdict
         and full provenance.
+      # Without declared inputs Rovo has nowhere to put the issue key and
+      # invents a field (found live). Inputs are LLM-supplied: never used
+      # for authorisation — the caller's accountId comes from context.
+      inputs:
+        target:
+          title: Target
+          type: string
+          required: false
+          description: A Jira issue key such as SHIP-4, or a selector such as
+            project:SHIP or component:payments. Defaults to the issue being viewed.
+        intent:
+          title: Intent
+          type: string
+          required: false
+          description: What the caller is about to do, in a sentence. Recorded, never
+            used to decide the verdict.
     - key: propose-commitment
       name: Propose a decision from a discussion
       function: proposeCommitment
       actionVerb: CREATE
       description: Reads an issue discussion and proposes a draft commitment. Drafts
         never bind; a human must confirm.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue whose comment thread holds the decision, such
+            as SHIP-5. Defaults to the issue being viewed.
     - key: record-override
       name: Record an override
       function: recordOverride
       actionVerb: UPDATE
       description: Overrides a block on the record — requires a reason and creates a
         new commitment superseding the blocker. Never silent.
+      inputs:
+        commitmentId:
+          title: Decision id
+          type: string
+          required: true
+          description: The decision that blocked the work, as its display id (CMT-0007)
+            or full id.
+        reason:
+          title: Reason
+          type: string
+          required: true
+          description: Why the block is being overridden, in the person's own words.
+            Recorded on the new decision and in the audit log.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The issue the override is for, so the re-check covers the same
+            context. Defaults to the issue being viewed.
 
   # ── Agent + MCP exposure ─────────────────────────────────────────────────
   rovo:agent:

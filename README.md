@@ -126,7 +126,7 @@ allow                   1  ██
 
 ```bash
 npm ci         # the exact lockfile CI installs
-make check     # typecheck · 196 tests · manifest schema · links · counts · contrast
+make check     # typecheck · 204 tests · manifest schema · links · counts · contrast
 make dev       # the interface, hot reload → http://localhost:4321
 ```
 
@@ -172,7 +172,7 @@ native styling.
 ```jsonc
 // tool: check_commitment (MCP)
 {
-  "context": "repo:payments-api",         // issue key, selector, or selectors[]
+  "target": "repo:payments-api",          // issue key or selector; defaults to the issue being viewed
   "intent": "add an event bus publisher"  // free text, deliberately never read by the decision
 }
 ```
@@ -247,7 +247,7 @@ removal. Full procedure and troubleshooting in [docs/RUN-GUIDE.md](docs/RUN-GUID
 │   ├── connector/            Teamwork Graph mirror
 │   ├── agent/                the Rovo agent prompt and icon
 │   └── frontend/             UI Kit surfaces and the 21 resolvers
-├── tests/                    17 suites, 196 tests — incl. architecture and wiring guards
+├── tests/                    18 suites, 204 tests — incl. architecture and wiring guards
 ├── eval_cases/cases.json     expectations, hand-authored and committed before any run
 ├── eval_results/latest.json  the machine artifact every document is rendered from
 ├── evidence/                 one replayable receipt per case

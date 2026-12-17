@@ -8,9 +8,14 @@
 import { displayId } from '../core/types';
 import { SupersessionIncompleteError, ValidationError, overrideBlock } from '../store/commitments';
 import { runCheck } from './check-core';
+import { firstText, resolveDecisionId, viewedIssueKey } from './rovo-input';
+import * as store from '../store/store';
 
 export interface OverrideInput {
+  /** Display id (CMT-0007) or full id. */
   commitmentId: string;
+  /** Rovo's own context object — see rovo-input.ts. */
+  context?: unknown;
   reason: string;
   /** Optional context so the re-check covers the same selectors. */
   checkContext?: string;
@@ -35,13 +40,22 @@ export async function recordOverride(
   if (!context.accountId) {
     return { ok: false, error: 'no_actor', message: 'an override must be attributed to a person' };
   }
+  // A person or a model names the decision as CMT-0007; resolve it.
+  const named = firstText(payload.commitmentId);
+  if (!named) return { ok: false, error: 'invalid', message: 'name the decision to override, e.g. CMT-0007' };
+  let commitmentId = named;
+  if (/^CMT-/i.test(named)) {
+    const resolved = resolveDecisionId(named, await store.listAllCommitments());
+    if (!resolved.ok) return { ok: false, error: 'invalid', message: resolved.message };
+    commitmentId = resolved.id;
+  }
   try {
-    const outcome = await overrideBlock(payload.commitmentId, payload.reason, context.accountId);
+    const outcome = await overrideBlock(commitmentId, payload.reason, context.accountId);
     const recheck = await runCheck(
       {
         context: payload.checkContext,
         selectors: payload.selectors,
-        issueKey: payload.issueKey,
+        issueKey: firstText(payload.issueKey) ?? viewedIssueKey(payload),
       },
       context.accountId,
       { surface: 'action' }
@@ -53,7 +67,7 @@ export async function recordOverride(
         displayId: displayId(outcome.newRecord.id),
         statement: outcome.newRecord.statement,
       },
-      superseded: payload.commitmentId,
+      superseded: commitmentId,
       recheck,
       note: 'Override recorded: the old decision is replaced on the record, with your name and reason on the new one.',
     };
