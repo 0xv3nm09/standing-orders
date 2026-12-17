@@ -242,6 +242,10 @@ export async function runCheck(
         surface: options.surface,
         issueKey: parsed.issueKey,
         selectors: parsed.selectors,
+        // Enough to read the verdict back from the log alone: what was cited,
+        // and what else bound the context.
+        citing: citing?.displayId,
+        binding: resolved.binding.map((c) => toCitation(c).displayId),
       });
     } catch {
       // The verdict stands even if the audit write failed; surfaced via logs.

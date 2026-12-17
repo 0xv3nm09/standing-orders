@@ -38,10 +38,52 @@ export interface LiveReceipt {
   binding: { displayId: string }[]; unresolved: unknown[];
   trace: { step: string; detail: string }[];
 }
+export interface ProofBundle {
+  schema: 'standing-orders/proof-bundle@1';
+  exportedAt: string; site: string | null; mode: 'advisory' | 'enforcing';
+  register: {
+    displayId: string; status: string; kind: string; statement: string; scope: string[];
+    effective_from: string; evidence: string[]; supersedes: string | null; supersededBy: string | null; mirrored: boolean;
+  }[];
+  hiddenCount: number;
+  mirror: { ok: boolean; ts: string; pushed?: number; deleted?: number; error?: string; skipped?: string } | null;
+  audit: { ts: string; action: string; actor: 'app' | 'person'; decision: string | null; statement: string | null; detail: Record<string, unknown> | null; link: string | null }[];
+}
+
+/**
+ * Everything exported from the deployed app and filed with `make live-import`
+ * (or committed by hand) under evidence/live/. Split by schema, newest first,
+ * so a new export shows up on the Live page with no code change.
+ */
 const liveModules = import.meta.glob('@repo/evidence/live/*.json', { eager: true, import: 'default' });
-export const LIVE: { id: string; receipt: LiveReceipt }[] = Object.entries(liveModules)
-  .map(([path, mod]) => ({ id: path.split('/').pop()!.replace(/\.json$/, ''), receipt: mod as LiveReceipt }))
+const liveDocs = Object.entries(liveModules).map(([path, mod]) => ({
+  id: path.split('/').pop()!.replace(/\.json$/, ''),
+  doc: mod as { schema?: string },
+}));
+export const LIVE: { id: string; receipt: LiveReceipt }[] = liveDocs
+  .filter((d) => d.doc.schema === 'standing-orders/receipt@1')
+  .map((d) => ({ id: d.id, receipt: d.doc as LiveReceipt }))
   .sort((a, b) => b.receipt.checkedAt.localeCompare(a.receipt.checkedAt));
+export const BUNDLES: { id: string; bundle: ProofBundle }[] = liveDocs
+  .filter((d) => d.doc.schema === 'standing-orders/proof-bundle@1')
+  .map((d) => ({ id: d.id, bundle: d.doc as ProofBundle }))
+  .sort((a, b) => b.bundle.exportedAt.localeCompare(a.bundle.exportedAt));
+
+const bindingKey = (r: LiveReceipt) => r.binding.map((b) => b.displayId).sort().join(',');
+
+/**
+ * The recorded benchmark case a live receipt corresponds to, matched on the
+ * set of decisions that bound it (a live check in the issue panel carries no
+ * selectors of its own, so the binding set is what identifies the context).
+ * Undefined when no recorded case has that set — e.g. after an override.
+ */
+export function recordedMatch(live: LiveReceipt): string | undefined {
+  const key = bindingKey(live);
+  return Object.entries(PACKS).find(([, p]) => {
+    const r = (p as unknown as { receipt?: LiveReceipt }).receipt;
+    return r && r.binding && bindingKey(r) === key;
+  })?.[0];
+}
 
 /**
  * Does a live receipt agree with the recorded benchmark case for the same
@@ -52,11 +94,10 @@ export const LIVE: { id: string; receipt: LiveReceipt }[] = Object.entries(liveM
 export function compareLive(live: LiveReceipt, recordedPackId: string) {
   const rec = (PACKS[recordedPackId] as unknown as { receipt?: LiveReceipt } | undefined)?.receipt;
   if (!rec) return null;
-  const ids = (r: LiveReceipt) => r.binding.map((b) => b.displayId).sort().join(',');
   return [
     { what: 'Verdict', live: live.verdict, recorded: rec.verdict },
     { what: 'Citation', live: live.citing?.displayId ?? '—', recorded: rec.citing?.displayId ?? '—' },
-    { what: 'Binding set', live: ids(live), recorded: ids(rec) },
+    { what: 'Binding set', live: bindingKey(live), recorded: bindingKey(rec) },
     { what: 'Trace steps', live: live.trace.map((t) => t.step).join(' → '), recorded: rec.trace.map((t) => t.step).join(' → ') },
   ].map((r) => ({ ...r, same: r.live === r.recorded }));
 }

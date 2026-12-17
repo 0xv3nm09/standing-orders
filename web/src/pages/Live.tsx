@@ -1,6 +1,7 @@
-import { CheckCircle2, CircleDashed, Radio, XCircle } from 'lucide-react';
+import type React from 'react';
+import { CheckCircle2, CircleDashed, ExternalLink, FileJson, Radio, XCircle } from 'lucide-react';
 import { Json, Trace, Verdict } from '../components/ui';
-import { LIVE, compareLive } from '../lib/data';
+import { BUNDLES, LIVE, compareLive, recordedMatch, type ProofBundle } from '../lib/data';
 
 /**
  * What has been shown on a real Jira site, and what has not yet. The status
@@ -16,6 +17,124 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: false, what: 'Register console after seeding', how: 'Fix for a render crash deployed; re-test pending.' },
   { done: false, what: 'Rovo agent, MCP tool, workflow gate, graph mirror', how: 'Not yet exercised on the live site.' },
 ];
+
+const ACTION: Record<string, string> = {
+  create: 'created', confirm: 'confirmed', discard: 'discarded a draft', 'mirror-sync': 'ran a mirror sync',
+  supersede: 'superseded', 'supersede-failed': 'supersession failed', block: 'blocked an action',
+  override: 'overrode', retire: 'retired', seed: 'loaded example data', unseed: 'removed example data',
+  'advisory-on': 'turned enforcement off', 'advisory-off': 'turned enforcement on', 'check-failed': 'a check failed',
+};
+
+const isUrl = (s: string) => /^https?:\/\//.test(s);
+const shortLink = (s: string) => s.replace(/^https?:\/\/[^/]+\/browse\//, '').replace(/^https?:\/\//, '');
+
+function Link({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+      {children}
+      <ExternalLink size={12} aria-hidden />
+    </a>
+  );
+}
+
+/** One proof bundle: the site's register and audit log as exported, with its real links. */
+function BundleView({ id, b }: { id: string; b: ProofBundle }) {
+  const active = b.register.filter((r) => r.status === 'active');
+  const blocks = b.audit.filter((a) => a.action === 'block').length;
+  const overrides = b.audit.filter((a) => a.action === 'override').length;
+  return (
+    <section className="card space-y-5 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="font-mono text-[12px] text-faint">evidence/live/{id}.json</div>
+          <div className="mt-1 text-[17px] font-semibold">Proof bundle exported {new Date(b.exportedAt).toUTCString()}</div>
+          <div className="mt-1 text-[13.5px] text-muted">
+            {b.site ? <Link href={b.site}>{b.site.replace(/^https:\/\//, '')}</Link> : 'site not recorded'} · {b.mode}
+            {b.hiddenCount ? ` · ${b.hiddenCount} decision${b.hiddenCount === 1 ? '' : 's'} not visible to the exporter, left out` : ''}
+          </div>
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ['Decisions on record', b.register.length],
+          ['In force', active.length],
+          ['Blocks logged', blocks],
+          ['Overrides logged', overrides],
+        ].map(([k, v]) => (
+          <div key={k as string} className="rounded-lg border border-edge p-3">
+            <dt className="text-[12.5px] text-muted">{k}</dt>
+            <dd className="mt-1 text-[22px] font-semibold tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div>
+        <div className="mb-2 text-[13px] font-semibold text-muted">The register on the site</div>
+        <div className="overflow-x-auto rounded-lg border border-edge">
+          <table className="w-full text-left text-[13px]">
+            <thead className="bg-surface text-faint">
+              <tr><th className="px-3 py-2 font-medium">Decision</th><th className="px-3 py-2 font-medium">Status</th><th className="px-3 py-2 font-medium">Statement</th><th className="px-3 py-2 font-medium">Scope</th><th className="px-3 py-2 font-medium">Evidence</th></tr>
+            </thead>
+            <tbody>
+              {b.register.map((r) => (
+                <tr key={r.displayId} className="border-t border-edge/70 align-top">
+                  <td className="px-3 py-2 font-mono text-[12px]">{r.displayId}</td>
+                  <td className="px-3 py-2">
+                    {r.status}
+                    {r.supersededBy ? <div className="text-[12px] text-faint">by {r.supersededBy}</div> : null}
+                  </td>
+                  <td className="px-3 py-2">{r.statement}</td>
+                  <td className="px-3 py-2">{r.scope.length ? r.scope.map((s) => <code key={s} className="chip mr-1">{s}</code>) : <span className="text-faint">site-wide</span>}</td>
+                  <td className="px-3 py-2">
+                    {r.evidence.map((e) => (isUrl(e) ? <div key={e}><Link href={e}>{shortLink(e)}</Link></div> : <div key={e}>{e}</div>))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 text-[13px] font-semibold text-muted">The audit log, newest first (UTC)</div>
+        {b.audit.length === 0 ? (
+          <p className="text-[13.5px] text-faint">No audit entries in this export.</p>
+        ) : (
+          <ol className="space-y-2 border-l border-edge pl-4">
+            {b.audit.map((a, i) => {
+              const d = (a.detail ?? {}) as Record<string, unknown>;
+              return (
+                <li key={`${a.ts}-${i}`} className="text-[13.5px]">
+                  <span className="font-mono text-[12px] text-faint">{a.ts.replace('T', ' ').replace(/\.\d+Z$/, 'Z')}</span>{' '}
+                  <span className="text-muted">{a.actor === 'app' ? 'The app' : 'A person'}</span>{' '}
+                  <b className="font-semibold">{ACTION[a.action] ?? a.action}</b>
+                  {a.decision ? <> <code className="chip">{a.decision}</code></> : null}
+                  {a.link ? <> on <Link href={a.link}>{shortLink(a.link)}</Link></> : null}
+                  {typeof d.supersededBy === 'string' ? <span className="text-muted"> → {d.supersededBy}</span> : null}
+                  {Array.isArray(d.binding) && d.binding.length ? <span className="text-muted"> · bound by {(d.binding as string[]).join(', ')}</span> : null}
+                  {typeof d.reason === 'string' ? <div className="text-[13px] text-muted">Reason on record: {d.reason}</div> : null}
+                  {a.statement && a.action !== 'block' ? <div className="text-[13px] text-muted">{a.statement}</div> : null}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+
+      {b.mirror ? (
+        <p className="text-[13px] text-muted">
+          Graph mirror: last sync {b.mirror.ts} — {b.mirror.ok ? `${b.mirror.pushed ?? 0} pushed, ${b.mirror.deleted ?? 0} removed` : b.mirror.error ?? b.mirror.skipped ?? 'failed'}.
+        </p>
+      ) : null}
+
+      <details>
+        <summary className="cursor-pointer text-[13px] font-medium text-accent">The bundle, exactly as the app exported it</summary>
+        <div className="mt-2"><Json value={b} /></div>
+      </details>
+    </section>
+  );
+}
 
 const FOUND = [
   ['Bundling', 'the build config told TypeScript to emit nothing, so the first deploy could not package the app.'],
@@ -41,6 +160,27 @@ export function LivePage() {
       </div>
 
       <section className="card p-5">
+        <div className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><FileJson size={16} className="text-accent" />How a live export reaches this page</div>
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['In Jira', 'Standing Orders console → Audit → Build proof bundle. Or, after any check, View receipt JSON.'],
+            ['In the repository', 'Save the JSON, then make live-import FILE=<path>. It checks the schema and files it under evidence/live/, named by its own timestamp.'],
+            ['Here', 'This page reads every file in evidence/live/ at build time. A new export appears on the next build — no code change.'],
+          ].map(([t, d], i) => (
+            <li key={t} className="rounded-lg border border-edge p-3">
+              <div className="text-[12.5px] text-faint">Step {i + 1}</div>
+              <div className="text-[14.5px] font-medium">{t}</div>
+              <div className="mt-1 text-[13px] text-muted">{d}</div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-[13px] text-muted">
+          On file now: {BUNDLES.length} proof bundle{BUNDLES.length === 1 ? '' : 's'}, {LIVE.length} receipt{LIVE.length === 1 ? '' : 's'}.
+          Nothing here is fetched from the site at view time — this page needs no Jira login and shows only what was exported and committed, each file dated by the app.
+        </p>
+      </section>
+
+      <section className="card p-5">
         <div className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><Radio size={16} className="text-accent" />What has run live</div>
         <ul className="space-y-2.5">
           {STATUS.map((s) => (
@@ -55,8 +195,29 @@ export function LivePage() {
         </ul>
       </section>
 
+      {BUNDLES.length ? (
+        <>
+          <BundleView id={BUNDLES[0].id} b={BUNDLES[0].bundle} />
+          {BUNDLES.length > 1 ? (
+            <section className="card p-5">
+              <div className="mb-2 text-[15px] font-semibold">Earlier bundles</div>
+              <ul className="space-y-1 text-[13.5px]">
+                {BUNDLES.slice(1).map(({ id, bundle }) => (
+                  <li key={id}><span className="font-mono text-[12px] text-faint">{id}.json</span> · {bundle.register.length} decisions · {bundle.audit.length} audit entries</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
+      ) : (
+        <section className="card p-5 text-[13.5px] text-muted">
+          No proof bundle exported yet. The receipts below are the live record so far.
+        </section>
+      )}
+
       {LIVE.map(({ id, receipt }) => {
-        const cmp = compareLive(receipt, 'blocked-by-june-decision');
+        const match = recordedMatch(receipt);
+        const cmp = match ? compareLive(receipt, match) : null;
         return (
           <section key={id} className="card space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -73,7 +234,7 @@ export function LivePage() {
 
             {cmp ? (
               <div>
-                <div className="mb-2 text-[13px] font-semibold text-muted">Against the recorded benchmark case <code className="chip">blocked-by-june-decision</code></div>
+                <div className="mb-2 text-[13px] font-semibold text-muted">Against the recorded benchmark case <code className="chip">{match}</code> <span className="font-normal">(matched on the set of decisions that bound it)</span></div>
                 <div className="overflow-x-auto rounded-lg border border-edge">
                   <table className="w-full text-left text-[13px]">
                     <thead className="bg-surface text-faint"><tr><th className="px-3 py-2 font-medium">Field</th><th className="px-3 py-2 font-medium">Live</th><th className="px-3 py-2 font-medium">Recorded</th><th className="px-3 py-2 font-medium">Same</th></tr></thead>
@@ -90,7 +251,9 @@ export function LivePage() {
                   </table>
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <p className="text-[13px] text-muted">No recorded benchmark case has this binding set — this context exists only on the live site.</p>
+            )}
 
             <div>
               <div className="mb-2 text-[13px] font-semibold text-muted">The live trace</div>

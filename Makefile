@@ -1,4 +1,4 @@
-.PHONY: forge-login forge-deploy forge-logs check test typecheck ui manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
+.PHONY: forge-login forge-deploy forge-logs live-import check test typecheck ui manifest links counts contrast bench render web dev preview site guarantee tunnel clean port-free
 
 # Everything CI runs, in one command.
 check: typecheck ui test manifest links counts contrast
@@ -92,6 +92,10 @@ forge-deploy:
 
 forge-logs:
 	@zsh scripts/forge.sh logs
+
+# File a proof bundle or receipt exported from the app into evidence/live/.
+live-import:
+	@node scripts/import_live.mjs $(FILE)
 
 # Live reload against an installed development site (requires forge login).
 tunnel:

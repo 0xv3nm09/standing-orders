@@ -292,10 +292,13 @@ resolver.define('getConsoleData', async ({ context }) => {
   }
 });
 
-resolver.define('getAudit', async ({ context }) => {
-  const ctx = context as unknown as RequestContext;
-  try {
-    const page = await store.listAudit(100);
+/**
+ * The audit log as the caller may see it (FR-S3 keeps every entry; FR-13
+ * governs what leaves the boundary). Shared by the Audit tab and the proof
+ * bundle so the two can never filter differently.
+ */
+async function auditView(ctx: RequestContext, limit = 100) {
+    const page = await store.listAudit(limit);
     // FR-S3 keeps every entry; FR-13 governs what leaves the boundary.
     // Statement detail is stripped for commitments the caller cannot see —
     // actor, action, timestamp and id remain (the id is opaque).
@@ -309,20 +312,93 @@ resolver.define('getAudit', async ({ context }) => {
       })
     );
     const hiddenIds = new Set(lookups.filter(([, hidden]) => hidden).map(([id]) => id));
-    return {
-      unavailable: false,
-      entries: page.entries.map((e) => {
-        const hidden = e.commitmentId ? hiddenIds.has(e.commitmentId) : false;
-        const detail = hidden && e.detail?.statement ? { ...e.detail, statement: undefined } : e.detail;
-        return {
-          ...e,
-          detail,
-          commitmentDisplayId: e.commitmentId ? `CMT-${e.commitmentId.slice(-4).toUpperCase()}` : null,
-        };
-      }),
-    };
+    return page.entries.map((e) => {
+      const hidden = e.commitmentId ? hiddenIds.has(e.commitmentId) : false;
+      const detail = hidden && e.detail?.statement ? { ...e.detail, statement: undefined } : e.detail;
+      return {
+        ...e,
+        detail,
+        commitmentDisplayId: e.commitmentId ? `CMT-${e.commitmentId.slice(-4).toUpperCase()}` : null,
+      };
+    });
+}
+
+resolver.define('getAudit', async ({ context }) => {
+  const ctx = context as unknown as RequestContext;
+  try {
+    return { unavailable: false, entries: await auditView(ctx) };
   } catch {
     return { unavailable: true, message: 'The audit log is unavailable right now.' };
+  }
+});
+
+/**
+ * The proof bundle: what this site's register and audit log say right now,
+ * as one JSON document the web build can read from evidence/live/. Same
+ * permission filter as the console — a bundle never carries a statement the
+ * person exporting it could not already see. Evidence and issue links are the
+ * site's real URLs, so every claim in the bundle can be clicked through.
+ */
+resolver.define('getProofBundle', async ({ payload, context }) => {
+  const ctx = context as unknown as RequestContext;
+  const siteUrl = String((payload as { siteUrl?: string } | undefined)?.siteUrl ?? '').replace(/\/$/, '');
+  try {
+    const canView = makePermissionChecker(ctx.accountId);
+    const [all, advisory, mirrorStatus, audit] = await Promise.all([
+      store.listAllCommitments(),
+      store.isAdvisory(),
+      store.getMirrorStatus().catch(() => undefined),
+      auditView(ctx, 200),
+    ]);
+    const { visible, hiddenCount } = await filterRegister(all, canView);
+    const byId = new Map(visible.map((c) => [c.id, c]));
+    const did = (id: string | null) => (id ? `CMT-${id.slice(-4).toUpperCase()}` : null);
+    return {
+      ok: true,
+      bundle: {
+        schema: 'standing-orders/proof-bundle@1',
+        exportedAt: new Date().toISOString(),
+        site: siteUrl || null,
+        mode: advisory ? 'advisory' : 'enforcing',
+        register: visible
+          .map((c) => ({
+            displayId: did(c.id),
+            status: c.status,
+            kind: c.kind,
+            statement: c.statement,
+            scope: c.scope,
+            effective_from: c.effective_from,
+            evidence: c.evidence,
+            supersedes: did(c.supersedes),
+            supersededBy: did(c.superseded_by),
+            mirrored: (c.status === 'active' || c.status === 'superseded') && c.scope.length === 0,
+          }))
+          .sort((a, b) => String(a.displayId).localeCompare(String(b.displayId))),
+        hiddenCount,
+        mirror: mirrorStatus ?? null,
+        audit: audit.map((e) => ({
+          ts: e.ts,
+          action: e.action,
+          actor: e.actor === 'app' ? 'app' : 'person',
+          decision: e.commitmentDisplayId,
+          statement: e.commitmentId ? byId.get(e.commitmentId)?.statement ?? null : null,
+          // Successor ids become display ids, the same handle the register uses.
+          detail: e.detail
+            ? Object.fromEntries(
+                Object.entries(e.detail).map(([k, v]) =>
+                  (k === 'supersededBy' || k === 'successor') && typeof v === 'string' ? [k, did(v)] : [k, v]
+                )
+              )
+            : null,
+          link:
+            siteUrl && e.detail && typeof (e.detail as { issueKey?: unknown }).issueKey === 'string'
+              ? `${siteUrl}/browse/${(e.detail as { issueKey: string }).issueKey}`
+              : null,
+        })),
+      },
+    };
+  } catch {
+    return { ok: false, message: 'The proof bundle could not be built — the register or audit log is unavailable.' };
   }
 });
 

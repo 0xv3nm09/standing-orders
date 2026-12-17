@@ -17,7 +17,7 @@ start there. The second deploys into a real Jira site and is what a judge will u
 ```bash
 git clone <this-repo> && cd standing-orders
 npm install
-make check        # typecheck · 177 tests · manifest schema · links · counts · contrast
+make check        # typecheck · 185 tests · manifest schema · links · counts · contrast
 make dev          # the interface, hot reload → http://localhost:4321
 ```
 
@@ -78,6 +78,13 @@ Then, in the site:
    are idempotent, so a half-finished seed can simply be re-run.
 2. Open **SHIP-4**. The panel already lists the three decisions that bind it.
 3. **Remove example data** undoes the seed in one click.
+4. **Audit → Build proof bundle** exports the site's register and audit log as one JSON file
+   (`standing-orders/proof-bundle@1`), with the site's real issue and evidence links. Same
+   permission filter as the console; people appear as `person`, never by account id.
+5. Save it, then `make live-import FILE=<path>`. The script checks the schema and files it under
+   `evidence/live/`, named by its own export time (importing twice is a no-op). The web build's
+   **Live on Jira** page lists every file there on its next build — `make dev` to see it locally.
+   A receipt from **View receipt JSON** imports the same way.
 
 `forge tunnel` gives live reload against the installed development app.
 

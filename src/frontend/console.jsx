@@ -196,6 +196,8 @@ const App = () => {
   const [receiptOpenFor, setReceiptOpenFor] = useState(null);
   const [overlapTarget, setOverlapTarget] = useState(null);
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [proof, setProof] = useState(null);
+  const [proofBusy, setProofBusy] = useState(false);
   const toggleReceipt = (key) => setReceiptOpenFor(receiptOpenFor === key ? null : key);
 
   const reload = async () => {
@@ -238,6 +240,17 @@ const App = () => {
     reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const buildProof = async () => {
+    setProofBusy(true);
+    try {
+      setProof(await invoke('getProofBundle', { siteUrl }));
+    } catch (e) {
+      setProof({ ok: false, message: String(e) });
+    } finally {
+      setProofBusy(false);
+    }
+  };
 
   const quiet = !seeding && !creating && !busy && !removing && !supersedeTarget && !overlapTarget;
   useEffect(() => {
@@ -889,6 +902,42 @@ const App = () => {
                 isLoading={false}
               />
             )}
+
+            <Box
+              xcss={{
+                borderWidth: 'border.width',
+                borderStyle: 'solid',
+                borderColor: 'color.border',
+                borderRadius: 'radius.small',
+                padding: 'space.200',
+              }}
+            >
+              <Stack space="space.100">
+                <MicroLabel>PROOF BUNDLE — THIS SITE'S REGISTER AND AUDIT LOG AS ONE FILE</MicroLabel>
+                <Text size="small" color="color.text.subtle">
+                  Everything above, plus every decision you can see, as JSON with this site&rsquo;s real
+                  issue and evidence links. Save it into the repository&rsquo;s evidence/live/ (make
+                  live-import FILE=…) and the web build lists it on its Live on Jira page. Same
+                  permission filter as this console; people appear as &ldquo;person&rdquo;, not by
+                  account id.
+                </Text>
+                <Inline space="space.100" alignBlock="center">
+                  <LoadingButton appearance="primary" isLoading={proofBusy} onClick={buildProof}>
+                    Build proof bundle
+                  </LoadingButton>
+                  {proof && proof.ok ? (
+                    <Text size="small" color="color.text.subtlest">
+                      {proof.bundle.register.length} decisions · {proof.bundle.audit.length} audit
+                      entries · exported {proof.bundle.exportedAt}
+                    </Text>
+                  ) : null}
+                </Inline>
+                {proof && !proof.ok ? <SectionMessage appearance="error">{proof.message}</SectionMessage> : null}
+                {proof && proof.ok ? (
+                  <CodeBlock language="json" text={JSON.stringify(proof.bundle, null, 2)} />
+                ) : null}
+              </Stack>
+            </Box>
           </Stack>
         </TabPanel>
 
