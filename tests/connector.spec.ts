@@ -9,9 +9,33 @@ const statuses: unknown[] = [];
 let storeFault = false;
 let failDelete = false;
 
+// The SDK's real BulkObjectResponse shape (node_modules/@forge/teamwork-graph
+// types/requests.d.ts): it never throws on a refusal — it answers
+// success:false, or lists objects under results.rejected.
+let setMode: 'accept' | 'reject-one' | 'fail' = 'accept';
+const indexStatus: Record<string, string> = {};
 vi.mock('@forge/teamwork-graph', () => ({
   graph: {
-    setObjects: vi.fn(async (req: { objects: unknown[] }) => ({ success: true, acceptedObjects: req.objects.length })),
+    setObjects: vi.fn(async (req: { objects: { id: string }[] }) => {
+      if (setMode === 'fail') return { success: false, error: 'set objects failed: 400 bad request' };
+      const ids = req.objects.map((o) => o.id);
+      const refused = setMode === 'reject-one' ? ids.slice(0, 1) : [];
+      return {
+        success: true,
+        results: {
+          accepted: ids.filter((i) => !refused.includes(i)).map((id) => ({ entityType: 'atlassian:document', entityId: { id } })),
+          rejected: refused.map((id) => ({
+            key: { entityType: 'atlassian:document', entityId: { id } },
+            errors: [{ key: 'url', message: 'must be a valid URL' }],
+          })),
+        },
+      };
+    }),
+    getObjectIndexStatusByExternalId: vi.fn(async (req: { externalId: string }) =>
+      req.externalId in indexStatus
+        ? { success: true, status: indexStatus[req.externalId], checkedAt: '2026-12-17T10:30:00Z' }
+        : { success: false, error: 'object not found' }
+    ),
     deleteObjectsByExternalId: vi.fn(async () => {
       if (failDelete) return { success: false, error: 'graph rejected the delete' };
       return { success: true };
@@ -21,6 +45,7 @@ vi.mock('@forge/teamwork-graph', () => ({
 }));
 
 vi.mock('../src/store/store', () => ({
+  getMirrorStatus: vi.fn(async () => statuses[statuses.length - 1]),
   getGraphConnection: vi.fn(async () => ({ connectionId: 'conn-1', savedAt: '2026-11-01T00:00:00Z' })),
   setMirrorStatus: vi.fn(async (s: unknown) => {
     statuses.push(s);
@@ -31,7 +56,7 @@ vi.mock('../src/store/store', () => ({
   }),
 }));
 
-import { isMirrorable, syncMirror, toDocument } from '../src/connector/mirror';
+import { checkMirrorIndex, isMirrorable, syncMirror, toDocument } from '../src/connector/mirror';
 import { graph } from '@forge/teamwork-graph';
 import type { Commitment } from '../src/core/types';
 import seedFixture from '../src/store/seed-data.json';
@@ -63,6 +88,8 @@ beforeEach(() => {
   statuses.length = 0;
   storeFault = false;
   failDelete = false;
+  setMode = 'accept';
+  for (const k of Object.keys(indexStatus)) delete indexStatus[k];
   vi.clearAllMocks();
 });
 
@@ -158,6 +185,51 @@ describe('T-12 — the seeded scenario gives the mirror something to push (FR-12
     const r = selectBinding(seeded, { selectors: ['repo:unrelated-repo'], onDate: '2026-12-15' });
     expect(r.binding).toHaveLength(0);
     expect(r.dropped.map((d) => [d.id.slice(-4), d.reason])).toEqual([['0013', 'not_effective']]);
+  });
+});
+
+describe('the push is counted from what the graph accepted (found live)', () => {
+  it('a refused object is not counted as pushed, and the graph\'s reason is kept', async () => {
+    records.set('s1', c('s1', []));
+    records.set('s2', c('s2', []));
+    setMode = 'reject-one';
+    const result = await syncMirror('https://x.atlassian.net');
+    expect(result.ok).toBe(false);
+    expect(result.pushed).toBe(1);
+    expect(result.rejected?.[0]).toContain('url: must be a valid URL');
+    const last = statuses[statuses.length - 1] as { ok: boolean; error?: string };
+    expect(last.ok).toBe(false);
+    expect(last.error).toContain('refused 1 of 2');
+  });
+
+  it('success:false from the SDK is a failed sync, never "pushed"', async () => {
+    records.set('s1', c('s1', []));
+    setMode = 'fail';
+    const result = await syncMirror('https://x.atlassian.net');
+    expect(result.ok).toBe(false);
+    expect(result.pushed).toBeUndefined();
+    expect(result.error).toContain('400');
+  });
+});
+
+describe('checkMirrorIndex — pushed is not the same as searchable', () => {
+  it('reports the graph\'s own index status per mirrored record, and keeps it on the status', async () => {
+    records.set('00000000-0000-4000-8000-000000000013', c('00000000-0000-4000-8000-000000000013', []));
+    records.set('scoped', c('scoped', ['project:SHIP']));
+    indexStatus['00000000-0000-4000-8000-000000000013'] = 'NOT_INDEXED';
+    statuses.push({ ok: true, ts: '2026-12-17T10:18:45Z', pushed: 1 });
+    const r = await checkMirrorIndex();
+    expect(r.ok).toBe(true);
+    expect(r.records).toEqual([{ displayId: 'CMT-0013', status: 'NOT_INDEXED', lastIndexed: undefined, message: undefined }]);
+    const last = statuses[statuses.length - 1] as { pushed: number; index: { records: unknown[] } };
+    expect(last.pushed).toBe(1);
+    expect(last.index.records).toHaveLength(1);
+  });
+
+  it('an object the graph cannot find reads ERROR, not indexed', async () => {
+    records.set('gone', c('gone', []));
+    const r = await checkMirrorIndex();
+    expect(r.records[0]!.status).toBe('ERROR');
   });
 });
 

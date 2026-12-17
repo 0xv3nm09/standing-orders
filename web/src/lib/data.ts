@@ -47,7 +47,7 @@ export interface ProofBundle {
   }[];
   hiddenCount: number;
   auditTruncated?: boolean;
-  mirror: { ok: boolean; ts: string; pushed?: number; deleted?: number; error?: string; skipped?: string } | null;
+  mirror: { ok: boolean; ts: string; pushed?: number; deleted?: number; error?: string; skipped?: string; rejected?: string[]; index?: { checkedAt: string; records: { displayId: string; status: string }[] } } | null;
   audit: { ts: string; action: string; actor: 'app' | 'person'; decision: string | null; statement: string | null; detail: Record<string, unknown> | null; link: string | null }[];
 }
 

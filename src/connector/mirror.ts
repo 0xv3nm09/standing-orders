@@ -70,6 +70,14 @@ export interface MirrorRunResult {
   deleted?: number;
   skipped?: string;
   error?: string;
+  rejected?: string[];
+}
+
+/** The graph's validation messages for one refused object, as one line. */
+function describeRejection(r: { key?: { entityId?: Record<string, string> }; errors?: { message?: string; key?: string }[] }) {
+  const id = Object.values(r.key?.entityId ?? {}).join('/') || 'unknown object';
+  const why = (r.errors ?? []).map((e) => [e.key, e.message].filter(Boolean).join(': ')).join('; ') || 'no reason given';
+  return `${id}: ${why}`;
 }
 
 export async function syncMirror(baseUrl = ''): Promise<MirrorRunResult> {
@@ -108,26 +116,80 @@ export async function syncMirror(baseUrl = ''): Promise<MirrorRunResult> {
       }
     }
     let pushed: number | undefined;
+    let rejected: string[] = [];
     if (keep.length > 0) {
-      await graph.setObjects({
+      // The SDK does not throw when the graph refuses: it answers
+      // success:false, or lists objects under results.rejected. Both are
+      // read here — counting what was sent as "pushed" hid a refusal before.
+      const response = await graph.setObjects({
         connectionId: connection.connectionId,
         objects: keep.map((c) => toDocument(c, baseUrl)),
       });
-      pushed = keep.length;
+      if (!response || response.success === false) {
+        throw new Error(response?.error ?? 'setObjects reported failure');
+      }
+      rejected = (response.results?.rejected ?? []).map(describeRejection);
+      const accepted = response.results?.accepted;
+      pushed = accepted ? accepted.length : keep.length - rejected.length;
     }
+    const ok = rejected.length === 0;
     await store.setMirrorStatus({
-      ok: true,
+      ok,
       ts: new Date().toISOString(),
       pushed,
       deleted,
+      rejected: rejected.length ? rejected : undefined,
+      error: ok ? undefined : `the graph refused ${rejected.length} of ${keep.length}: ${rejected.join(' | ')}`,
       skipped: keep.length === 0 ? 'no site-wide commitments to mirror' : undefined,
     });
-    return { ok: true, pushed, deleted };
+    return ok ? { ok, pushed, deleted } : { ok, pushed, deleted, rejected, error: `the graph refused ${rejected.length} of ${keep.length}` };
   } catch (e) {
     const error = String(e);
     await store.setMirrorStatus({ ok: false, ts: new Date().toISOString(), error }).catch(() => undefined);
     return { ok: false, error };
   }
+}
+
+/** Most records one index check asks about — each is one call to the graph. */
+export const INDEX_CHECK_MAX = 10;
+
+/**
+ * Ask the graph, per mirrored record, whether it is indexed for search
+ * (INDEXED / NOT_INDEXED / UNKNOWN). Indexing runs after a push, on
+ * Atlassian's schedule, so "pushed" and "findable in Rovo Search" are
+ * different facts; this reports the second from the graph's own answer
+ * and keeps it on the mirror status, so it travels in the proof bundle.
+ */
+export async function checkMirrorIndex(): Promise<{ ok: boolean; checkedAt: string; records: store.MirrorIndexRecord[]; error?: string }> {
+  const checkedAt = new Date().toISOString();
+  const connection = await store.getGraphConnection().catch(() => undefined);
+  if (!connection) return { ok: false, checkedAt, records: [], error: 'no connection — the mirror is not set up' };
+  let all: Commitment[];
+  try {
+    all = await store.listAllCommitments();
+  } catch (e) {
+    return { ok: false, checkedAt, records: [], error: `store read failed: ${String(e)}` };
+  }
+  const records: store.MirrorIndexRecord[] = [];
+  for (const c of all.filter(isMirrorable).slice(0, INDEX_CHECK_MAX)) {
+    try {
+      const r = (await graph.getObjectIndexStatusByExternalId({
+        connectionId: connection.connectionId,
+        objectType: 'atlassian:document',
+        externalId: c.id,
+      })) as { success?: boolean; status?: string; lastIndexedModifiedDate?: string; message?: string; error?: string };
+      records.push(
+        r && r.success !== false
+          ? { displayId: displayId(c.id), status: r.status ?? 'UNKNOWN', lastIndexed: r.lastIndexedModifiedDate, message: r.message }
+          : { displayId: displayId(c.id), status: 'ERROR', message: r?.error ?? 'no answer' }
+      );
+    } catch (e) {
+      records.push({ displayId: displayId(c.id), status: 'ERROR', message: String(e) });
+    }
+  }
+  const prev = await store.getMirrorStatus().catch(() => undefined);
+  if (prev) await store.setMirrorStatus({ ...prev, index: { checkedAt, records } }).catch(() => undefined);
+  return { ok: true, checkedAt, records };
 }
 
 /** graph:connector lifecycle — remember the connection, forget it on delete. */

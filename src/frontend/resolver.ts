@@ -30,7 +30,7 @@ import {
 } from '../store/commitments';
 import * as store from '../store/store';
 import * as seed from '../store/seed';
-import { syncMirror } from '../connector/mirror';
+import { checkMirrorIndex, syncMirror } from '../connector/mirror';
 import { SCENARIOS, runScenario } from '../actions/scenarios';
 import { findOverlaps } from '../store/commitments';
 
@@ -547,8 +547,12 @@ resolver.define('syncMirrorNow', async ({ payload, context }) => {
     pushed: result.pushed,
     skipped: result.skipped,
     error: result.error,
+    rejected: result.rejected,
   }).catch(() => undefined);
   return result;
 });
+
+// Read-only: asks the graph whether each mirrored record is indexed for search.
+resolver.define('checkMirrorIndex', async () => checkMirrorIndex());
 
 export default resolver.getDefinitions();

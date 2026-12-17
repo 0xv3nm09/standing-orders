@@ -198,6 +198,8 @@ const App = () => {
   const [updatedAt, setUpdatedAt] = useState(null);
   const [proof, setProof] = useState(null);
   const [proofBusy, setProofBusy] = useState(false);
+  const [indexBusy, setIndexBusy] = useState(false);
+  const [indexCheck, setIndexCheck] = useState(null);
   const toggleReceipt = (key) => setReceiptOpenFor(receiptOpenFor === key ? null : key);
 
   const reload = async () => {
@@ -516,6 +518,17 @@ const App = () => {
     const value = e?.target?.checked ?? false;
     await invoke('setAdvisory', { value });
     await reload();
+  };
+
+  const checkIndex = async () => {
+    setIndexBusy(true);
+    try {
+      setIndexCheck(await invoke('checkMirrorIndex'));
+    } catch (e) {
+      setIndexCheck({ ok: false, records: [], error: String(e) });
+    } finally {
+      setIndexBusy(false);
+    }
   };
 
   const syncMirror = async () => {
@@ -986,7 +999,7 @@ const App = () => {
             <Stack space="space.100">
               <MicroLabel>ROVO SEARCH MIRROR</MicroLabel>
               <Text size="small" color="color.text.subtlest">
-                Confirmed decisions are mirrored into the Teamwork Graph so Rovo Search finds them
+                Site-wide decisions are mirrored into the Teamwork Graph so Rovo Search finds them
                 without this app being open. Best effort — the app works fully without it.
               </Text>
               <Inline space="space.100" alignBlock="center">
@@ -1019,6 +1032,41 @@ const App = () => {
                   </Text>
                 )}
               </Inline>
+              {(() => {
+                // Pushed is not the same as findable: indexing runs after the push,
+                // on Atlassian's schedule. This asks the graph, per record.
+                const idx = indexCheck?.ok ? indexCheck : data.mirrorStatus?.index;
+                return (
+                  <Stack space="space.050">
+                    <Inline space="space.100" alignBlock="center" shouldWrap>
+                      <LoadingButton appearance="subtle" isLoading={indexBusy} onClick={checkIndex}>
+                        Check search index
+                      </LoadingButton>
+                      {indexCheck && !indexCheck.ok ? (
+                        <Text size="small" color="color.text.warning">
+                          {indexCheck.error}
+                        </Text>
+                      ) : idx ? (
+                        <Text size="small" color="color.text.subtlest">
+                          CHECKED <Mono>{idx.checkedAt}</Mono>
+                        </Text>
+                      ) : null}
+                    </Inline>
+                    {idx && idx.records?.length ? (
+                      <Inline space="space.100" shouldWrap>
+                        {idx.records.map((r) => (
+                          <Inline key={r.displayId} space="space.050" alignBlock="center">
+                            <Mono>{r.displayId}</Mono>
+                            <Lozenge appearance={r.status === 'INDEXED' ? 'success' : r.status === 'ERROR' ? 'removed' : 'inprogress'}>
+                              {r.status === 'INDEXED' ? 'Indexed — searchable' : r.status === 'NOT_INDEXED' ? 'Not indexed yet' : r.status}
+                            </Lozenge>
+                          </Inline>
+                        ))}
+                      </Inline>
+                    ) : null}
+                  </Stack>
+                );
+              })()}
             </Stack>
 
             <Stack space="space.100">

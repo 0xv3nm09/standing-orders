@@ -18,7 +18,7 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'Proof bundle export', how: 'First click failed on a store page limit (defect 8 below). Fixed in 4.3.0; the bundle below is the first export, unedited.' },
   { done: true, what: 'A future decision reads Scheduled', how: 'CMT-0013 (in force from 2027-07-01) is labelled Scheduled — not binding yet, and counted apart (defect 9).' },
   { done: true, what: 'Graph mirror connected and synced', how: 'The first sync was skipped — no connection yet (logged in the bundle below, defect 10). After an admin connected it in Atlassian Administration → Connectors, the next sync pushed 1 record: CMT-0013.' },
-  { done: false, what: 'CMT-0013 found through Rovo Search', how: 'Pushed; waiting on indexing.' },
+  { done: false, what: 'CMT-0013 found through Rovo Search', how: 'Not found 7 minutes after the push. The push is now checked against what the graph accepted (defect 11), and Settings → Check search index asks the graph whether it is indexed.' },
   { done: false, what: 'Rovo agent, MCP tool, workflow gate', how: 'Not yet exercised on the live site.' },
 ];
 
@@ -136,6 +136,9 @@ function BundleView({ id, b }: { id: string; b: ProofBundle }) {
         <p className="text-[13px] text-muted">
           Graph mirror: last sync {b.mirror.ts} —{' '}
           {b.mirror.skipped ? `skipped: ${b.mirror.skipped}` : b.mirror.ok ? `${b.mirror.pushed ?? 0} pushed, ${b.mirror.deleted ?? 0} removed` : b.mirror.error ?? 'failed'}.
+          {b.mirror.index ? (
+            <> Search index, checked {b.mirror.index.checkedAt}: {b.mirror.index.records.map((r) => `${r.displayId} ${r.status === 'INDEXED' ? 'indexed' : r.status.toLowerCase().replace('_', ' ')}`).join(', ')}.</>
+          ) : null}
         </p>
       ) : null}
 
@@ -158,6 +161,7 @@ const FOUND = [
   ['A store page limit', 'Forge KVS returns at most 100 values per query; the export asked for 200, and the audit log, register and scope counts read one page each, so the 101st entry would have vanished.'],
   ['A future decision labelled Binding', 'CMT-0013 takes effect in July 2027; the matcher dropped it correctly, the console label did not.'],
   ['A skipped sync that read as a success', 'the mirror had no connection yet, so nothing was pushed, but Settings showed it as a normal last sync.'],
+  ['A push that was never checked', 'the graph SDK reports refusals in its answer instead of throwing; the mirror counted what it sent, not what the graph accepted.'],
 ];
 
 export function LivePage() {
@@ -283,7 +287,7 @@ export function LivePage() {
 
       <section className="card p-5">
         <div className="mb-1 text-[15px] font-semibold">What going live found</div>
-        <p className="mb-3 text-[13.5px] text-muted">Ten defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
+        <p className="mb-3 text-[13.5px] text-muted">Eleven defects that every local check passed — tests, typecheck, schema, the headless run of this build. All fixed, each now guarded by a test or a CI check. Written up in <code className="chip">docs/FEEDBACK.md</code>.</p>
         <ol className="space-y-2">
           {FOUND.map(([t, d], i) => (
             <li key={t} className="flex gap-3 text-[13.5px]">

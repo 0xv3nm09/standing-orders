@@ -243,6 +243,17 @@ export interface MirrorStatus {
   deleted?: number;
   error?: string;
   skipped?: string;
+  /** Objects the graph refused, with its own validation messages. */
+  rejected?: string[];
+  /** The last search-index check, per mirrored record — the graph's own answer. */
+  index?: { checkedAt: string; records: MirrorIndexRecord[] };
+}
+
+export interface MirrorIndexRecord {
+  displayId: string;
+  status: string;
+  lastIndexed?: string;
+  message?: string;
 }
 
 export async function getMirrorStatus(): Promise<MirrorStatus | undefined> {
