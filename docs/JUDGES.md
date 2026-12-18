@@ -6,10 +6,12 @@ free developer site, installed from the same link you have; the screenshots are 
 in [`install-2026-12-18.json`](../evidence/live/fresh-install/install-2026-12-18.json).
 
 No site? A free one takes two minutes: [go.atlassian.com/cloud-dev](https://go.atlassian.com/cloud-dev).
+No time for a site? The [web preview](https://0xv3nm09.github.io/standing-orders/) runs the same decision
+code in your browser against the example team.
 
 ## 1. Install (1 minute)
 
-1. Open the **installation link** from the submission → **Get app**.
+1. Open the **[installation link](https://developer.atlassian.com/console/install/7a522f7c-1cb6-4631-ad4c-769e1d322a86?signature=AYABeP5W5R4lyrxP5HwuwQE1KXUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB3bNq%2FZ4uOSjgnBT7nraMxAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJKpCtnOWuu49Zr1ogIBEIA7ZHuPwjLm%2BqP9V8R7fev0ilYiZLtxKIjtzskC5UCaDQN6znEbzLsxejL53qwaGI4AaziYXfXYky7E6AcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEsKzkrOGk6DvUKLjzDjR4YAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxPPDUULm%2BSw9AsdxAgEQgDu5FtDbW%2BSnSLcpsIWk0B%2BACms4RgFSwPN9vtvnt7%2FbZF4kklAFpJOdB2g%2F%2BQYDZEs%2BdHxueVBhmHsz%2BAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYL7PqnGKuArS8iIcuS%2FuycAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw6BcCl1557ji7xnbECARCAOzowPlf5eX9FsgJkRFYbhAmxSK87aGkKzJCrUL%2FL%2F3s0WE2Q%2FaZFM3lhCm7YlblR8dUo5lwlPq9i5rvFAgAAAAAMAAAQAAAAAAAAAAAAAAAAABrO7S3WeLbhPNr3o8RC%2FaP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJym%2BVdGtqGtbaJYySeLmTTsdu87bbyDgJL%2F%2BMQSjBXV5JL%2FFP4VKSnQ3grkqYXAR7SPjFsrX4PUKHv2EQAnhZj77Y%3D&product=jira&product=confluence)** (also in the submission) → **Get app**.
 2. Pick your site. Leave **Jira** and **Confluence** ticked → **Install**.
 3. If Confluence shows *Installation failed*, click **Install** again. On a site created minutes
    earlier it failed once and then succeeded; Jira installed first time.
