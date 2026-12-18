@@ -41,7 +41,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
         <div className="flex flex-wrap items-center justify-between gap-3 bg-night px-5 py-3">
           <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.16em] text-white/75">
             <span className="h-1.5 w-1.5 rounded-full bg-[#22c07a] animate-pulseSoft" />
-            RECORDED ENGINE · {FACTS.totalCases} CASES · EVERY VERDICT TYPE · DETERMINISTIC REPLAY{LIVE_SUMMARY ? ` · LIVE ON JIRA: ${LIVE_SUMMARY.audit.blocks} BLOCKS, ${LIVE_SUMMARY.receiptsMatchingRecorded}/${LIVE_SUMMARY.receipts.length} RECEIPTS IDENTICAL` : ''}
+            THE APP'S ENGINE, RUNNING IN YOUR BROWSER · {FACTS.totalCases} RECORDED CASES · EVERY VERDICT TYPE{LIVE_SUMMARY ? ` · LIVE ON JIRA: ${LIVE_SUMMARY.audit.blocks} BLOCKS, ${LIVE_SUMMARY.receiptsMatchingRecorded}/${LIVE_SUMMARY.receipts.length} RECEIPTS IDENTICAL` : ''}
           </div>
           <span className="rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-white">Codegeist 2026 · Apps for Software Teams</span>
         </div>

@@ -121,8 +121,8 @@ export function Shell({ page, go, children }: { page: Page; go: (p: Page) => voi
           <div className="ml-auto flex items-center gap-2">
             <button className="btn-ghost btn-sm hidden sm:inline-flex" onClick={() => go('mcp')}><TerminalSquare size={14} />Run a check</button>
             <a className="btn-ghost btn-sm hidden md:inline-flex" href={REPO_URL} target="_blank" rel="noreferrer"><Github size={14} />Repo</a>
-            <span title="The web build of the app's Jira and Rovo surfaces. Checks run the shipped matcher in your browser; recorded runs are read from evidence/. In Jira the surfaces render in Atlassian's UI Kit." className="hidden items-center gap-1.5 rounded-full bg-replaced-tint px-2.5 py-1 font-mono text-[11px] font-medium text-replaced-fg ring-1 ring-replaced/25 sm:inline-flex">
-              <ShieldCheck size={12} />web build · recorded runs
+            <span title="The web build of the app's Jira and Rovo surfaces. Every check you run here calls the app's own matcher (src/core) in your browser, against the example decisions and today's date. The benchmark cases and the runs on a real Jira site are recorded and read from evidence/. In Jira the surfaces render in Atlassian's UI Kit." className="hidden items-center gap-1.5 rounded-full bg-replaced-tint px-2.5 py-1 font-mono text-[11px] font-medium text-replaced-fg ring-1 ring-replaced/25 sm:inline-flex">
+              <ShieldCheck size={12} />checks run live · Jira runs recorded
             </span>
           </div>
         </div>
