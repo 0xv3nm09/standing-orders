@@ -138,10 +138,14 @@ allow                   1  ██
   after the replacement is already active, so a crash mid-supersession leaves the old constraint in
   force rather than nothing.
 - ✅ **The verdict path has no model in it** — enforced by inspecting the import graph, not by policy.
-- ⚠️ **Never run on a real Jira site.** Every result above comes from the real resolver, matcher,
-  verdict and receipt code against a seeded store with the Forge platform calls *mocked*. The app has
-  not been registered, deployed or installed. See
-  [Known gaps](docs/FEEDBACK.md#known-gaps--documented-not-hidden).
+- ✅ **Installed from the public link onto a brand-new site, and it worked from zero** — Jira and
+  Confluence installed, the example team loaded in one click, the use cases ran 4 of 4 as expected,
+  the panel blocked SHIP-4 citing CMT-0007, and Jira's workflow refused SHIP-4 while letting SHIP-6
+  through. [Each step with its screenshot](evidence/live/fresh-install/).
+- ⚠️ **Two surfaces are proven only on our demo site.** The Rovo agent did not appear on the
+  brand-new test site within 15 minutes, and the Teamwork Graph mirror needs an org admin to connect
+  it once; both ran on the demo site ([ACHIEVEMENTS](docs/ACHIEVEMENTS.md)). No external MCP client has
+  called the MCP server yet. See [Known gaps](docs/FEEDBACK.md#known-gaps--documented-not-hidden).
 
 ## Quickstart — no credentials, no Atlassian site
 
@@ -161,6 +165,9 @@ It re-runs the benchmark, so it rewrites the run timestamps under `evidence/` an
 (nothing else changes); `git checkout -- evidence eval_results` puts them back.
 
 ## For judges and reviewers — 60 seconds
+
+**On your own Jira site:** [docs/JUDGES.md](docs/JUDGES.md) — the installation link, then two clicks to
+see every use case run. **Without a site,** in the web build:
 
 1. `make dev` → `http://localhost:4321`. The **Home** verdict panel shows two checks marked **LIVE**:
    they were just computed in your browser by the shipped `src/core/matcher.ts`, not rendered from a
@@ -230,21 +237,24 @@ human's.
 
 ## Install into a Jira site
 
-Requires a Jira Cloud site; a free [developer site](https://www.atlassian.com/developer) works.
+**Judges: use the installation link from the submission**, then follow
+[docs/JUDGES.md](docs/JUDGES.md) — install, one click to load the example team, one click to run every
+use case, and the steps to see Jira refuse the work. About 10 minutes on a free
+[developer site](https://go.atlassian.com/cloud-dev); every step was run on a brand-new site on Dec 18.
+
+To deploy your own copy instead:
 
 ```bash
 npm install -g @forge/cli@latest
 forge login
 forge register                 # first run only — writes the app id into manifest.yml
-forge deploy -e development
-forge install -e development --site <your-site>.atlassian.net --product jira
+make forge-deploy SITE=<your-site>.atlassian.net   # lint → deploy → install
 ```
 
 Then **Apps → Standing Orders → Load the example team**: one click seeds a project (SHIP), 20 issues
-and 6 standing decisions including 2 supersession chains, with idempotent retries and a one-click
-removal. Full procedure and troubleshooting in [docs/RUN-GUIDE.md](docs/RUN-GUIDE.md).
-
-> This path has not been run yet — see the ⚠️ above.
+and 7 standing decisions including 2 supersession chains, with idempotent retries; **Reset example
+decisions** puts them back, **Remove example data** deletes it all. Full procedure and troubleshooting
+in [docs/RUN-GUIDE.md](docs/RUN-GUIDE.md).
 
 ## Roadmap
 
@@ -311,6 +321,7 @@ Rule-by-rule with evidence: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 | **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** | Licence hygiene — every dependency, and proof nothing binary is bundled |
 | **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | The check pipeline, failure contract, supersession, model containment, KVS layout, layering |
 | **[docs/RESULTS.md](docs/RESULTS.md)** | Generated. Expected vs got for all 15 cases, the metrics, the outcome mix |
+| **[docs/JUDGES.md](docs/JUDGES.md)** | Testing it on your own Jira site in about 10 minutes — install, load the example team, run the use cases, see Jira refuse the work — each step run on a brand-new site, with screenshots |
 | **[docs/LIVE.md](docs/LIVE.md)** | Generated. The run on a real Jira site — every figure with its file and the `jq` command that recomputes it, the audit log, the defects |
 | **[docs/ACHIEVEMENTS.md](docs/ACHIEVEMENTS.md)** | Generated. Every feature in plain words — what it does, why it matters, its name in the code, how many times it ran on the site, and screenshots taken there |
 | **[docs/EVIDENCE.md](docs/EVIDENCE.md)** | Each judging criterion mapped to the file, command or run that proves it, plus the 60-second tour |

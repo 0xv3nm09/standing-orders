@@ -1,0 +1,27 @@
+{
+  "schema": "standing-orders/live-fresh-install@1",
+  "what": "The judge path, run from zero: a brand-new Atlassian developer site, the production app installed from the public distribution link, then the console, the use cases, the issue panel and the workflow gate.",
+  "date": "2026-12-18",
+  "site": "https://so-judge-test.atlassian.net",
+  "siteCreated": "minutes before the install, as a free Atlassian developer site (Jira, Confluence)",
+  "app": { "environment": "production", "version": "2.1.0", "installedFrom": "the distribution link (Sharing with anyone; Jira and Confluence)" },
+  "steps": [
+    { "step": "Install from the link", "result": "Jira: Installation successful. Confluence: Installation failed on the first attempt, Installation successful on the second.", "screenshot": "1-install-success.jpg" },
+    { "step": "Open the app (Apps → Standing Orders)", "result": "The console offers Load the example team.", "screenshot": "2-first-open.jpg" },
+    { "step": "Load the example team", "result": "SHIP project created; 4 binding, 1 scheduled, 2 replaced, 0 drafts; mode ENFORCING.", "screenshot": "3-example-team-loaded.jpg" },
+    { "step": "Use cases → Run all", "result": "4 of 4 AS EXPECTED: blocked (CMT-0007), allowed, superseded (CMT-0007), narrowest (CMT-0007).", "screenshot": "4-use-cases.jpg" },
+    { "step": "SHIP-4 → app actions → Standing Orders → Check this work", "result": "Blocked by a standing decision: CMT-0007, effective 2026-06-21, evidence SHIP-18; 3 decisions bind this context.", "screenshot": "5-panel-check-ship4.jpg" },
+    { "step": "Add the Standing Orders validator to Start Progress (SHIP workflow)", "result": "Workflow updated.", "screenshot": "6-validator-added.jpg" },
+    {
+      "step": "Start Progress on SHIP-4 and SHIP-6 (POST /rest/api/3/issue/{key}/transitions, transition 11)",
+      "result": {
+        "SHIP-4": { "httpStatus": 400, "response": "{\"errorMessages\":[\"Blocked by standing decision CMT-0007 (effective 2026-06-21): \\\"Payments writes go through the ledger service only.\\\". If this no longer applies, supersede it on the record — see the Standing Orders panel.\"],\"errors\":{}}", "statusAfter": "To Do" },
+        "SHIP-6": { "httpStatus": 204, "statusAfter": "In Progress", "restored": { "transition": "31: Stop Progress -> To Do", "httpStatus": 204, "statusAfter": "To Do" } }
+      }
+    }
+  ],
+  "notRun": [
+    { "what": "Rovo agent (Decision Recorder)", "why": "The new site showed no Rovo chat and listed no agents about 15 minutes after it was created, although the organisation's Rovo access said Rovo features were available for all apps. The agent's three actions are proven on the demo site (bundle-2026-12-17T20-43-12-242Z.json)." },
+    { "what": "Teamwork Graph mirror", "why": "Needs an org admin to connect the connector once (Atlassian Administration → Connectors); proven on the demo site." }
+  ]
+}

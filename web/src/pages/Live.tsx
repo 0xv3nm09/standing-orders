@@ -2,6 +2,7 @@ import type React from 'react';
 import { CheckCircle2, CircleDashed, ExternalLink, FileJson, Radio, XCircle } from 'lucide-react';
 import { Json, Trace, Verdict } from '../components/ui';
 import { BUNDLES, LIVE, LIVE_DEFECTS, LIVE_SUMMARY, compareLive, fileHref, recordedMatch, type ProofBundle } from '../lib/data';
+import freshInstall from '@repo/evidence/live/fresh-install/install-2026-12-18.json';
 
 /**
  * What has been shown on a real Jira site, and what has not yet. The status
@@ -22,7 +23,7 @@ const STATUS: { done: boolean; what: string; how: string }[] = [
   { done: true, what: 'Proof bundle', how: 'Exported from the Audit tab, captured from the app\u2019s own response and checked byte for byte: 9 decisions, 27 audit events, below. The site was then reset again for filming.' },
   { done: true, what: 'The full feature run, on 4.9.0', how: `With the call ledger deployed: every console feature, the gate on SHIP-4 and SHIP-6, all three Rovo actions, mirror sync and index check, the use cases, then a reset for filming. ${LIVE_SUMMARY ? `${LIVE_SUMMARY.features.provenLive} of ${LIVE_SUMMARY.features.total} features are on the ledger` : 'The ledger'} — feature by feature, with screenshots, on the Achievements page.` },
   { done: false, what: 'MCP tool from an external client', how: 'Not exercised: it needs an MCP client signed in to the site. The same action ran through the Rovo agent.' },
-  { done: false, what: 'Distribution link', how: 'Production is deployed (version 2.0.0, the 4.7.0 code); the installation link is not shared yet.' },
+  { done: true, what: 'Installed from the public link onto a brand-new site', how: 'Production 2.1.0, from the distribution link, onto a developer site created minutes earlier: the example team loaded, the use cases 4 of 4 as expected, the panel blocked SHIP-4, and Jira refused SHIP-4 and let SHIP-6 through once the validator was added. Confluence needed one retry; Rovo had not appeared on the new site yet. Steps for judges: docs/JUDGES.md.' },
 ];
 
 const ACTION: Record<string, string> = {
@@ -220,6 +221,48 @@ function FeatureTable() {
   );
 }
 
+
+/** The judge path, run from zero on a brand-new site — evidence/live/fresh-install/. */
+function FreshInstall() {
+  const F = freshInstall as {
+    date: string; site: string; app: { version: string };
+    steps: { step: string; result: unknown; screenshot?: string }[];
+    notRun: { what: string; why: string }[];
+  };
+  const dir = 'evidence/live/fresh-install/';
+  const text = (r: unknown) => typeof r === 'string'
+    ? r
+    : Object.entries(r as Record<string, { httpStatus: number; statusAfter: string }>)
+        .map(([k, v]) => `${k}: HTTP ${v.httpStatus}, ${v.statusAfter}`).join(' · ');
+  return (
+    <section className="card p-5" aria-labelledby="fresh-install">
+      <div id="fresh-install" className="text-[15px] font-semibold">Installed from the public link, from zero</div>
+      <p className="mt-1 text-[13.5px] text-muted">
+        {F.date}: a brand-new developer site, production {F.app.version} installed from the distribution link —
+        the path a judge takes. Each step's result as the site gave it;{' '}
+        <a className="text-accent hover:underline" href={fileHref(`${dir}install-2026-12-18.json`)} target="_blank" rel="noreferrer">the whole run as JSON</a>.
+      </p>
+      <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {F.steps.map((s, i) => (
+          <li key={s.step} className="flex flex-col rounded-lg border border-edge p-3">
+            <div className="text-[12px] text-faint">Step {i + 1}</div>
+            <div className="text-[14px] font-medium text-ink">{s.step}</div>
+            <div className="mt-1 text-[12.5px] leading-snug text-muted">{text(s.result)}</div>
+            {s.screenshot ? (
+              <a href={fileHref(dir + s.screenshot)} target="_blank" rel="noreferrer" className="mt-3 block overflow-hidden rounded-md border border-edge focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <img src={fileHref(dir + s.screenshot)} alt={`${s.step}: ${text(s.result)}`} loading="lazy" className="block w-full" />
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <ul className="mt-4 space-y-1 text-[13px] text-muted">
+        {F.notRun.map((n) => <li key={n.what}><b className="font-semibold text-ink">Not run there: {n.what}.</b> {n.why}</li>)}
+      </ul>
+    </section>
+  );
+}
+
 export function LivePage() {
   return (
     <div className="space-y-8">
@@ -234,6 +277,8 @@ export function LivePage() {
       </div>
 
       {LIVE_SUMMARY ? <LiveFigures /> : null}
+
+      <FreshInstall />
 
       <section className="card p-5">
         <div className="mb-3 flex items-center gap-2 text-[15px] font-semibold"><FileJson size={16} className="text-accent" />How a live export reaches this page</div>
