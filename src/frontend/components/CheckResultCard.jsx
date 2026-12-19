@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SectionMessage, Stack, Inline, Text, User, Code, CodeBlock, LoadingButton, Link, Button } from '@forge/react';
 import { MicroLabel } from './bits.jsx';
+import { TraceSteps } from './TraceSteps.jsx';
 
 /**
  * The check's outcomes. A block names the person and the date before it
@@ -109,9 +110,9 @@ function TraceDisclosure({ trace, show, onToggle }) {
   return (
     <Stack space="space.050">
       <Button appearance="subtle" spacing="none" onClick={onToggle} aria-expanded={show}>
-        {show ? 'Hide' : 'Show'} resolution trace — deterministic, replayable
+        {show ? 'Hide' : 'Show'} how it decided — every step, deterministic and replayable
       </Button>
-      {show ? <CodeBlock testId="so-check-trace" language="json" text={JSON.stringify(trace, null, 2)} shouldWrapLongLines /> : null}
+      {show ? <TraceSteps trace={trace} testId="so-check-trace" /> : null}
     </Stack>
   );
 }

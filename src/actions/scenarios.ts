@@ -57,6 +57,8 @@ export interface ScenarioResult {
   name: string;
   proves: string;
   expect: Scenario['expect'];
+  /** What was checked, so the console can say it: the issue key or selectors, and the stated intent. */
+  input: { target: string; intent: string | null };
   result: CheckResult;
   receipt: Receipt;
 }
@@ -74,6 +76,10 @@ export async function runScenario(
     name: s.name,
     proves: s.proves,
     expect: s.expect,
+    input: {
+      target: s.input.context ?? (s.input.selectors ?? []).join(' + '),
+      intent: s.input.intent ?? null,
+    },
     result,
     receipt: toReceipt(result, selectors),
   };

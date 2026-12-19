@@ -89,3 +89,15 @@ describe('resetExampleDecisions', () => {
     expect(JSON.stringify(audits)).toContain('"reset":true');
   });
 });
+
+describe('issue descriptions', () => {
+  it('render lines as paragraphs, "- " lines as one bullet list, and the record line in bold', async () => {
+    const { adfDescription } = await import('../src/store/seed');
+    const doc = adfDescription(['Decision record — CMT-0007.', 'Why: because.', '- one', '- two', 'After.']);
+    expect(doc.content.map((n) => n.type)).toEqual(['paragraph', 'paragraph', 'bulletList', 'paragraph']);
+    expect((doc.content[2]!.content as unknown[]).length).toBe(2);
+    const first = (doc.content[0]!.content as Array<{ marks?: Array<{ type: string }> }>)[0]!;
+    expect(first.marks?.[0]?.type).toBe('strong');
+    expect((doc.content[1]!.content as Array<{ marks?: unknown }>)[0]!.marks).toBeUndefined();
+  });
+});

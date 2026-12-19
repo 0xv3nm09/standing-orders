@@ -14,17 +14,34 @@
       "summary": "Set up the payments service skeleton",
       "components": [
         "payments"
+      ],
+      "description": [
+        "Stand up the payments service: repository, CI pipeline, health check and a first deploy to staging.",
+        "Scope is the skeleton only — no money moves yet. Every later payments ticket (SHIP-4, SHIP-7, SHIP-11) builds on it."
       ]
     },
     {
       "ordinal": 2,
       "summary": "Sign off the EU data residency review",
-      "components": []
+      "components": [],
+      "description": [
+        "Decision record — CMT-0002, effective 14 March 2026.",
+        "EU customer data stays in the Frankfurt region.",
+        "Why: the data residency review with Legal found three services replicating EU customer records to a US region for analytics. Our customer contracts promise EU-only storage.",
+        "What it means for work:",
+        "- Anything in the ship-api repository that stores or caches customer data uses the eu-central-1 resources.",
+        "- Analytics read an anonymised copy; no raw EU records leave the region.",
+        "Scope: repo:ship-api. Any check against that repository — from the panel, the Rovo agent or an MCP client — cites it."
+      ]
     },
     {
       "ordinal": 3,
       "summary": "Spike: event bus for service integration",
-      "components": []
+      "components": [],
+      "description": [
+        "Two-day spike: could product services publish domain events to a shared bus instead of calling each other directly?",
+        "Output is a short write-up for the architecture call in SHIP-5. No production changes."
+      ]
     },
     {
       "ordinal": 4,
@@ -32,97 +49,189 @@
       "components": [
         "payments"
       ],
-      "featured": true
+      "featured": true,
+      "description": [
+        "Nightly job that reconciles payouts against the bank's settlement file and corrects any mismatch.",
+        "The first draft of the job writes the corrections straight into the payments database.",
+        "Before starting: check what binds this work. Open the Standing Orders panel (the apps icon, a small grid, under the title) and click Check this work — a standing decision governs how payments data may be written."
+      ]
     },
     {
       "ordinal": 5,
       "summary": "Event bus vs direct integration — architecture call",
       "components": [],
-      "discussion": true
+      "discussion": true,
+      "description": [
+        "Architecture call: do product services publish to an event bus, or keep calling each other directly?",
+        "Background: on 12 January we decided services do not publish to an event bus (CMT-0003) after an outage on the old bus. Teams keep asking to revisit it, and the discussion below is where we settled it.",
+        "Try it: ask the Decision Recorder in Rovo to propose a decision from this thread. It drafts one for a person to confirm — the agent never decides on its own."
+      ]
     },
     {
       "ordinal": 6,
       "summary": "Upgrade checkout page copy",
-      "components": []
+      "components": [],
+      "description": [
+        "Update the checkout page wording to match the new brand guide: button labels, error messages and the order summary.",
+        "Front-end copy only; no services, data or payments logic change. Only project-wide decisions apply here, and those inform rather than block — so the workflow lets this move to In Progress, while SHIP-4 is refused."
+      ]
     },
     {
       "ordinal": 7,
       "summary": "Investigate duplicate payout webhooks",
       "components": [
         "payments"
+      ],
+      "description": [
+        "Some customers receive two payout confirmation webhooks for one payout. Find the cause and stop the duplicates.",
+        "Suspect: retries in the payments service write a second payout record. Any fix that changes how payout records are written is payments work, and the payments decisions apply."
       ]
     },
     {
       "ordinal": 8,
       "summary": "Rotate service credentials",
-      "components": []
+      "components": [],
+      "description": [
+        "Requirement record — CMT-0013, takes effect 1 July 2027.",
+        "Every production change links the Jira issue that approved it.",
+        "Why: the October incident review could not tell which change caused the outage — two deploys that night had no ticket. Audit asked for traceability from every production change to its approval.",
+        "What it means for work:",
+        "- Deploy pipelines refuse a production change without a linked, approved Jira issue.",
+        "- It is scheduled, not binding yet: teams have until 1 July 2027 to update their pipelines.",
+        "Scope: the whole site. Once the Teamwork Graph mirror is connected, Rovo Search finds it too."
+      ]
     },
     {
       "ordinal": 9,
       "summary": "Standardise API response formats",
-      "components": []
+      "components": [],
+      "description": [
+        "Requirement record — CMT-0005, effective 2 February 2026 (since replaced).",
+        "All public APIs return XML only.",
+        "Why: our two largest partners could only consume XML at the time.",
+        "Replaced on 30 May 2026 by CMT-0009 (see SHIP-14) when both partners moved to JSON. The old requirement stays on the record, so anyone can see what was true before and why it changed."
+      ]
     },
     {
       "ordinal": 10,
       "summary": "Improve search latency",
-      "components": []
+      "components": [],
+      "description": [
+        "Search results take 2–3 seconds at peak. Profile the query path and bring the 95th percentile under 500 ms.",
+        "Likely candidates: a missing index on the orders table and an N+1 query in the results serializer."
+      ]
     },
     {
       "ordinal": 11,
       "summary": "Add pagination to the ledger API",
       "components": [
         "payments"
+      ],
+      "description": [
+        "The ledger API returns every entry in one response; large merchants time out. Add cursor-based pagination.",
+        "Payments component: the ledger decisions apply. Reads only — this ticket does not change how entries are written."
       ]
     },
     {
       "ordinal": 12,
       "summary": "Clean up unused feature flags",
-      "components": []
+      "components": [],
+      "description": [
+        "Forty-one feature flags have been fully rolled out for more than 90 days. Remove the dead code paths and delete the flags.",
+        "Housekeeping; no behaviour change for customers."
+      ]
     },
     {
       "ordinal": 13,
       "summary": "Document local development setup",
-      "components": []
+      "components": [],
+      "description": [
+        "New engineers take two days to run the stack locally. Write one guide: prerequisites, a seed script and the three commands to get everything running.",
+        "Done when a new joiner can follow it without asking anyone."
+      ]
     },
     {
       "ordinal": 14,
       "summary": "Adopt the JSON-first API guideline",
-      "components": []
+      "components": [],
+      "description": [
+        "Decision record — CMT-0009, effective 30 May 2026. Replaces CMT-0005 (SHIP-9).",
+        "All new APIs are JSON first; XML endpoints stay read-only.",
+        "Why: both partners that needed XML now consume JSON, and maintaining two formats doubled every API change.",
+        "What it means for work:",
+        "- New endpoints return JSON.",
+        "- Existing XML endpoints keep working read-only until their last consumer moves.",
+        "Scope: project SHIP."
+      ]
     },
     {
       "ordinal": 15,
       "summary": "Migrate notifications to the platform service",
       "components": [
         "platform"
+      ],
+      "description": [
+        "Move email and SMS notifications from the monolith to the platform team's notification service.",
+        "Platform component. Coordinate the cut-over with the platform on-call."
       ]
     },
     {
       "ordinal": 16,
       "summary": "Fix flaky checkout tests",
-      "components": []
+      "components": [],
+      "description": [
+        "Three checkout tests fail about one run in ten. Find the timing dependency and make them deterministic.",
+        "Test-only change."
+      ]
     },
     {
       "ordinal": 17,
       "summary": "Quarterly dependency updates",
-      "components": []
+      "components": [],
+      "description": [
+        "Quarterly dependency updates across the services: patch and minor versions, plus any security advisories.",
+        "Run the full test suite before merging; major upgrades get their own tickets."
+      ]
     },
     {
       "ordinal": 18,
       "summary": "Ledger service rollout for payments writes",
       "components": [
         "payments"
+      ],
+      "description": [
+        "Decision record — CMT-0007, effective 21 June 2026.",
+        "Payments writes go through the ledger service only.",
+        "Why: in May a hotfix wrote refunds straight to the payments database and skipped the ledger. Finance spent two weeks reconciling the books by hand. The payments architecture review decided the ledger service is the only path that may write payments data.",
+        "What it means for work:",
+        "- No job, service or script writes to the payments database directly — including reconciliation and corrections.",
+        "- Exceptions need a recorded override with a reason, which replaces this decision on the record.",
+        "Scope: project SHIP, component payments. Where the Standing Orders validator is on the workflow, payments issues cannot move to In Progress while this binds."
       ]
     },
     {
       "ordinal": 19,
       "summary": "Prepare the Q4 capacity plan",
-      "components": []
+      "components": [],
+      "description": [
+        "Forecast compute and database capacity for Q4 peak traffic: last year's peak, this year's growth, and what to pre-scale.",
+        "Planning only; feeds the infrastructure budget."
+      ]
     },
     {
       "ordinal": 20,
       "summary": "Platform team takes ownership of the event bus",
       "components": [
         "platform"
+      ],
+      "description": [
+        "Decision record — CMT-0011, effective 15 September 2026. Replaces CMT-0003 (decided in SHIP-5).",
+        "Event bus publishing is allowed only for services the platform team owns.",
+        "Why: the architecture call in SHIP-5 found the old bus failed because nobody owned it, not because of the technology. The platform team now owns the bus and its on-call rotation.",
+        "What it means for work:",
+        "- Services the platform team owns may publish events.",
+        "- Other services ask the platform team before publishing.",
+        "Scope: project SHIP."
       ]
     }
   ],

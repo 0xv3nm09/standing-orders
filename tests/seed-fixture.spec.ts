@@ -107,3 +107,36 @@ describe('seed fixture — FR-01 has no fallback', () => {
     expect(siteWide[0].effective_from > '2027-03-31').toBe(true);
   });
 });
+
+// A judge who clicks a decision's evidence lands on its issue. That issue has to
+// explain the decision — found missing on a fresh install, where every example
+// issue read "Example issue created by the Standing Orders seed."
+describe('seed fixture — every example issue says what it is', () => {
+  const issues = seed.issues as Array<{ ordinal: number; summary: string; description: string[] }>;
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const longDate = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${d} ${months[m! - 1]} ${y}`;
+  };
+  const displayId = (id: string) => `CMT-${id.slice(-4).toUpperCase()}`;
+
+  it('gives every issue a real description, never the placeholder', () => {
+    for (const i of issues) {
+      expect(i.description.length, `SHIP-${i.ordinal}`).toBeGreaterThan(0);
+      expect(i.description.join(' '), `SHIP-${i.ordinal}`).not.toMatch(/Example issue created/);
+    }
+  });
+
+  it('puts the decision record on each issue a decision cites as evidence', () => {
+    for (const c of commitments) {
+      const i = issues.find((x) => x.ordinal === c.evidenceIssue)!;
+      const text = i.description.join('\n');
+      // SHIP-5 is the discussion the replaced CMT-0003 came from; its successor's record is on SHIP-20.
+      if (c.evidenceIssue === 5) { expect(text).toContain(displayId(c.id)); continue; }
+      expect(text, `SHIP-${i.ordinal}`).toContain(displayId(c.id));
+      expect(text, `SHIP-${i.ordinal}`).toContain(c.statement.replace(/\.$/, ''));
+      expect(text, `SHIP-${i.ordinal}`).toContain(longDate(c.effective_from));
+      expect(i.description[0], `SHIP-${i.ordinal}`).toMatch(c.kind === 'requirement' ? /^Requirement record/ : /^Decision record/);
+    }
+  });
+});

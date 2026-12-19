@@ -33,6 +33,8 @@ import { CommitmentCard } from './components/CommitmentCard.jsx';
 import { CommitmentForm } from './components/CommitmentForm.jsx';
 import { UnavailableCard, MicroLabel, Mono, isScheduled } from './components/bits.jsx';
 import { RecordDisclosure } from './components/CommitmentCard.jsx';
+import { TraceSteps } from './components/TraceSteps.jsx';
+import { summarizeTrace } from './components/explain.js';
 
 /**
  * The register console (UC-01, UC-10, UC-11). Vultr-console grammar
@@ -58,13 +60,20 @@ const SEED_STEPS = [
 
 /** View-only receipt JSON for a use-case row. */
 function ReceiptDisclosure({ receipt }) {
+  const [steps, setSteps] = useState(false);
   const [open, setOpen] = useState(false);
   if (!receipt) return null;
   return (
     <Stack space="space.050">
-      <Button appearance="subtle" spacing="none" onClick={() => setOpen(!open)} aria-expanded={open}>
-        {open ? 'Hide' : 'View'} receipt JSON
-      </Button>
+      <Inline space="space.200">
+        <Button appearance="subtle" spacing="none" onClick={() => setSteps(!steps)} aria-expanded={steps}>
+          {steps ? 'Hide' : 'Show'} how it decided
+        </Button>
+        <Button appearance="subtle" spacing="none" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? 'Hide' : 'View'} receipt JSON
+        </Button>
+      </Inline>
+      {steps ? <TraceSteps trace={receipt.trace} testId="so-scenario-steps" /> : null}
       {open ? (
         <CodeBlock testId="so-scenario-receipt" language="json" text={JSON.stringify(receipt, null, 2)} shouldWrapLongLines />
       ) : null}
@@ -83,7 +92,7 @@ const DemoPath = ({ siteUrl, onUseCases, onAudit, onSettings }) => {
   const steps = [
     {
       title: 'See what binds a real issue',
-      body: 'Open SHIP-4. The Standing Orders panel (the app button under the title) lists the 3 decisions that bind it, newest first.',
+      body: 'Open SHIP-4. Click the apps icon (a small grid) just under the issue title, then Standing Orders. The panel lists the 3 decisions that bind SHIP-4, newest first, and its description explains the work.',
       link: { href: `${base}/browse/SHIP-4`, label: 'Open SHIP-4' },
     },
     {
@@ -1199,6 +1208,38 @@ const App = () => {
               <Text color="color.text.subtlest">Press Run all — four scenarios land one at a time.</Text>
             ) : null}
 
+            {useCaseLoaded && !useCaseRunning && useCaseRows.length > 0 ? (
+              <SectionMessage
+                appearance={useCaseRows.every((r) => r.result && r.result.verdict === r.expect) ? 'success' : 'warning'}
+                title={useCaseRows.every((r) => r.result && r.result.verdict === r.expect)
+                  ? `All ${useCaseRows.length} ran on this site, every one as expected`
+                  : `${useCaseRows.filter((r) => r.result && r.result.verdict === r.expect).length} of ${useCaseRows.length} as expected`}
+              >
+                <Stack space="space.100">
+                  <Text>
+                    Each card below is a real check against this site's decisions — the same one the panel, the
+                    workflow gate and the Rovo agent run. Open a card's "how it decided" to see every step.
+                  </Text>
+                  <Text weight="semibold">Now see it where the work happens</Text>
+                  <Inline space="space.150" alignBlock="center" shouldWrap>
+                    {siteUrl ? (
+                      <Link href={`${siteUrl.replace(/\/$/, '')}/browse/SHIP-4`} openNewTab>
+                        Open SHIP-4 — the blocked payments job
+                      </Link>
+                    ) : null}
+                    {siteUrl ? (
+                      <Link href={`${siteUrl.replace(/\/$/, '')}/browse/SHIP-18`} openNewTab>
+                        Open SHIP-18 — why CMT-0007 exists
+                      </Link>
+                    ) : null}
+                    <Button appearance="subtle" spacing="compact" onClick={() => setSelectedTab(1)}>
+                      Open the audit log — every run above is on it
+                    </Button>
+                  </Inline>
+                </Stack>
+              </SectionMessage>
+            ) : null}
+
             {useCaseRows.map((r, i) => {
               const passed = r.result && r.result.verdict === r.expect;
               return (
@@ -1232,6 +1273,21 @@ const App = () => {
                       </Inline>
                       <Text size="small" color="color.text.subtlest">{r.proves}</Text>
                     </Inline>
+                    {r.input ? (
+                      <Inline space="space.050" alignBlock="center">
+                        <MicroLabel>CHECKED</MicroLabel>
+                        <Code>{r.input.target}</Code>
+                        {r.input.intent ? (
+                          <Text size="small" color="color.text.subtle">{`“${r.input.intent}”`}</Text>
+                        ) : null}
+                      </Inline>
+                    ) : null}
+                    {r.receipt && r.receipt.trace ? (
+                      <Inline space="space.050" alignBlock="center">
+                        <MicroLabel>HOW</MicroLabel>
+                        <Text size="small">{summarizeTrace(r.receipt.trace)}</Text>
+                      </Inline>
+                    ) : null}
                     {r.result && r.result.citing ? (
                       <Inline space="space.050" alignBlock="center">
                         <MicroLabel>CITES</MicroLabel>

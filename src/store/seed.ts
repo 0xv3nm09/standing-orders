@@ -36,6 +36,29 @@ function adf(text: string): ADF {
   };
 }
 
+/**
+ * An issue description as Atlassian Document Format: one paragraph per line,
+ * and consecutive lines starting "- " as one bullet list. A line starting
+ * "Decision record" or "Requirement record" is bold, so the record reads as one
+ * on the issue a decision cites as its evidence.
+ */
+export function adfDescription(lines: string[]): ADF {
+  const content: unknown[] = [];
+  let list: unknown[] | null = null;
+  for (const line of lines) {
+    if (line.startsWith('- ')) {
+      list ??= [];
+      list.push({ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: line.slice(2) }] }] });
+      continue;
+    }
+    if (list) { content.push({ type: 'bulletList', content: list }); list = null; }
+    const strong = /^(Decision|Requirement) record/.test(line);
+    content.push({ type: 'paragraph', content: [{ type: 'text', text: line, ...(strong ? { marks: [{ type: 'strong' }] } : {}) }] });
+  }
+  if (list) content.push({ type: 'bulletList', content: list });
+  return { type: 'doc', version: 1, content } as ADF;
+}
+
 async function requestJira(path: string, method: string, body?: unknown) {
   // Jira answers a body without a JSON content type with 415 Unsupported Media
   // Type — which is exactly how the first seed on a real site failed.
@@ -190,11 +213,7 @@ export async function createIssues(): Promise<SeedStepResult> {
         project: { key: SEED_PROJECT_KEY },
         summary: issue.summary,
         issuetype: { name: 'Task' },
-        description: adf(
-          issue.discussion
-            ? 'Architecture discussion thread. Propose a decision from this thread with the Decision Recorder.'
-            : 'Example issue created by the Standing Orders seed.'
-        ),
+        description: adfDescription(issue.description),
         ...(issue.components.length > 0
           ? { components: issue.components.map((name) => ({ name })) }
           : {}),
