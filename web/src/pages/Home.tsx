@@ -14,7 +14,7 @@ import { useStore } from '../lib/store';
 const FEATURES: [ReactNode, string][] = [
   [<PanelRight size={15} />, 'Jira issue panel'],
   [<Library size={15} />, 'Register console'],
-  [<TerminalSquare size={15} />, 'MCP check_commitment'],
+  [<TerminalSquare size={15} />, 'MCP check-commitment'],
   [<Bot size={15} />, 'Rovo Decision Recorder'],
   [<GitPullRequestClosed size={15} />, 'Workflow gate'],
   [<Network size={15} />, 'Teamwork Graph mirror'],
@@ -300,7 +300,7 @@ export function HomePage({ go }: { go: (p: Page) => void }) {
             ['jira:globalPage', 'Register, audit and settings', 'Jira'],
             ['jira:workflowValidator', 'Refuses a bound transition', 'Jira'],
             ['rovo:agent', 'Decision Recorder drafts from threads', 'Rovo agents bonus'],
-            ['rovo:mcp', 'check_commitment for any MCP client', 'MCP bonus'],
+            ['rovo:mcp', 'check + propose for any MCP client', 'MCP bonus'],
             ['action × 3', 'check · propose · override', 'Rovo'],
             ['graph:connector', 'Decisions findable in Rovo Search', 'Teamwork Graph bonus'],
             ['llm · kvs · trigger', 'Advisory model, storage, daily sync', 'Platform'],

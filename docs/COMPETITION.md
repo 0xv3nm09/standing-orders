@@ -50,7 +50,7 @@ judge vote.
 | Track | Requirement (from the page) | This project |
 | --- | --- | --- |
 | Best Agents – Rovo/Assignable agents | `rovo:agent` module, `rovo:agentConnector`, or reusable `rovo:skill`/`rovo:action` modules other agents invoke as tools | ✅ `rovo:agent` (Decision Recorder) + three `rovo:action` modules |
-| Best app with Atlassian MCP | "a Forge app exposing an MCP server" | ✅ `rovo:mcp` exposing `check_commitment` |
+| Best app with Atlassian MCP | "a Forge app exposing an MCP server" | ✅ `rovo:mcp` exposing `check-commitment` and `propose-commitment` |
 | Best apps with Teamwork Graph integration | "connects data into the graph and/or consumes data from the TWG API" | ✅ `graph:connector` pushing `atlassian:document` objects |
 | Best Marketplace published app | "published to the Marketplace or submitted for listing" — listing link or review ticket required | ⏳ optional; requires submitting for listing |
 

@@ -37,7 +37,7 @@ Read against their own descriptions, not ours:
 | **Evidence** | Test counts (`ray3242`: 70 tests) | Expectations committed before the run, machine artifact, documents generated from it, CI failing on a single false allow or a hand-edited figure |
 | **Reproducibility** | not claimed by any entry read | Byte-identical verdict, citation and trace, 100/100 |
 | **Refusal semantics** | not described by any entry read | `unavailable` is a distinct outcome from `allow`; unreadable store and unverified caller both refuse |
-| **Honesty** | no entry read discloses a gap | The undeployed state and the mocked platform calls are stated in the README, REPO-SPEC, COMPLIANCE and SYSTEM_CARD |
+| **Honesty** | no entry read discloses a gap | The remaining gaps and the mocked benchmark platform calls are stated in the README, REPO-SPEC, COMPLIANCE and SYSTEM_CARD |
 
 ## Consequence for the remaining time
 

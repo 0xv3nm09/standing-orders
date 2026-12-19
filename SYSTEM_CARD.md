@@ -51,11 +51,11 @@ These are real and currently true. None is a to-do disguised as a caveat.
    touching money" cannot be expressed except by enumerating selectors. The workflow gate enforces
    only component- and repository-scoped decisions; project-wide ones are reported, not enforced
    at transitions.
-3. **Run on one real site, in development.** The benchmark results come from the real engine
-   against a seeded store with the platform calls mocked. Separately, the app is deployed to the
-   development environment of a Forge demo site, and what it did there is in
-   [`evidence/live/`](evidence/live/). There is no production deploy or distribution link yet —
-   [`REPO-SPEC.md`](REPO-SPEC.md) §2.5 G1.
+3. **The benchmark is offline; the live record is smaller.** The benchmark results come from the
+   real engine against a seeded store with the platform calls mocked. Separately, the app runs on a
+   demo site (development) and was installed from the distribution link onto a brand-new site
+   (production); what it did there is in [`evidence/live/`](evidence/live/). External MCP clients
+   are not yet recorded.
 4. **`kvs.query` is eventually consistent**, so the scope index is read with `kvs.get` (strictly
    consistent) on the check path. The register's listing views use `query` and may lag a write by
    moments.

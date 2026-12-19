@@ -68,7 +68,7 @@ The invariant under every case: **no false `allow`.**
 
 ## Determinism
 
-`check_commitment` is proven deterministic at three levels: the matcher
+`check-commitment` is proven deterministic at three levels: the matcher
 (100 identical inputs → identical binding sets), the verdict (same), and the
 receipts (byte-identical JSON across 100 runs, asserted in the adversarial
 corpus). No model call exists on the path; the architecture is enforced by
@@ -76,11 +76,13 @@ test, not prose.
 
 ## Honest gaps
 
-These are **unprovable without deploying** — the code exists, the platform
-has never been met:
+These were unprovable without deploying. The app has since run on two real sites; what is
+proven and what is still open:
 
-- FR-07: `check_commitment` invocable from a Rovo Studio agent (`rovo:mcp`).
-- FR-12: mirror objects reachable from Rovo Search (`graph:connector`).
-- FR-C1: the validator's function form reading KVS on a real transition.
-- FR-02/FR-01 persistence and cold-start timing (`kvs` itself only runs
-  inside Forge).
+- FR-07: ✅ the Decision Recorder (a Rovo agent) called `check-commitment` on the demo site.
+  ⏳ An external MCP client calling the app's MCP address is not yet recorded.
+- FR-12: ✅ a mirrored decision (CMT-0013) is found by Rovo Search on the demo site.
+- FR-C1: ✅ the validator refused SHIP-4 on a real transition, citing CMT-0007, on a fresh install.
+- FR-02/FR-01: ✅ records persisted in real `kvs` across both sites; cold-start timing is not measured.
+
+Evidence: [`ACHIEVEMENTS.md`](ACHIEVEMENTS.md), [`../evidence/live/`](../evidence/live/).

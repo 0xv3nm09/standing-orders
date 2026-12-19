@@ -31,7 +31,7 @@ export function McpPage() {
     <div className="space-y-6">
       <div className="max-w-3xl">
         <div className="kicker">Agent surface · rovo:mcp</div>
-        <h1 className="mt-2 text-[30px] font-semibold">check_commitment</h1>
+        <h1 className="mt-2 text-[30px] font-semibold">check-commitment</h1>
         <p className="mt-1.5 text-[15px] text-muted">What a coding agent, a CI gate or Rovo Studio gets back. The <code className="chip">intent</code> is accepted for the audit trail and <b className="text-ink">never read by the decision</b> — a test asserts it.</p>
       </div>
       <div className="grid gap-5 lg:grid-cols-[400px_1fr] [&>*]:min-w-0">
@@ -48,8 +48,8 @@ export function McpPage() {
             <input className="input mt-1.5" value={intent} onChange={(e) => setIntent(e.target.value)} />
           </label>
           <label className="flex items-center gap-2 text-[13px] text-muted"><input type="checkbox" checked={down} onChange={(e) => setDown(e.target.checked)} />Simulate an unreadable store</label>
-          <button className="btn-primary w-full" onClick={() => setRan((n) => n + 1)}><Play size={15} />Call check_commitment</button>
-          <Json value={{ tool: 'check_commitment', arguments: { target: ctx, intent } }} />
+          <button className="btn-primary w-full" onClick={() => setRan((n) => n + 1)}><Play size={15} />Call check-commitment</button>
+          <Json value={{ tool: 'check-commitment', arguments: { target: ctx, intent } }} />
           <p className="text-[12px] text-faint">Change the intent to anything. The verdict does not move, because the decision never reads it.</p>
         </div>
         <div key={ran} className="card animate-fadeUp space-y-4 p-5">

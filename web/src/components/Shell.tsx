@@ -17,7 +17,7 @@ export const PAGES: { group: string; items: { id: Page; label: string; icon: Rea
     { id: 'achievements', label: 'Achievements', icon: <Trophy size={16} />, title: 'Achievements · every feature' },
   ] },
   { group: 'Agent surfaces', items: [
-    { id: 'mcp', label: 'MCP check', icon: <TerminalSquare size={16} />, title: 'check_commitment · MCP' },
+    { id: 'mcp', label: 'MCP check', icon: <TerminalSquare size={16} />, title: 'check-commitment · MCP' },
     { id: 'rovo', label: 'Rovo capture', icon: <Bot size={16} />, title: 'Decision Recorder · Rovo' },
     { id: 'validator', label: 'Workflow gate', icon: <GitPullRequestClosed size={16} />, title: 'Workflow validator' },
   ] },

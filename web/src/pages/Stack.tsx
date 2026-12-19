@@ -6,7 +6,7 @@ const MODULES: [string, string, string, string][] = [
   ['jira:globalPage', 'so-console', 'Register, audit log, settings, CSV export, diagnostics, the use-case runner.', 'Same permission filter as the panel — fixed after an audit found it missing.'],
   ['jira:workflowValidator', 'so-validator', 'Refuses a transition a standing decision binds, naming the decision.', 'Function form: the expression form cannot read app storage.'],
   ['rovo:agent', 'so-capture-agent', 'Decision Recorder: reads a thread and drafts a record.', 'Drafts only. confirmDraft refuses the app actor.'],
-  ['rovo:mcp', 'so-mcp', 'check_commitment for Rovo Studio and any external MCP client.', 'record-override withheld — asserted by a test.'],
+  ['rovo:mcp', 'so-mcp', 'check-commitment and propose-commitment for Rovo Studio and any external MCP client.', 'record-override withheld — asserted by a test.'],
   ['action × 3', 'check · propose · override', 'Reusable tools other agents can invoke.', 'Override requires a reason; there is no silent path.'],
   ['graph:connector', 'so-graph-mirror', 'Confirmed decisions pushed as atlassian:document objects.', 'Write path is GA; the TWG read API was still in Preview.'],
   ['scheduledTrigger', 'so-mirror-sync', 'Daily reconcile of the mirror.', 'Settings → Sync mirror now runs the same reconcile on demand.'],
@@ -15,7 +15,7 @@ const MODULES: [string, string, string, string][] = [
 ];
 const TRACKS: [string, boolean, string][] = [
   ['Best Agents — Rovo', true, 'rovo:agent + three action modules other agents invoke as tools'],
-  ['Best app with Atlassian MCP', true, 'rovo:mcp exposing check_commitment'],
+  ['Best app with Atlassian MCP', true, 'rovo:mcp exposing check-commitment and propose-commitment'],
   ['Teamwork Graph integration', true, 'graph:connector pushing confirmed decisions'],
   ['Marketplace published', false, 'Not submitted — optional, one bonus prize per entry'],
 ];

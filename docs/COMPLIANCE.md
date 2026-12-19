@@ -14,7 +14,7 @@ requirement into something easier to satisfy.
 | A Forge app "integrating at least one of Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph, or Rovo" | ✅ | [`manifest.yml`](../manifest.yml) declares **three** of the six: Jira (`jira:issuePanel` `so-issue-panel`, `jira:globalPage` `so-console`, `jira:workflowValidator` `so-validator`), Rovo (`rovo:agent` `so-capture-agent`, `rovo:mcp` `so-mcp`), Teamwork Graph (`graph:connector` `so-graph-mirror`). Verify: `npm run manifest:validate` |
 | Stage One — "unmistakably a Forge app using the platform" | ✅ | 10 module types; storage is Forge KVS via [`src/store/store.ts`](../src/store/store.ts) and nothing else; no external backend, no own database, no own HTTP server. `grep -rln '@forge/kvs' src/` returns exactly one file |
 | Category — Apps for Software Teams | ✅ | [`COMPETITION.md`](COMPETITION.md) §The mandate |
-| "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ⚠️ **the implementation is non-trivial and tested, but has never executed on a real Jira site** | One resolver — [`src/core/resolve.ts`](../src/core/resolve.ts) — serves all five callers: the issue panel, the MCP tool, the Rovo agent, the workflow validator and the console. 233 tests across 20 suites, including the adversarial corpus. No branch of the check is demo-only: the Use-cases tab runs the same `runCheck` the MCP tool calls, which is why running it writes real audit entries. Gap: [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 |
+| "a genuine, working, non-trivial implementation", not "a shallow wrapper or a single hardcoded demo path" | ✅ **non-trivial, tested, and run on real Jira sites** — on the demo site, and installed from the distribution link onto a brand-new site ([`../evidence/live/fresh-install/`](../evidence/live/fresh-install/)) | One resolver — [`src/core/resolve.ts`](../src/core/resolve.ts) — serves all five callers: the issue panel, the MCP tool, the Rovo agent, the workflow validator and the console. 233 tests across 20 suites, including the adversarial corpus. No branch of the check is demo-only: the Use-cases tab runs the same `runCheck` the MCP tool calls, which is why running it writes real audit entries. Live record: [`ACHIEVEMENTS.md`](ACHIEVEMENTS.md) |
 
 ## Submission artifacts
 
@@ -36,7 +36,7 @@ Only one Bonus Prize is winnable per submission; three are qualified on module e
 | Track | Requirement (from the page) | Status | Where |
 | --- | --- | --- | --- |
 | Best Agents — Rovo/Assignable agents | "`rovo:agent` module, `rovo:agentConnector`, or reusable `rovo:skill`/`rovo:action` modules other agents invoke as tools" | ✅ | `rovo:agent` `so-capture-agent` with the committed prompt [`src/agent/capture-prompt.md`](../src/agent/capture-prompt.md), plus three `action` modules — `check-commitment`, `propose-commitment`, `record-override` — which other agents can invoke as tools |
-| Best app with Atlassian MCP | "a Forge app exposing an MCP server" | ✅ | `rovo:mcp` `so-mcp`, exposing `check_commitment`. `record-override` is deliberately **not** exposed — asserted by `tests/architecture.spec.ts` ("the MCP surface never exposes record-override"), because a remote caller should not be able to grant itself a bypass |
+| Best app with Atlassian MCP | "a Forge app exposing an MCP server" | ✅ | `rovo:mcp` `so-mcp`, exposing `check-commitment` and `propose-commitment`. `record-override` is deliberately **not** exposed — asserted by `tests/architecture.spec.ts` ("the MCP surface never exposes record-override"), because a remote caller should not be able to grant itself a bypass |
 | Best apps with Teamwork Graph integration | "connects data into the graph and/or consumes data from the TWG API" | ✅ | `graph:connector` `so-graph-mirror` pushes confirmed decisions as `atlassian:document` objects — [`src/connector/mirror.ts`](../src/connector/mirror.ts), [`tests/connector.spec.ts`](../tests/connector.spec.ts). The **write** path was chosen because it is GA; the read API was still in Preview as of 11 Nov 2026, so building on it would have put the track's qualification behind an access gate |
 | Best Marketplace published app | "published to the Marketplace or submitted for listing" | ❌ | not submitted. Optional, and off the critical path since B1–B3 already qualify |
 
@@ -56,11 +56,13 @@ Only one Bonus Prize is winnable per submission; three are qualified on module e
 
 Stated plainly, because a submission that claims everything is verified is harder to believe:
 
-- **No result in this repo comes from a live Atlassian site.** All 15 recorded cases run the real
+- **The benchmark is not the live run.** The 15 recorded cases in `docs/RESULTS.md` run the real
   resolver, matcher, verdict and receipt code against a seeded store with the Forge platform calls
-  mocked. Mocked platform calls are a weaker claim than a live install, and the honest reading of
-  `docs/RESULTS.md` is "the engine is correct", not "the app is proven in production".
-- **The permission filter is tested against a mocked `@forge/api`.** Its definitive-no / inconclusive
-  distinction is asserted in tests, not observed against real Jira permission responses.
-- **The Teamwork Graph mirror has never been accepted by the real graph.** The object shape and the
-  connector contract are tested; the round trip is not.
+  mocked. What ran on real sites is separate and smaller — the four use cases, the panel, the
+  workflow gate and the rest in [`ACHIEVEMENTS.md`](ACHIEVEMENTS.md) — and is recorded in
+  [`../evidence/live/`](../evidence/live/).
+- **The permission filter was observed live only for a site admin.** Real Jira permission responses
+  came back on every live check, but always "can see"; the definitive-no / inconclusive split is
+  asserted in tests, not observed.
+- **External MCP clients are not yet proven.** The Decision Recorder agent called the actions inside
+  Rovo; a client outside Atlassian calling the app's MCP address has not been recorded.

@@ -215,7 +215,7 @@ flowchart LR
   end
   subgraph ROVO["Rovo"]
     M4["rovo:agent<br/>so-capture-agent"]
-    M5["rovo:mcp<br/>so-mcp · check_commitment<br/>(record-override withheld)"]
+    M5["rovo:mcp<br/>so-mcp · check-commitment, propose-commitment<br/>(record-override withheld)"]
     M6["action ×3<br/>check · propose · override"]
   end
   subgraph TWG["Teamwork Graph"]
@@ -244,7 +244,7 @@ flowchart LR
 
 **What this tells you:** the issue panel, the MCP tool, the Rovo agent and the workflow validator
 reach the same verdict logic, so a refusal a developer sees in Jira is the refusal a CI gate gets
-from `check_commitment`. The dotted edge is the model's only reachable entry.
+from `check-commitment`. The dotted edge is the model's only reachable entry.
 
 ---
 

@@ -84,7 +84,7 @@ important for trusting an AI answer (52% say *very*); 44% want prior team decisi
 | **`jira:globalPage`** (`so-console`) | The register console: scope counts, review-due filter, CSV export, the audit log with actor and UTC timestamp, the enforcement off switch, diagnostics as data, and a Use-cases tab that runs the seeded scenarios through the real engine — so running one writes genuine audit entries. |
 | **`jira:workflowValidator`** (`so-validator`) | Refuses a transition a standing decision binds, naming the decision, its owner and its date. **Function form, not expression form** — the expression form cannot read app storage, so a validator that consults app-owned records has to be a function. |
 | **`rovo:agent`** (`so-capture-agent`) | "Decision Recorder" reads a discussion thread and proposes a draft. Its prompt is committed at [`src/agent/capture-prompt.md`](src/agent/capture-prompt.md). Nothing it proposes binds: drafts are written `status: 'draft'` and `confirmDraft()` refuses the app's own actor id. |
-| **`rovo:mcp`** (`so-mcp`) | Exposes `check_commitment` to Rovo Studio and any external MCP client. `record-override` is deliberately **not** exposed — asserted by a test — because a remote caller should not be able to grant itself a bypass. One `rovo:mcp` module per app is the platform limit. |
+| **`rovo:mcp`** (`so-mcp`) | Exposes `check-commitment` and `propose-commitment` (drafts only — a human confirms) to Rovo Studio and any external MCP client, at `https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86` once a site admin enables it. `record-override` is deliberately **not** exposed — asserted by a test — because a remote caller should not be able to grant itself a bypass. One `rovo:mcp` module per app is the platform limit. |
 | **`action` × 3** | `check-commitment`, `propose-commitment`, `record-override` — reusable tools other agents can invoke. |
 | **`graph:connector`** (`so-graph-mirror`) | Pushes confirmed **site-wide** decisions into the Teamwork Graph as `atlassian:document` objects, readable by the whole workspace — the connector cannot express a project-scoped permission, so scoped decisions stay in the app behind its permission filter. The example team includes one site-wide requirement announced ahead (in force from July 2027), so Rovo Search finds it on a fresh install without it binding any check today. Manifest: `replicatesPermissions: false`, `syncFidelity: upsert`. The **write** path was chosen because it is GA; the TWG read API was still in Preview as of 11 Nov 2026. |
 | **`scheduledTrigger`** (`so-mirror-sync`) | Daily reconcile of the mirror against the store. |
@@ -101,7 +101,7 @@ context ─▶ scope index (kvs.get) ─▶ re-read candidates ─▶ permission
 
 Five callers — the issue panel, the MCP tool, a Rovo agent, the workflow validator and a CI gate —
 go through **one** resolver, so the refusal a developer sees in Jira is the refusal a build gets
-from `check_commitment`. Trust zones, the full sequence and the corrupt-chain decision table are in
+from `check-commitment`. Trust zones, the full sequence and the corrupt-chain decision table are in
 [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
 
 **The model decides nothing.** `core/matcher.ts` and `core/verdict.ts` import nothing from
@@ -193,7 +193,7 @@ see every use case run. **Without a site,** in the web build:
 | --- | --- |
 | <img src="docs/screenshots/issue-panel.png" width="400" alt="The issue panel on SHIP-4: the Jira issue with its three-comment thread on the left; on the right, 3 binding, 2 replaced, 0 drafts, three decision rows with green status rails, and a Check this work button."> | <img src="docs/screenshots/recorded-evidence.png" width="400" alt="Recorded evidence: 8/8 end-to-end use cases, 0 false allows, 15/15 expectations met, 8/8 corrupt states held, 2/2 fail closed, 100/100 receipt determinism, read from the committed artifacts."> |
 | **Issue panel** — what binds this work, checked as you | **Recorded evidence** — every figure read from a committed run |
-| <img src="docs/screenshots/mcp-check.png" width="400" alt="The MCP check_commitment page: a request with context SHIP-4 and an intent the decision never reads, and the JSON response with verdict block, the citation and the trace."> | <img src="docs/screenshots/how-it-works.png" width="400" alt="How it works: four trust zones — callers, resolver seam, the pure deterministic core highlighted in green, and the model kept advisory only."> |
+| <img src="docs/screenshots/mcp-check.png" width="400" alt="The MCP check-commitment page: a request with context SHIP-4 and an intent the decision never reads, and the JSON response with verdict block, the citation and the trace."> | <img src="docs/screenshots/how-it-works.png" width="400" alt="How it works: four trust zones — callers, resolver seam, the pure deterministic core highlighted in green, and the model kept advisory only."> |
 | **MCP** — the response an agent or CI gate gets | **How it works** — the model sits outside the decision |
 
 These are screenshots of the web build in `web/`, which runs the shipped matcher on the example team.
@@ -202,10 +202,10 @@ native styling.
 
 ## Gate a merge or an agent
 
-`check_commitment` answers one question: *does the team already constrain this?*
+`check-commitment` answers one question: *does the team already constrain this?*
 
 ```jsonc
-// tool: check_commitment (MCP)
+// tool: check-commitment (MCP)
 {
   "target": "repo:payments-api",          // issue key or selector; defaults to the issue being viewed
   "intent": "add an event bus publisher"  // free text, deliberately never read by the decision

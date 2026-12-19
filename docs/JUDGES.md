@@ -42,7 +42,7 @@ Open **SHIP-4**. The panel is behind the **app actions** icon just under the iss
 **Standing Orders**. It lists the three decisions that bind SHIP-4.
 
 Click **Check this work** → *Blocked by a standing decision*: **CMT-0007**, who decided it, its
-effective date and its evidence (SHIP-18). **Show resolution trace** shows every deterministic step;
+effective date and its evidence (SHIP-18). **Show how it decided** lists every step in plain words;
 **Override with a reason** refuses to proceed without a reason and writes the override to the audit log.
 
 ## 5. Watch Jira refuse the work (2 minutes, one-time setup)
@@ -70,6 +70,21 @@ On our brand-new test site Rovo had not appeared 15 minutes after the site was c
 depends on your site having Rovo. Everything in steps 1–5 works without it. The agent's three actions
 are recorded on our demo site in [`docs/ACHIEVEMENTS.md`](ACHIEVEMENTS.md).
 
+## 7. Call it from your own AI tool (MCP, optional)
+
+The app is also an MCP server, at its own address:
+
+```
+https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86
+```
+
+Atlassian keeps this off until a site admin switches it on: **admin.atlassian.com** → your site →
+**Apps → Sites → your site → Connected apps** → **Standing Orders** → app details → enable its tools.
+Then add the address as a custom connector in an MCP client (Claude, Cursor, VS Code), sign in, and
+pick your site. Two tools appear: `check-commitment` (ask it about SHIP-4 → **block**, citing
+CMT-0007) and `propose-commitment` (drafts only). `record-override` is deliberately not offered: an
+outside agent can ask and propose, never overturn a decision.
+
 ## What you just tested
 
 The same deterministic core answered every surface — the panel, the use cases, the gate and, with
@@ -85,4 +100,5 @@ Every feature, with its proof from the live site, is in [`docs/ACHIEVEMENTS.md`]
 | No panel on SHIP-4 | Use the **app actions** icon under the title → **Standing Orders** |
 | SHIP-4 moves to In Progress | The validator is not on the Start Progress transition yet — step 5 |
 | No **Ask Rovo** button | Rovo is not on your site yet; steps 1–5 do not need it |
+| MCP client sees no tools | The admin switch in step 7 is off for your site |
 | Anything else | [Open an issue](https://github.com/0xv3nm09/standing-orders/issues) |
