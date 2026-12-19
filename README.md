@@ -143,9 +143,9 @@ click to run every use case. About 10 minutes, tested on a brand-new site. → [
 **Without a site:**
 
 ```bash
-npm ci && make check   # typecheck · 235 tests · manifest · links · counts · contrast
-make dev               # the web build, running the shipped matcher → http://localhost:4321
-make guarantee         # reproduce the numbers: 15 cases, 0 false allows, 100/100 identical
+npm ci && make check   # 235 tests, links, counts
+make dev               # web build: localhost:4321
+make guarantee         # reproduce: 0 false allows
 ```
 
 → [RUN GUIDE](docs/RUN-GUIDE.md) (your own deploy, troubleshooting)
