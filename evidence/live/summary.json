@@ -94,7 +94,7 @@
     "ledgerInBundle": true,
     "total": 32,
     "provenLive": 29,
-    "screenshots": 20,
+    "screenshots": 21,
     "groups": [
       {
         "title": "See what binds the work",
@@ -399,10 +399,15 @@
           "how": [
             "none"
           ],
-          "whyNot": "needs an external MCP client connected to the site, which this run did not use",
+          "whyNot": "switched on for the demo site on Dec 19; no outside MCP client has called it yet",
           "proof": null,
           "note": null,
-          "screens": []
+          "screens": [
+            {
+              "file": "evidence/live/screens/mcp-tools-enabled.jpg",
+              "caption": "Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on."
+            }
+          ]
         }
       },
       {

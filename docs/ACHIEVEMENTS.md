@@ -6,8 +6,8 @@ Every feature of Standing Orders, in plain words, with its proof from a real Jir
 **https://one-atlas-vipr.atlassian.net**, exported 2026-12-17T20:43:12.242Z (UTC). Open a feature to see what it does, why it
 matters, its name in the code, how many times it ran on the site, and screenshots taken there.
 
-**29 of 32 features ran on the live site**, with 20 screenshots.
-Not shown yet: The same checks for outside AI tools (MCP) (needs an external MCP client connected to the site, which this run did not use); Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
+**29 of 32 features ran on the live site**, with 21 screenshots.
+Not shown yet: The same checks for outside AI tools (MCP) (switched on for the demo site on Dec 19; no outside MCP client has called it yet); Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
 
 Call counts are the app's own call ledger, in [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) — recompute one with
 `jq '.calls' evidence/live/bundle-2026-12-17T20-43-12-242Z.json`. The words come from [features.yaml](features.yaml); the numbers never do.
@@ -127,8 +127,10 @@ Rovo agents get the same answer a person gets, and they can propose but never de
 - **What it is:** Lets AI tools outside Jira ask the same question through a standard plug.
 - **Why it matters:** One answer for every agent, inside Atlassian or not.
 - **In the code:** `so-mcp` (rovo:mcp)
-- **How it ran here:** not run — needs an external MCP client connected to the site, which this run did not use
+- **How it ran here:** not run — switched on for the demo site on Dec 19; no outside MCP client has called it yet
 - **Proof:** none on file yet
+
+<a href="../evidence/live/screens/mcp-tools-enabled.jpg"><img src="../evidence/live/screens/mcp-tools-enabled.jpg" width="360" alt="Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on."></a><br><sub>Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on.</sub>
 
 </details>
 

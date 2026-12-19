@@ -34,6 +34,7 @@ captions:
   check-how-it-decided.jpg: How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited.
   panel-verdict-ship4.jpg: Check this work on SHIP-4 in the panel — blocked by CMT-0007, who decided it and when, its evidence, and the override.
   panel-how-it-decided.jpg: The same nine steps inside the Jira panel on SHIP-4.
+  mcp-tools-enabled.jpg: Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on.
   issue-ship18-decision-record.jpg: SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work.
   issue-ship4-description.jpg: SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel.
   rovo-search-mirror.jpg: Rovo Search on the site finds CMT-0013 as a document from the mirror.
@@ -94,7 +95,8 @@ groups:
         everyday: Lets AI tools outside Jira ask the same question through a standard plug.
         judges: One answer for every agent, inside Atlassian or not.
         how: [none]
-        why_not: needs an external MCP client connected to the site, which this run did not use
+        why_not: switched on for the demo site on Dec 19; no outside MCP client has called it yet
+        screens: [mcp-tools-enabled.jpg]
       - key: proposeFromThread
         name: Propose from this thread
         everyday: The panel's button that turns a ticket's discussion into a draft decision.
