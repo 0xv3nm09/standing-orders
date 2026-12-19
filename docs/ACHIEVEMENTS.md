@@ -6,7 +6,7 @@ Every feature of Standing Orders, in plain words, with its proof from a real Jir
 **https://one-atlas-vipr.atlassian.net**, exported 2026-12-17T20:43:12.242Z (UTC). Open a feature to see what it does, why it
 matters, its name in the code, how many times it ran on the site, and screenshots taken there.
 
-**29 of 32 features ran on the live site**, with 14 screenshots.
+**29 of 32 features ran on the live site**, with 16 screenshots.
 Not shown yet: The same checks for outside AI tools (MCP) (needs an external MCP client connected to the site, which this run did not use); Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
 
 Call counts are the app's own call ledger, in [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) — recompute one with
@@ -422,6 +422,10 @@ An example project with issues, a discussion and seven decisions, for trying it 
 - **In the code:** `seedStep` (resolver) · ledger name `resolver:seedStep`
 - **How it ran here:** the console's own request, sent from the signed-in Jira page
 - **Proof:** 1 call in the ledger — `jq '.calls["resolver:seedStep"]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` · 4 × example-team seed in the audit log
+
+<a href="../evidence/live/screens/issue-ship4-description.jpg"><img src="../evidence/live/screens/issue-ship4-description.jpg" width="360" alt="SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel."></a><br><sub>SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel.</sub>
+
+<a href="../evidence/live/screens/issue-ship18-decision-record.jpg"><img src="../evidence/live/screens/issue-ship18-decision-record.jpg" width="360" alt="SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work."></a><br><sub>SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work.</sub>
 
 </details>
 

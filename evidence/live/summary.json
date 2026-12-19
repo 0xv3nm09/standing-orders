@@ -94,7 +94,7 @@
     "ledgerInBundle": true,
     "total": 32,
     "provenLive": 29,
-    "screenshots": 14,
+    "screenshots": 16,
     "groups": [
       {
         "title": "See what binds the work",
@@ -1137,7 +1137,16 @@
           "whyNot": null,
           "proof": null,
           "note": null,
-          "screens": []
+          "screens": [
+            {
+              "file": "evidence/live/screens/issue-ship4-description.jpg",
+              "caption": "SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel."
+            },
+            {
+              "file": "evidence/live/screens/issue-ship18-decision-record.jpg",
+              "caption": "SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work."
+            }
+          ]
         }
       },
       {

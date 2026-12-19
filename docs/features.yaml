@@ -30,6 +30,8 @@ captions:
   reset-result.jpg: Reset example decisions — what was removed and rewritten; the SHIP project is unchanged.
   settings-mirror-indexed.jpg: Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed.
   use-cases.jpg: The use cases run on the site — each verdict next to what was expected.
+  issue-ship18-decision-record.jpg: SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work.
+  issue-ship4-description.jpg: SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel.
   rovo-search-mirror.jpg: Rovo Search on the site finds CMT-0013 as a document from the mirror.
   deploy-broken-runtime.jpg: Version 4.8.0 for a few minutes — the console failing because the runtime files were an HTML page (defect D18).
 
@@ -235,6 +237,7 @@ groups:
         everyday: Creates a sample project so you can try the app without touching real work.
         judges: Each step is idempotent; running it again reuses what exists.
         how: [call]
+        screens: [issue-ship4-description.jpg, issue-ship18-decision-record.jpg]
       - key: resetExampleDecisions
         name: Reset example decisions
         everyday: Puts the sample rules back as they started, keeping the sample project.
