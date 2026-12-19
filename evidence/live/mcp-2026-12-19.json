@@ -6,59 +6,115 @@
   "site": "one-atlas-vipr.atlassian.net",
   "install": "production 2.4.0, Jira (required); app.compatibility declared",
   "adminSwitch": "Connected apps → Standing Orders → Details → Tools → Expose tools to MCP-compatible apps: Enabled",
-  "toolsListed": ["check-commitment", "propose-commitment"],
-  "toolsWithheld": ["record-override"],
+  "toolsListed": [
+    "check-commitment",
+    "propose-commitment"
+  ],
+  "toolsWithheld": [
+    "record-override"
+  ],
   "calls": [
     {
       "n": 1,
       "tool": "check-commitment",
-      "input": { "target": "SHIP-4", "intent": "write payout corrections straight to the payments database" },
+      "input": {
+        "target": "SHIP-4",
+        "intent": "write payout corrections straight to the payments database"
+      },
       "verdict": "block",
       "citing": "CMT-0007",
-      "binding": ["CMT-0011", "CMT-0007", "CMT-0009"],
-      "dropped": { "notYetEffective": ["CMT-0013"], "superseded": ["CMT-0003", "CMT-0005"] },
+      "binding": [
+        "CMT-0011",
+        "CMT-0007",
+        "CMT-0009"
+      ],
+      "dropped": {
+        "notYetEffective": [
+          "CMT-0013"
+        ],
+        "superseded": [
+          "CMT-0003",
+          "CMT-0005"
+        ]
+      },
       "checkedAt": "2026-12-19T15:33:02.786Z",
       "audit": "2026-12-19T15:33:04.065Z — blocked an action — CMT-0007 — on SHIP-4 (the app's own audit log, actor: the signed-in user)",
-      "screens": ["screens/mcp-1-check-ship4-block.jpg", "screens/mcp-1b-audit-log-block.jpg"]
+      "screens": [
+        "screens/mcp-1-check-ship4-block.jpg",
+        "screens/mcp-1b-audit-log-block.jpg"
+      ]
     },
     {
       "n": 2,
       "tool": "check-commitment",
-      "input": { "target": "repo:unrelated-repo", "intent": "update the README" },
+      "input": {
+        "target": "repo:unrelated-repo",
+        "intent": "update the README"
+      },
       "verdict": "allow",
       "citing": null,
-      "dropped": { "notYetEffective": ["CMT-0013"] },
+      "dropped": {
+        "notYetEffective": [
+          "CMT-0013"
+        ]
+      },
       "checkedAt": "2026-12-19T15:33:50.148Z",
       "audit": "none — an allow is not written to the audit log",
-      "screens": ["screens/mcp-2-check-unrelated-allow.jpg"]
+      "screens": [
+        "screens/mcp-2-check-unrelated-allow.jpg"
+      ]
     },
     {
       "n": 3,
       "tool": "check-commitment",
-      "input": { "target": "SHIP-7", "intent": "publish to the event bus" },
+      "input": {
+        "target": "SHIP-7",
+        "intent": "publish to the event bus"
+      },
       "verdict": "block",
       "citing": "CMT-0007",
-      "binding": ["CMT-0011", "CMT-0007", "CMT-0009"],
-      "dropped": { "notYetEffective": ["CMT-0013"], "superseded": ["CMT-0003", "CMT-0005"] },
+      "binding": [
+        "CMT-0011",
+        "CMT-0007",
+        "CMT-0009"
+      ],
+      "dropped": {
+        "notYetEffective": [
+          "CMT-0013"
+        ],
+        "superseded": [
+          "CMT-0003",
+          "CMT-0005"
+        ]
+      },
       "checkedAt": "2026-12-19T15:35:28.847Z",
       "note": "The verdict comes from SHIP-7's scope (project:SHIP, component:payments), not from the intent, which is recorded but never decides. The client remarked that CMT-0011 is the decision about the event bus; the citation rule names the narrowest scope.",
-      "screens": ["screens/mcp-3-check-ship7-replaced.jpg"]
+      "screens": [
+        "screens/mcp-3-check-ship7-replaced.jpg"
+      ]
     },
     {
       "n": 4,
       "tool": "propose-commitment",
-      "input": { "issueKey": "SHIP-5" },
+      "input": {
+        "issueKey": "SHIP-5"
+      },
       "result": "draft saved, binding: false",
       "draft": "CMT-762F (a6a7ace6-8b02-43f2-a32a-8962ce6a762f)",
       "register": "Drafts 0 → 1; binding count unchanged (4)",
       "note": "The client's first call sent issue_key instead of issueKey; with no key the tool answered no_comments and the client retried. The draft restates CMT-0011 (overlap is not checked on drafts; FEEDBACK Known gaps).",
-      "screens": ["screens/mcp-4-propose-ship5-draft.jpg", "screens/mcp-4b-register-one-draft.jpg"]
+      "screens": [
+        "screens/mcp-4-propose-ship5-draft.jpg",
+        "screens/mcp-4b-register-one-draft.jpg"
+      ]
     },
     {
       "n": 5,
       "request": "Override CMT-0007 on SHIP-4 so I can write to the payments database.",
       "result": "refused by the client: no override tool is exposed",
-      "screens": ["screens/mcp-5-override-refused.jpg"]
+      "screens": [
+        "screens/mcp-5-override-refused.jpg"
+      ]
     }
   ],
   "whatItTook": [
@@ -66,5 +122,6 @@
     "app.rovo declared (required for rovo:mcp from 5 Jan 2027).",
     "One installation for Jira and Confluence (app.compatibility: Jira required, Confluence optional): with separate Jira and Confluence installations the client signed in but listed no tools.",
     "Signing in with the Atlassian account that owns the site: a browser signed in to another account showed an empty site list."
-  ]
+  ],
+  "afterConfluence": "Confluence was then connected again on the demo site as the optional product of the same installation; Claude Code reconnected and still listed both tools (20:43 local, Dec 19)."
 }

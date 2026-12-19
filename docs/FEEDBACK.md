@@ -157,7 +157,7 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
   external client (Claude Code) signed in but listed no tools (*Capabilities: none*) while the switch
   was on; with Confluence uninstalled the same client listed both tools at once, and reinstalling
   Confluence broke it again. Declaring Jira required and Confluence optional gives one installation
-  and one store. Along the way: the sign-in lists no site when the browser is signed in to another
+  and one store — and with Confluence connected that way, the client still listed both tools. Along the way: the sign-in lists no site when the browser is signed in to another
   Atlassian account (a private window fixed it), and `asUser()` tools are reported elsewhere to loop on
   *User consent required*. Because an external call could land where no decisions are stored, the
   agent/MCP path refuses when the installation it runs in holds no register — never a silent allow.
