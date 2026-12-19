@@ -143,13 +143,14 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
   Node 26.10 is rejected. The script prefers Homebrew's `node@24` when it is installed, matching
   the app's own `nodejs24.x` runtime.
 - **`forge logs` has no follow mode**, so `make forge-logs` fetches the last 30 minutes and saves them.
-- **`forge lint` warns that `app.rovo` is required with `rovo:mcp` from 5 Jan 2027, while
-  `@forge/manifest` 13.11.0 — the version the same CLI ships — rejects `app.rovo` as an unknown
-  property.** Atlassian's warning comes from the server, which knows the field; only the CLI's
-  local schema is behind. So `app.rovo` is declared within the documented limits (tag ≤ 8, description
-  ≤ 100, keywords ≤ 50 characters), `npm run manifest:validate` checks those limits itself and runs
-  the official validator on everything else, and `make forge-deploy` passes `--no-verify` only when
-  `app.rovo` is the single lint error.
+- **`forge lint` warned that `app.rovo` is required with `rovo:mcp` from 5 Jan 2027, while the
+  published `@forge/manifest` package (13.11.0, and the 13.8.0 this repo's CI uses) rejects
+  `app.rovo` as an unknown property.** Forge CLI 16.2.0 itself accepts it: with the block added,
+  `forge lint` reported no issues and both environments deployed (production 2.3.0, development
+  4.13.0, Dec 19). So `app.rovo` is declared within the documented limits (tag ≤ 8, description
+  ≤ 100, keywords ≤ 50 characters); `npm run manifest:validate` checks those limits itself and runs
+  the official package's validator on everything else. `make forge-deploy` keeps a fallback that
+  passes `--no-verify` only if `app.rovo` is ever the single lint error; it was not needed.
 - **`rovo:mcp` external access (Preview) has three sharp edges for a Jira + Confluence app,** all
   reported by other developers: the admin switch can show *Enabled* while the endpoint still says the
   app is *not allowed to expose its tools* (fixed by turning it on while Confluence is disconnected);
@@ -188,10 +189,10 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
 2. **No demo video yet** — recorded on the real site once item 1 is done. §2.5 G2.
 3. **The Jira surfaces render in UI Kit; the screenshots show the web build.** The README says so
    under the gallery. Serving `web/` as Custom UI waits on item 1. §2.5 G9.
-4. **Deploys skip the CLI's local manifest check while it rejects `app.rovo`.** Atlassian requires
-   the field for `rovo:mcp` apps from 5 Jan 2027, but the CLI's bundled schema does not know it yet
-   (see Tooling friction). Our own validator checks the whole manifest first, so nothing goes
-   unchecked; the skip applies only when `app.rovo` is the single lint error.
+4. **CI validates `app.rovo` with our own check, not Atlassian's package.** The published
+   `@forge/manifest` schema still rejects the field the Forge CLI accepts (see Tooling friction), so
+   `npm run manifest:validate` checks `app.rovo` against the documented limits and runs the official
+   validator on the rest. It drops out once the package catches up.
 5. **Confirming a draft does not check for overlap.** On the live run the agent drafted a decision
    that restates CMT-0011, and confirming it raised no warning; the overlap check runs when a
    person writes a new decision, not when one confirms a draft. Both decisions then bind.

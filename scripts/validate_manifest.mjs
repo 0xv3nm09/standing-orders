@@ -1,9 +1,9 @@
 // Validates manifest.yml against the published Forge schema, plus app.rovo.
 //
 // Atlassian's manifest reference makes app.rovo required for apps with a
-// rovo:mcp or rovo:skill module (enforced from 5 Jan 2027), but the published
-// @forge/manifest schema (13.11.0, the version Forge CLI 16.2.0 ships) still
-// rejects it as an unknown property. So this script checks app.rovo against the
+// rovo:mcp or rovo:skill module (enforced from 5 Jan 2027). Forge CLI 16.2.0
+// accepts it, but the published @forge/manifest schema (13.11.0; 13.8.0 here)
+// still rejects it as an unknown property. So this script checks app.rovo against the
 // documented limits itself, then validates everything else with the official
 // validator on a copy that has only app.rovo removed. Nothing else is relaxed.
 import { readFileSync, writeFileSync, rmSync } from 'node:fs';

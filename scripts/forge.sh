@@ -63,8 +63,9 @@ case "${1:-deploy}" in
     # this deploy is that acknowledgement, so it is passed through explicitly.
     verify=()
     if print -r -- "$lintout" | grep -qE '[0-9]+ errors?' && ! print -r -- "$lintout" | grep -qE '\(0 errors'; then
-      # app.rovo is required by Atlassian's manifest reference for rovo:mcp apps,
-      # but the CLI's bundled schema (@forge/manifest 13.11.0) still rejects it.
+      # app.rovo is required by Atlassian's manifest reference for rovo:mcp apps.
+      # CLI 16.2.0 accepts it (Dec 19); this fallback is for a CLI whose schema
+      # still rejects it.
       # If that is the ONLY error, our own validator has already checked app.rovo
       # (npm run manifest:validate), so skip the CLI's local check for this one.
       errs=$(print -r -- "$lintout" | grep -E '^[[:space:]]*[0-9]+:[0-9]+[[:space:]]+error')
