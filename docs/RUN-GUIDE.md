@@ -62,7 +62,7 @@ no Rovo; a Forge demo site (`forge site provision`) has it, one per developer fo
 ```bash
 make forge-login               # Atlassian email + API token (id.atlassian.com → Security)
 npx -y -p @forge/cli@latest forge register    # first run only — writes the app id into manifest.yml
-make forge-deploy              # lint → deploy (development) → install on your demo site
+make forge-deploy              # lint → deploy (development); installs only when SITE= is given
 make forge-deploy SITE=<your-site>.atlassian.net   # or on a named site
 ```
 
@@ -90,10 +90,11 @@ Then, in the site:
 
 `forge tunnel` gives live reload against the installed development app.
 
-> **Status (Dec 17):** registered, deployed to development and installed on a demo site. The
-> first install found two defects no local check could (FEEDBACK D4, D5), both fixed. The full run
-> through every surface is not yet written up, and there is no production deploy or distribution
-> link yet — [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1.
+> **Status (Dec 19):** production 2.4.0 is installed on the demo site and, through the
+> installation link, on a brand-new test site — Jira, with Confluence as the optional product. Going
+> live found 18 defects no local check could, each fixed ([LIVE](LIVE.md#defects-found-by-going-live)).
+> Every surface's run is in [ACHIEVEMENTS](ACHIEVEMENTS.md); the MCP run from Claude Code is in
+> [MCP](MCP.md).
 
 ## Costs
 
