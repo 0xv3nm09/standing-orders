@@ -6,7 +6,7 @@ Every feature of Standing Orders, in plain words, with its proof from a real Jir
 **https://one-atlas-vipr.atlassian.net**, exported 2026-12-17T20:43:12.242Z (UTC). Open a feature to see what it does, why it
 matters, its name in the code, how many times it ran on the site, and screenshots taken there.
 
-**30 of 32 features ran on the live site**, with 30 screenshots.
+**30 of 32 features ran on the live site**, with 31 screenshots.
 Not shown yet: Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
 
 Call counts are the app's own call ledger, in [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) — recompute one with
@@ -283,9 +283,11 @@ A Jira workflow transition is refused while a narrow decision still binds the is
 - **How it ran here:** Jira's own workflow API; clicked in Jira
 - **Proof:** 3 calls in the ledger — `jq '.calls["workflow:validator"]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` · 2 × transition refused, on the record in the audit log · [gate-2026-12-17T20-34-57Z.json](../evidence/live/gate-2026-12-17T20-34-57Z.json)
 
-<a href="../evidence/live/screens/gate-refused-ship4.jpg"><img src="../evidence/live/screens/gate-refused-ship4.jpg" width="360" alt="Jira refuses Start Progress on SHIP-4 and names the decision that blocks it."></a><br><sub>Jira refuses Start Progress on SHIP-4 and names the decision that blocks it.</sub>
+<a href="../evidence/live/screens/gate-refused-ship4-production.jpg"><img src="../evidence/live/screens/gate-refused-ship4-production.jpg" width="360" alt="Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do."></a><br><sub>Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do.</sub>
 
 <a href="../evidence/live/screens/gate-validator-production.jpg"><img src="../evidence/live/screens/gate-validator-production.jpg" width="360" alt="The Standing Orders validator on SHIP's Start Progress transition, re-added for the production install (Dec 19)."></a><br><sub>The Standing Orders validator on SHIP's Start Progress transition, re-added for the production install (Dec 19).</sub>
+
+<a href="../evidence/live/screens/gate-refused-ship4.jpg"><img src="../evidence/live/screens/gate-refused-ship4.jpg" width="360" alt="Dec 17, development install — Jira refuses Start Progress on SHIP-4, citing the override that was binding at the time (CMT-00F3)."></a><br><sub>Dec 17, development install — Jira refuses Start Progress on SHIP-4, citing the override that was binding at the time (CMT-00F3).</sub>
 
 </details>
 

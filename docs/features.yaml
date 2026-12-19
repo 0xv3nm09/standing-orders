@@ -19,7 +19,8 @@
 captions:
   panel-ship4.jpg: The Standing Orders panel on SHIP-4 — the decisions that bind it, with owner, date, scope and evidence.
   panel-check-ship4.jpg: Check this work on SHIP-4 — the verdict names the standing decision, who made it and when.
-  gate-refused-ship4.jpg: Jira refuses Start Progress on SHIP-4 and names the decision that blocks it.
+  gate-refused-ship4.jpg: Dec 17, development install — Jira refuses Start Progress on SHIP-4, citing the override that was binding at the time (CMT-00F3).
+  gate-refused-ship4-production.jpg: Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do.
   agent-check.jpg: The Decision Recorder in Rovo chat checks SHIP-4 and answers Block, with the citing decision.
   agent-draft.jpg: The agent drafts a decision from the SHIP-5 discussion; the draft binds nothing until a person confirms.
   agent-override-confirm.jpg: Rovo asks the person to confirm before the agent records an override.
@@ -172,7 +173,7 @@ groups:
         everyday: Jira itself refuses to start a task that breaks a team rule, and says which rule.
         judges: Enforcement in Jira's own workflow, scoped so project-wide decisions inform but do not block.
         how: [rest, ui]
-        screens: [gate-refused-ship4.jpg, gate-validator-production.jpg]
+        screens: [gate-refused-ship4-production.jpg, gate-validator-production.jpg, gate-refused-ship4.jpg]
         proof: evidence/live/gate-2026-12-17T20-34-57Z.json
       - key: setAdvisory
         name: Advisory mode switch

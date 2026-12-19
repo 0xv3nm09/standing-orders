@@ -20,6 +20,8 @@
   ],
   "how": "POST /rest/api/3/issue/{key}/transitions from the signed-in Jira page",
   "screens": [
+    "screens/gate-refused-ship4-production.jpg",
     "screens/gate-validator-production.jpg"
-  ]
+  ],
+  "uiCheck": "Re-checked in the Jira UI on Dec 19 at 16:33 UTC: Start Progress on SHIP-4 → 'Transition failed — Blocked by standing decision CMT-0007 (effective 2026-06-21)'; SHIP-4 stayed in To Do."
 }
