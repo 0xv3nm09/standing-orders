@@ -6,6 +6,16 @@ app:
   id: ari:cloud:ecosystem::app/7a522f7c-1cb6-4631-ad4c-769e1d322a86
   runtime:
     name: nodejs24.x
+  # One installation for both products: Jira required, Confluence optional.
+  # Without this, Jira and Confluence get separate installations (separate
+  # storage, separate MCP switches), and Atlassian's MCP endpoint refused to
+  # list the tools once Confluence was installed (Dec 19). Forge only accepts
+  # this when the app has no Confluence installations.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   rovo:
     tag: stdord
     description: Check work against your team's standing decisions, with a citation and a receipt.

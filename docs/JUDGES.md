@@ -103,6 +103,7 @@ Every feature, with its proof from the live site, is in [`docs/ACHIEVEMENTS.md`]
 | SHIP-4 moves to In Progress | The validator is not on the Start Progress transition yet — step 5 |
 | No **Ask Rovo** button | Rovo is not on your site yet; steps 1–5 do not need it |
 | MCP client sees no tools, or no site to pick at sign-in | The admin switch in step 7 is off for your site |
-| MCP: *not allowed to expose its tools* with the switch on | A Preview issue for apps on Jira **and** Confluence: disconnect Confluence for Standing Orders, turn the switch on, then reconnect Confluence |
+| MCP client signs in but loads no tools (*Capabilities: none*) | Turn the switch in step 7 off and on again, then reconnect the client |
+| MCP sign-in lists no site although the switch is on | Your browser is signed in to another Atlassian account: open the sign-in link in a private window |
 | MCP: *No decision register was found* | The call ran where your Jira data isn't visible; check from the Jira panel instead |
 | Anything else | [Open an issue](https://github.com/0xv3nm09/standing-orders/issues) |

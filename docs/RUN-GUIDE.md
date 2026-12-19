@@ -67,9 +67,11 @@ make forge-deploy SITE=<your-site>.atlassian.net   # or on a named site
 ```
 
 `make forge-deploy` runs the Atlassian CLI through `npx` under Node 24, so it works alongside
-Foundry's `forge` binary, and saves each run to `.forge-logs/`. The app needs Jira **and**
-Confluence (it reads page summaries): after the Jira install, run
+Foundry's `forge` binary, and saves each run to `.forge-logs/`. Jira is the required product and
+Confluence optional (`app.compatibility`), so both share one installation and one store. To let
+`space:` decisions check Confluence permissions, connect Confluence after the Jira install:
 `npx -y -p @forge/cli@latest forge install -p Confluence -s <your-site>.atlassian.net -e development`.
+`make forge-deploy` only installs development when you name a site (`SITE=…`).
 
 Then, in the site:
 

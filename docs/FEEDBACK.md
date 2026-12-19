@@ -151,12 +151,16 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
   ≤ 100, keywords ≤ 50 characters); `npm run manifest:validate` checks those limits itself and runs
   the official package's validator on everything else. `make forge-deploy` keeps a fallback that
   passes `--no-verify` only if `app.rovo` is ever the single lint error; it was not needed.
-- **`rovo:mcp` external access (Preview) has three sharp edges for a Jira + Confluence app,** all
-  reported by other developers: the admin switch can show *Enabled* while the endpoint still says the
-  app is *not allowed to expose its tools* (fixed by turning it on while Confluence is disconnected);
-  tools can run in the **Confluence** installation, whose storage is empty; and `asUser()` tools can
-  loop on *User consent required*. The second one would turn a scoped check into a silent allow, so
-  the agent/MCP path now refuses when the installation it runs in holds no register.
+- **`rovo:mcp` external access (Preview) failed for a Jira + Confluence app until the app declared
+  `app.compatibility`.** Without it, Forge installs the app twice per site — a Jira installation and a
+  Confluence installation, each with its own storage and its own *Expose tools* switch. On Dec 19 an
+  external client (Claude Code) signed in but listed no tools (*Capabilities: none*) while the switch
+  was on; with Confluence uninstalled the same client listed both tools at once, and reinstalling
+  Confluence broke it again. Declaring Jira required and Confluence optional gives one installation
+  and one store. Along the way: the sign-in lists no site when the browser is signed in to another
+  Atlassian account (a private window fixed it), and `asUser()` tools are reported elsewhere to loop on
+  *User consent required*. Because an external call could land where no decisions are stored, the
+  agent/MCP path refuses when the installation it runs in holds no register — never a silent allow.
 - **`@forge/manifest` validation without a login** is genuinely useful and underadvertised. It is
   wired to `npm run manifest:validate` and runs in CI on every push, which caught two module
   mistakes before any deploy.

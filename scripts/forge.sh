@@ -105,6 +105,14 @@ case "${1:-deploy}" in
       step "done — log saved to $log"
       exit 0
     fi
+    # With no development install and no SITE named, stop here: the demo site
+    # runs the production install (Dec 19), and a development install beside it
+    # would split the app's data again. Name a site to install development.
+    if [[ -z "$SITE" ]]; then
+      step "deployed — no development install exists; run with SITE=<site>.atlassian.net to install it somewhere"
+      step "done — log saved to $log"
+      exit 0
+    fi
     step "install on Jira"
     if [[ -n "$SITE" ]]; then
       afc install --site "$SITE" --product jira -e development 2>&1 | tee -a "$log"
