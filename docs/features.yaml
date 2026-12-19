@@ -30,6 +30,10 @@ captions:
   reset-result.jpg: Reset example decisions — what was removed and rewritten; the SHIP project is unchanged.
   settings-mirror-indexed.jpg: Settings — advisory switch, mirror sync with records pushed, and the graph answering Indexed.
   use-cases.jpg: The use cases run on the site — each verdict next to what was expected.
+  use-cases-explained.jpg: Run all on the site — every case as expected, what each one checked, a one-line summary of how it decided, and where to look next.
+  check-how-it-decided.jpg: How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited.
+  panel-verdict-ship4.jpg: Check this work on SHIP-4 in the panel — blocked by CMT-0007, who decided it and when, its evidence, and the override.
+  panel-how-it-decided.jpg: The same nine steps inside the Jira panel on SHIP-4.
   issue-ship18-decision-record.jpg: SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work.
   issue-ship4-description.jpg: SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel.
   rovo-search-mirror.jpg: Rovo Search on the site finds CMT-0013 as a document from the mirror.
@@ -56,7 +60,7 @@ groups:
         everyday: One button that says whether the work is allowed, and which rule says no.
         judges: The verdict names a person, a date and the evidence, and replays to the same receipt.
         how: [ui, call]
-        screens: [panel-check-ship4.jpg]
+        screens: [panel-check-ship4.jpg, panel-verdict-ship4.jpg, panel-how-it-decided.jpg]
 
   - title: Agents ask before they act
     lead: Rovo agents get the same answer a person gets, and they can propose but never decide.
@@ -221,13 +225,13 @@ groups:
         everyday: The example situations the app is tested against on the site.
         judges: The same scenarios as the offline benchmark.
         how: [ui]
-        screens: [use-cases.jpg]
+        screens: [use-cases.jpg, use-cases-explained.jpg, check-how-it-decided.jpg]
       - key: runScenario
         name: Run the use cases
         everyday: Runs each example on the real site and shows whether the answer was right.
         judges: Each verdict is compared with what was expected, and the receipt is kept.
         how: [ui, call]
-        screens: [use-cases.jpg]
+        screens: [use-cases.jpg, use-cases-explained.jpg, check-how-it-decided.jpg]
 
   - title: A demo team, one click away
     lead: An example project with issues, a discussion and seven decisions, for trying it safely.

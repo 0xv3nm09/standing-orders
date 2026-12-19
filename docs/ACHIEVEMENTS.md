@@ -6,7 +6,7 @@ Every feature of Standing Orders, in plain words, with its proof from a real Jir
 **https://one-atlas-vipr.atlassian.net**, exported 2026-12-17T20:43:12.242Z (UTC). Open a feature to see what it does, why it
 matters, its name in the code, how many times it ran on the site, and screenshots taken there.
 
-**29 of 32 features ran on the live site**, with 16 screenshots.
+**29 of 32 features ran on the live site**, with 20 screenshots.
 Not shown yet: The same checks for outside AI tools (MCP) (needs an external MCP client connected to the site, which this run did not use); Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
 
 Call counts are the app's own call ledger, in [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) — recompute one with
@@ -54,6 +54,10 @@ Open any Jira issue and the decisions that apply to it are right there, newest f
 - **Proof:** 3 calls in the ledger — `jq '.calls["resolver:runCheck"]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` · 8 × block from the issue panel in the audit log
 
 <a href="../evidence/live/screens/panel-check-ship4.jpg"><img src="../evidence/live/screens/panel-check-ship4.jpg" width="360" alt="Check this work on SHIP-4 — the verdict names the standing decision, who made it and when."></a><br><sub>Check this work on SHIP-4 — the verdict names the standing decision, who made it and when.</sub>
+
+<a href="../evidence/live/screens/panel-verdict-ship4.jpg"><img src="../evidence/live/screens/panel-verdict-ship4.jpg" width="360" alt="Check this work on SHIP-4 in the panel — blocked by CMT-0007, who decided it and when, its evidence, and the override."></a><br><sub>Check this work on SHIP-4 in the panel — blocked by CMT-0007, who decided it and when, its evidence, and the override.</sub>
+
+<a href="../evidence/live/screens/panel-how-it-decided.jpg"><img src="../evidence/live/screens/panel-how-it-decided.jpg" width="360" alt="The same nine steps inside the Jira panel on SHIP-4."></a><br><sub>The same nine steps inside the Jira panel on SHIP-4.</sub>
 
 </details>
 
@@ -395,6 +399,10 @@ Every action is logged, and the whole state can be exported and replayed.
 
 <a href="../evidence/live/screens/use-cases.jpg"><img src="../evidence/live/screens/use-cases.jpg" width="360" alt="The use cases run on the site — each verdict next to what was expected."></a><br><sub>The use cases run on the site — each verdict next to what was expected.</sub>
 
+<a href="../evidence/live/screens/use-cases-explained.jpg"><img src="../evidence/live/screens/use-cases-explained.jpg" width="360" alt="Run all on the site — every case as expected, what each one checked, a one-line summary of how it decided, and where to look next."></a><br><sub>Run all on the site — every case as expected, what each one checked, a one-line summary of how it decided, and where to look next.</sub>
+
+<a href="../evidence/live/screens/check-how-it-decided.jpg"><img src="../evidence/live/screens/check-how-it-decided.jpg" width="360" alt="How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited."></a><br><sub>How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited.</sub>
+
 </details>
 
 <details>
@@ -407,6 +415,10 @@ Every action is logged, and the whole state can be exported and replayed.
 - **Proof:** 8 calls in the ledger — `jq '.calls["resolver:runScenario"]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` · 12 × block from the console use cases in the audit log
 
 <a href="../evidence/live/screens/use-cases.jpg"><img src="../evidence/live/screens/use-cases.jpg" width="360" alt="The use cases run on the site — each verdict next to what was expected."></a><br><sub>The use cases run on the site — each verdict next to what was expected.</sub>
+
+<a href="../evidence/live/screens/use-cases-explained.jpg"><img src="../evidence/live/screens/use-cases-explained.jpg" width="360" alt="Run all on the site — every case as expected, what each one checked, a one-line summary of how it decided, and where to look next."></a><br><sub>Run all on the site — every case as expected, what each one checked, a one-line summary of how it decided, and where to look next.</sub>
+
+<a href="../evidence/live/screens/check-how-it-decided.jpg"><img src="../evidence/live/screens/check-how-it-decided.jpg" width="360" alt="How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited."></a><br><sub>How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited.</sub>
 
 </details>
 
