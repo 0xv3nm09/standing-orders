@@ -20,3 +20,6 @@ web/*.tsbuildinfo
 # Forge runtime files fetched with curl when Node cannot reach the CDN (scripts/forge.sh)
 .forge-runtime/
 .manifest-check.yml
+
+# temporary pages from scripts/render_posters.mjs
+docs/posters/.*.html

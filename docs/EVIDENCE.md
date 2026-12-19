@@ -30,7 +30,8 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | Live receipts identical to the recorded benchmark case — verdict, citation, binding set, every trace step | [`LIVE.md`](LIVE.md) §Receipts against the recorded benchmark |
 | Every feature listed from the code, each with its proof on file from the site | [`LIVE.md`](LIVE.md) §Every feature, and its proof — read from `manifest.yml` and the resolver file |
 | Going live found 18 defects every local check had passed; all fixed and guarded | [`evidence/live/defects.json`](../evidence/live/defects.json); [`FEEDBACK.md`](FEEDBACK.md) D4–D18 |
-| ⚠️ Development only: production deployed Dec 17, install link not yet enabled | [`REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G1 |
+| Installed from the public link onto a brand-new site and run from zero; the demo site runs the same production install | [`../evidence/live/fresh-install/`](../evidence/live/fresh-install/); [`JUDGES.md`](JUDGES.md) |
+| Called from outside Atlassian over MCP (Claude Code): block, allow, a non-binding draft, no override tool | [`../evidence/live/mcp-2026-12-19.json`](../evidence/live/mcp-2026-12-19.json) |
 
 ### Design (20%)
 
@@ -42,7 +43,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | A complete product experience without a Jira site — ten pages, zero credentials, running the shipped matcher | `make dev` → `http://localhost:4321`; 13 interaction flows verified headlessly |
 | Cold start handled: one-click seed of a project, 20 issues, 7 decisions (one site-wide, not yet in force, so the graph mirror has something to show), 2 supersession chains, with idempotent retries and one-click removal | [`src/store/seed.ts`](../src/store/seed.ts); `tests/seed-fixture.spec.ts`, `tests/seed-scenario.spec.ts` |
 | Accessibility — contrast and non-colour status encoding | [`DESIGN.md`](DESIGN.md) §Accessibility |
-| ⚠️ **No screenshots committed** | §2.5 G3 |
+| Screenshots from the live site for every feature, captioned in plain words | [`ACHIEVEMENTS.md`](ACHIEVEMENTS.md); [`../evidence/live/screens/`](../evidence/live/screens/) |
 
 ### Potential Impact (20%)
 
@@ -50,8 +51,8 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | --- | --- |
 | A gap in Atlassian's own model: the Teamwork Graph is framed as holding "decisions" and has no Decision object type, verified across 70+ published types | [`COMPETITION.md`](COMPETITION.md) §The mandate; [`FEEDBACK.md`](FEEDBACK.md) §1 |
 | Demand evidenced, not asserted: 93% of developers call source attribution at least somewhat important for trusting an AI answer (52% *very*); 44% want prior team decisions as AI context; 6.6% would trust an AI with an important decision | [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/), cited in README §The problem |
-| Five named audiences with the value each gets | README §What you get |
-| The honest boundary stated rather than oversold: the check resolves scope, not meaning | README §How a check works; [`SYSTEM_CARD.md`](../SYSTEM_CARD.md) §Known limitations 1 |
+| Who has the problem — developers re-arguing settled decisions, agents that never see them — and the survey evidence | [README §The problem](../README.md#the-problem) |
+| The honest boundary stated rather than oversold: the check resolves scope, not meaning | [MCP §The honest boundary](MCP.md#the-honest-boundary); [`SYSTEM_CARD.md`](../SYSTEM_CARD.md) §Known limitations 1 |
 
 ### Innovation/Idea (20%)
 
@@ -66,8 +67,8 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 
 | What | Proof |
 | --- | --- |
-| ❌ **The demo video** | not recorded — §2.5 G2. This is the largest single unaddressed share of the score. |
-| Judge instructions written and rehearsed | `../../submission/judge-instructions.md` |
+| ⏳ **The demo video** | under five minutes, recorded last; linked in the submission |
+| Judge instructions written and run on a brand-new site | [`JUDGES.md`](JUDGES.md) |
 | A reviewer can reach the convincing moment in 60 seconds with no credentials | §The 60-second tour, below |
 
 ## Bonus tracks
@@ -75,7 +76,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 | Track | Status | Where |
 | --- | --- | --- |
 | Best Agents — Rovo/Assignable agents | ✅ | `rovo:agent` + 3 `action` modules — [`COMPLIANCE.md`](COMPLIANCE.md) §Bonus tracks |
-| Best app with Atlassian MCP | ✅ | `rovo:mcp`, with `record-override` deliberately withheld |
+| Best app with Atlassian MCP | ✅ | `rovo:mcp`, with `record-override` deliberately withheld; called from Claude Code on Dec 19 — [record](../evidence/live/mcp-2026-12-19.json) |
 | Best apps with Teamwork Graph integration | ✅ | `graph:connector` write path (GA) rather than the Preview read API |
 | Best Marketplace published app | ❌ | not submitted; off the critical path — only one Bonus Prize is winnable per submission |
 
@@ -92,10 +93,10 @@ Status carries the honest tense.
 | Recorded receipts | ✅ 14 packs | [`../evidence/`](../evidence/) |
 | CI asserting the core guarantee | ✅ | `.github/workflows/ci.yml` |
 | Pages snapshot so the demo outlives the event | ⚠️ workflow in place; goes live when the repo is public (Pages on a private repo needs a paid plan) | `.github/workflows/pages.yml` |
-| Installed, judge-testable app | ⚠️ run end to end on a demo site in development ([LIVE.md](LIVE.md)); deployed to production Dec 17; the install link is not enabled yet | §2.5 G1 |
+| Installed, judge-testable app | ✅ install link live; run from zero on a brand-new site (Dec 18) | [`JUDGES.md`](JUDGES.md); [`../evidence/live/fresh-install/`](../evidence/live/fresh-install/) |
 | Live run record | ✅ generated from the app's own exports, checked in CI | [`LIVE.md`](LIVE.md); [`../evidence/live/`](../evidence/live/) |
-| Demo video | ❌ | §2.5 G2 |
-| Screenshots / poster | ❌ | §2.5 G3 |
+| Demo video | ⏳ recorded last | §2.5 G2 |
+| Screenshots / poster | ✅ | [`../docs/screenshots/`](screenshots/); [`../evidence/live/screens/`](../evidence/live/screens/) |
 | Devpost submission | ❌ | §2.5 G6 |
 
 ## The 60-second tour

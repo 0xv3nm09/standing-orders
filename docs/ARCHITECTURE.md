@@ -126,7 +126,7 @@ consistency is harmless.
 | `jira:globalPage` | `so-console` | register console (Register / Audit / Settings) |
 | `action` ×3 | `check-commitment`, `propose-commitment`, `record-override` | the executable units, shared by every caller |
 | `rovo:agent` | `so-capture-agent` | Decision Recorder |
-| `rovo:mcp` | `so-mcp` | exposes `check-commitment` as an MCP tool |
+| `rovo:mcp` | `so-mcp` | exposes `check-commitment` and `propose-commitment` as MCP tools; `record-override` withheld |
 | `jira:workflowValidator` | `so-validator` | function form — refuses transitions that a decision binds |
 | `graph:connector` | `so-graph-mirror` | mirrors **site-wide** confirmed decisions as `atlassian:document` (per-scope ACLs cannot be reproduced; scoped records stay in the app) |
 | `scheduledTrigger` | `so-mirror-sync` | daily mirror sync |

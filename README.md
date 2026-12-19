@@ -8,29 +8,26 @@
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 <p align="center">
-  <img src="docs/screenshots/poster.png" width="820"
-       alt="The home page of the Standing Orders web build. A dark sidebar lists the pages: Home, Issue panel, Register, Recorded evidence, Live on Jira and Achievements; MCP check, Rovo capture and Workflow gate; How it works, Use cases and Atlassian stack, with a badge reading 0 FALSE ALLOWS. A badge at the top reads 'checks run live · Jira runs recorded'. The hero card's status strip reads THE APP'S ENGINE, RUNNING IN YOUR BROWSER, 23 RECORDED CASES, EVERY VERDICT TYPE, LIVE ON JIRA: 25 BLOCKS, 2/2 RECEIPTS IDENTICAL, beside a Codegeist 2026 Apps for Software Teams badge. The headline reads 'The model proposes. Code decides.' Beside it, a verdict panel shows four checks: SHIP-4 'add an event bus publisher' returns BLOCK citing CMT-0007, owner Amara Okafor, effective 2026-06-21, and repo:unrelated-repo returns ALLOW, both marked LIVE because they were just computed in the browser by the shipped matcher; a supersession cycle returns BLOCK HELD; an unreadable scope index returns UNAVAILABLE. Below them: 0 false allows, 8/8 corrupt states held, 100/100 identical receipts, 8/8 end-to-end cases.">
+  <img src="docs/posters/banner.png" width="100%"
+       alt="Standing Orders banner, Codegeist 2026, live on Jira, Rovo and MCP. Headline: Agents propose. Code decides. Your team's decisions become records that bind work until a newer one replaces them; a Jira issue, the workflow, a Rovo agent and any MCP client get the same verdict, with a citation and a receipt anyone can replay. A recorded decision, CMT-0007: 'Payments writes go through the ledger service only.', scope project SHIP and component payments, effective 2026-06-21, evidence SHIP-18. Beside it, Claude Code outside Atlassian asks about SHIP-4 over MCP and gets BLOCK citing CMT-0007, the narrowest of 3 that bind, 2 replaced ones set aside, with no tool to override it. Figures: 0 false allows, 15/15 expectations met, 25 blocks live on Jira, 5 requests over MCP, 100/100 receipts identical, 30/32 features shown on the site.">
 </p>
 
-**[Install it on your Jira site](https://developer.atlassian.com/console/install/7a522f7c-1cb6-4631-ad4c-769e1d322a86?signature=AYABeP5W5R4lyrxP5HwuwQE1KXUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB3bNq%2FZ4uOSjgnBT7nraMxAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJKpCtnOWuu49Zr1ogIBEIA7ZHuPwjLm%2BqP9V8R7fev0ilYiZLtxKIjtzskC5UCaDQN6znEbzLsxejL53qwaGI4AaziYXfXYky7E6AcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEsKzkrOGk6DvUKLjzDjR4YAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxPPDUULm%2BSw9AsdxAgEQgDu5FtDbW%2BSnSLcpsIWk0B%2BACms4RgFSwPN9vtvnt7%2FbZF4kklAFpJOdB2g%2F%2BQYDZEs%2BdHxueVBhmHsz%2BAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYL7PqnGKuArS8iIcuS%2FuycAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw6BcCl1557ji7xnbECARCAOzowPlf5eX9FsgJkRFYbhAmxSK87aGkKzJCrUL%2FL%2F3s0WE2Q%2FaZFM3lhCm7YlblR8dUo5lwlPq9i5rvFAgAAAAAMAAAQAAAAAAAAAAAAAAAAABrO7S3WeLbhPNr3o8RC%2FaP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJym%2BVdGtqGtbaJYySeLmTTsdu87bbyDgJL%2F%2BMQSjBXV5JL%2FFP4VKSnQ3grkqYXAR7SPjFsrX4PUKHv2EQAnhZj77Y%3D&product=jira&product=confluence)** ·
-**[Test it in 10 minutes](docs/JUDGES.md)** ·
-**[Web preview — no site needed](https://0xv3nm09.github.io/standing-orders/)** ·
-**[Every feature, with proof](docs/ACHIEVEMENTS.md)** ·
-**[Live runs](docs/LIVE.md)** ·
-[Support](https://github.com/0xv3nm09/standing-orders/issues)
+<p align="center">
+  <b><a href="https://developer.atlassian.com/console/install/7a522f7c-1cb6-4631-ad4c-769e1d322a86?signature=AYABeP5W5R4lyrxP5HwuwQE1KXUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB3bNq%2FZ4uOSjgnBT7nraMxAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJKpCtnOWuu49Zr1ogIBEIA7ZHuPwjLm%2BqP9V8R7fev0ilYiZLtxKIjtzskC5UCaDQN6znEbzLsxejL53qwaGI4AaziYXfXYky7E6AcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEsKzkrOGk6DvUKLjzDjR4YAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxPPDUULm%2BSw9AsdxAgEQgDu5FtDbW%2BSnSLcpsIWk0B%2BACms4RgFSwPN9vtvnt7%2FbZF4kklAFpJOdB2g%2F%2BQYDZEs%2BdHxueVBhmHsz%2BAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYL7PqnGKuArS8iIcuS%2FuycAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw6BcCl1557ji7xnbECARCAOzowPlf5eX9FsgJkRFYbhAmxSK87aGkKzJCrUL%2FL%2F3s0WE2Q%2FaZFM3lhCm7YlblR8dUo5lwlPq9i5rvFAgAAAAAMAAAQAAAAAAAAAAAAAAAAABrO7S3WeLbhPNr3o8RC%2FaP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJym%2BVdGtqGtbaJYySeLmTTsdu87bbyDgJL%2F%2BMQSjBXV5JL%2FFP4VKSnQ3grkqYXAR7SPjFsrX4PUKHv2EQAnhZj77Y%3D&product=jira&product=confluence">Install on your Jira site</a></b> ·
+  <b><a href="docs/JUDGES.md">Test it in 10 minutes</a></b> ·
+  <b><a href="https://0xv3nm09.github.io/standing-orders/">Web preview, no site needed</a></b> ·
+  <b><a href="docs/ACHIEVEMENTS.md">Every feature, with proof</a></b>
+</p>
 
-**Standing Orders** turns a team's standing decisions and requirements into typed, versioned,
-superseding records, then answers one question for anyone who asks: *which of these bind this piece
-of work?* It reads the scope indexes, re-reads every candidate record, filters them by the asking
-user's own permissions, and resolves status, effective dates and supersession chains in a pure
-function. It refuses when it cannot verify. What comes back is a verdict, the decision that
-produced it — statement, owner, effective date, evidence, what it replaced — and a resolution
-receipt: the deterministic steps that got there, byte-identical if you run it again.
+**Standing Orders** turns a team's settled decisions into versioned records that bind work until a
+newer one replaces them. Ask about any piece of work, from a Jira issue, the workflow, a Rovo agent or
+any MCP client, and **code, not a model**, says which decisions bind it, cites the one that decides,
+and returns a receipt that replays byte for byte. It refuses when it cannot verify.
 
-> Built for [Codegeist 2026](https://codegeist2026.devpost.com/), category **Apps for Software
-> Teams**, entering the Rovo agents, Atlassian MCP and Teamwork Graph bonus tracks. Atlassian frames
-> the Teamwork Graph as organizational memory connecting *"goals, work, people, decisions, and
-> outcomes"* — and its object catalog has no Decision type. This app lives in that gap.
+> Built for [Codegeist 2026](https://codegeist2026.devpost.com/), **Apps for Software Teams**, with the
+> Rovo agents, Atlassian MCP and Teamwork Graph bonus tracks. The Teamwork Graph is pitched as
+> organisational memory for *"goals, work, people, decisions, and outcomes"*, and it has no Decision
+> type. This app fills that gap.
 
 <!-- live:start — generated by scripts/live_summary.mjs; do not edit by hand -->
 ![live on Jira](https://img.shields.io/badge/live%20on%20Jira-25%20blocks-1f845a) ![live receipts identical](https://img.shields.io/badge/live%20receipts%20identical-2%2F2-1f845a) ![features proven live](https://img.shields.io/badge/features%20proven%20live-30%2F32-1f845a)
@@ -51,303 +48,135 @@ recomputable in [docs/LIVE.md](docs/LIVE.md):
 | Defects found by going live, all fixed | **18** — [list](docs/LIVE.md#defects-found-by-going-live) |
 <!-- live:end -->
 
-**Docs:** [REPO-SPEC](REPO-SPEC.md) (requirements, gaps, build order) ·
-[ARCHITECTURE](docs/ARCHITECTURE.md) (the pipeline, with file references) ·
-[RESULTS](docs/RESULTS.md) (generated from the run) ·
-[LIVE](docs/LIVE.md) (the run on a real Jira site, every figure linked to its file) ·
-[ACHIEVEMENTS](docs/ACHIEVEMENTS.md) (every feature in plain words, with its call count and screenshots from the site) ·
-[EVIDENCE](docs/EVIDENCE.md) (criterion → proof) ·
-[DIAGRAMS](docs/DIAGRAMS.md) (six Mermaid diagrams) ·
-[SYSTEM CARD](SYSTEM_CARD.md) (boundaries, each with the test that enforces it) ·
-[MODEL CARD](docs/MODEL_CARD.md) (what the model may not do) ·
-[FEEDBACK](docs/FEEDBACK.md) (what broke, and the defects we found in ourselves) ·
-[COMPLIANCE](docs/COMPLIANCE.md) (rule by rule) ·
-[RUN GUIDE](docs/RUN-GUIDE.md) (zero to running)
-
 ## The problem
 
-Every team has standing decisions — *EU data stays in Frankfurt*, *payments writes go through the
-ledger only* — and they live in comment threads and pages nobody re-reads. Developers discover them
-in code review. AI agents re-litigate settled questions, because nothing they consult knows the
-decision exists.
-
-The demand is measured, not assumed: 93% of developers call source attribution at least somewhat
-important for trusting an AI answer (52% say *very*); 44% want prior team decisions as AI context;
-6.6% would trust an AI with an important decision — [Stack Overflow Developer Survey
-2026](https://survey.stackoverflow.co/2026/).
-
-## Atlassian surfaces used
-
-| Capability | How Standing Orders uses it |
-| --- | --- |
-| **`jira:issuePanel`** (`so-issue-panel`) | Every decision binding the open issue, newest first, with owner, effective date, evidence link, view-only record JSON and supersession chains. Model drafts render dashed and labelled non-binding. UI Kit native render — no custom resource bundle, no iframe. |
-| **`jira:globalPage`** (`so-console`) | The register console: scope counts, review-due filter, CSV export, the audit log with actor and UTC timestamp, the enforcement off switch, diagnostics as data, and a Use-cases tab that runs the seeded scenarios through the real engine — so running one writes genuine audit entries. |
-| **`jira:workflowValidator`** (`so-validator`) | Refuses a transition a standing decision binds, naming the decision, its owner and its date. **Function form, not expression form** — the expression form cannot read app storage, so a validator that consults app-owned records has to be a function. |
-| **`rovo:agent`** (`so-capture-agent`) | "Decision Recorder" reads a discussion thread and proposes a draft. Its prompt is committed at [`src/agent/capture-prompt.md`](src/agent/capture-prompt.md). Nothing it proposes binds: drafts are written `status: 'draft'` and `confirmDraft()` refuses the app's own actor id. |
-| **`rovo:mcp`** (`so-mcp`) | Exposes `check-commitment` and `propose-commitment` (drafts only — a human confirms) to Rovo Studio and any external MCP client, at `https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86` once a site admin enables it. `record-override` is deliberately **not** exposed — asserted by a test — because a remote caller should not be able to grant itself a bypass. One `rovo:mcp` module per app is the platform limit. |
-| **`action` × 3** | `check-commitment`, `propose-commitment`, `record-override` — reusable tools other agents can invoke. |
-| **`graph:connector`** (`so-graph-mirror`) | Pushes confirmed **site-wide** decisions into the Teamwork Graph as `atlassian:document` objects, readable by the whole workspace — the connector cannot express a project-scoped permission, so scoped decisions stay in the app behind its permission filter. The example team includes one site-wide requirement announced ahead (in force from July 2027), so Rovo Search finds it on a fresh install without it binding any check today. Manifest: `replicatesPermissions: false`, `syncFidelity: upsert`. The **write** path was chosen because it is GA; the TWG read API was still in Preview as of 11 Nov 2026. |
-| **`scheduledTrigger`** (`so-mirror-sync`) | Daily reconcile of the mirror against the store. |
-| **`llm`** (`so-llm`, Claude) | The only model access, reached through `@forge/llm` from one file. Two advisory jobs: propose a draft, and write one sentence of explanation **after** a `block` has already been decided. No API key, no provider account, no egress outside the platform. |
-| **Forge KVS** | The entire persistence layer, imported by [`src/store/store.ts`](src/store/store.ts) alone. The scope index is read with `kvs.get` (strictly consistent) on the check path; `kvs.query` is eventually consistent and is used only for listing views. |
+Settled decisions (*EU data stays in Frankfurt*, *payments writes go through the ledger only*) live in
+threads nobody re-reads. People re-argue them; AI agents never see them. 44% of developers want prior
+team decisions as AI context, and 6.6% would trust an AI with an important decision
+([Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/)).
+→ [Who has the problem, and the evidence](docs/EVIDENCE.md#potential-impact-20)
 
 ## How it works
 
-```
-context ─▶ scope index (kvs.get) ─▶ re-read candidates ─▶ permission filter (asUser)
-        ─▶ pure matcher (status · dates · supersession · scope) ─▶ verdict + citation + receipt
-        ─▶ [only if block] one explanatory sentence from the record
-```
+<p align="center">
+  <img src="docs/posters/poster.png" width="100%"
+       alt="Standing Orders field guide. Headline: Your team decided. Every agent is bound by it. Figures: 0 false allows over the benchmark, 15/15 expectations met, 25 blocks live on Jira from 4 surfaces, 5 requests from Claude Code over MCP, 18 defects found by going live and each fixed, 100/100 identical receipts. Section 01, one check in run order: caller (Jira issue panel, workflow gate, Rovo agent, any MCP client) → scope (6 candidates for SHIP-4) → permissions (each record probed as the asker; inconclusive means refuse) → matcher (pure code, no model; 1 not yet in force, 2 replaced, 3 still bind) → verdict (cites CMT-0007, the narrowest; 9 steps, replayable). Section 02, proven on real Jira: panel BLOCK on SHIP-4, workflow SHIP-4 → 400 and SHIP-6 → 204, 4 Rovo agent drafts that bind nothing until a person confirms, overrides with a reason 4 of 4, CMT-0013 in Rovo Search through the Teamwork Graph, 30 of 32 features shown working. Sections 03 and 04: the five judging criteria, and who it serves.">
+</p>
 
-Five callers — the issue panel, the MCP tool, a Rovo agent, the workflow validator and a CI gate —
-go through **one** resolver, so the refusal a developer sees in Jira is the refusal a build gets
-from `check-commitment`. Trust zones, the full sequence and the corrupt-chain decision table are in
-[docs/DIAGRAMS.md](docs/DIAGRAMS.md).
+Five callers go through **one** resolver, so the refusal a developer sees in Jira is the refusal an
+agent gets over MCP. The model only drafts and explains; it never touches the verdict, and
+[`tests/architecture.spec.ts`](tests/architecture.spec.ts) fails the build if that changes.
+→ [ARCHITECTURE](docs/ARCHITECTURE.md) · [DIAGRAMS](docs/DIAGRAMS.md)
 
-**The model decides nothing.** `core/matcher.ts` and `core/verdict.ts` import nothing from
-`@forge/llm`, and [`tests/architecture.spec.ts`](tests/architecture.spec.ts) fails the build if that
-changes. That is why the receipts are reproducible.
-
-## Results
-
-**Zero false allows across 15 cases**, scored against hand-authored expectations kept apart from the results. The full table is
-[docs/RESULTS.md](docs/RESULTS.md), generated from [`eval_results/latest.json`](eval_results/latest.json)
-by [`scripts/render_results_md.mjs`](scripts/render_results_md.mjs) — no figure in this repo is typed
-by hand, and CI fails if one is.
-
-| Outcome | Cases | What that means |
-| --- | --- | --- |
-| `block` | 11 | A decision bound the context, and the citation named it |
-| `unavailable` | 2 | Store unreadable, caller unverified — refused rather than guessed |
-| `allow` | 1 | Genuinely unconstrained, so the gate is not a blanket refusal |
-
-```
-block                  11  ███████████████████████████
-unavailable             2  █████
-allow                   1  ██
-—————————————————————— 14  cases   (+1 determinism check)
-```
-
-**At a glance**
-
-- ✅ **Zero false allows** — the one failure this project exists to prevent: a constraint that
-  silently stops binding. Asserted by CI's `guarantee` job on every push.
-- ✅ **Eight corrupt supersession states all fail closed** — cycles, dangling pointers, draft and
-  retired successors, a not-yet-effective replacement, an over-long chain. Each keeps the old
-  constraint binding *and* reports the anomaly; there is exactly one path that drops a record.
-- ✅ **Receipts reproducible 100/100** — identical verdict, citation and trace over 100 consecutive
-  runs, which is only possible because no model sits on the path.
-- ✅ **Fail-closed on both unverifiable paths** — an unreadable store and an unverified caller both
-  return `unavailable`, never `allow`.
-- ✅ **Privacy holds on every surface** — records the asking user cannot see are absent from the
-  panel, the register, the audit statements, the diagnostics *and* the receipts; only a count remains.
-- ✅ **Supersession cannot corrupt into revocation** — `superseded_by` is written on the *old* record
-  after the replacement is already active, so a crash mid-supersession leaves the old constraint in
-  force rather than nothing.
-- ✅ **The verdict path has no model in it** — enforced by inspecting the import graph, not by policy.
-- ✅ **Installed from the public link onto a brand-new site, and it worked from zero** — Jira and
-  Confluence installed, the example team loaded in one click, the use cases ran 4 of 4 as expected,
-  the panel blocked SHIP-4 citing CMT-0007, and Jira's workflow refused SHIP-4 while letting SHIP-6
-  through. [Each step with its screenshot](evidence/live/fresh-install/).
-- ⚠️ **Two surfaces are proven only on our demo site.** The Rovo agent did not appear on the
-  brand-new test site within 15 minutes, and the Teamwork Graph mirror needs an org admin to connect
-  it once; both ran on the demo site ([ACHIEVEMENTS](docs/ACHIEVEMENTS.md)). See
-  [Known gaps](docs/FEEDBACK.md#known-gaps--documented-not-hidden).
-- ✅ **An AI tool outside Atlassian called it over MCP.** Claude Code, signed in to the demo site through
-  the app's MCP address, saw two tools, got BLOCK citing CMT-0007 on SHIP-4 (on the app's audit log
-  under the person's name), ALLOW on an unrelated change, a draft from SHIP-5 that binds nothing, and
-  no way to override. [The record](evidence/live/mcp-2026-12-19.json) · it took one installation for
-  Jira and Confluence ([FEEDBACK](docs/FEEDBACK.md)).
-
-## Quickstart — no credentials, no Atlassian site
-
-```bash
-npm ci         # the exact lockfile CI installs
-make check     # typecheck · 235 tests · manifest schema · links · counts · contrast
-make dev       # the interface, hot reload → http://localhost:4321
-```
-
-Reproduce the numbers:
-
-```bash
-make guarantee   # → OK — 15 cases, false allows: 0 , determinism: 100/100 identical
-```
-
-It re-runs the benchmark, so it rewrites the run timestamps under `evidence/` and `eval_results/`
-(nothing else changes); `git checkout -- evidence eval_results` puts them back.
-
-## For judges and reviewers — 60 seconds
-
-**On your own Jira site:** [docs/JUDGES.md](docs/JUDGES.md) — the installation link, then two clicks to
-see every use case run. **Without a site,** in the web build:
-
-1. `make dev` → `http://localhost:4321`. The **Home** verdict panel shows two checks marked **LIVE**:
-   they were just computed in your browser by the shipped `src/core/matcher.ts`, not rendered from a
-   fixture. SHIP-4 returns **BLOCK** citing **CMT-0007** — owner Amara Okafor, effective
-   **2026-06-21**.
-2. **Issue panel** → **Check this work**. Expand the receipt: every deterministic step, including the site-wide requirement dropped as not yet in force. Then press
-   **Override** and try to submit without a reason — it is refused. There is no silent path.
-3. **Recorded evidence** → open **UC-04**. A failure is injected into the second write of a
-   supersession, and the old constraint is still in force afterwards. That is the case a decision
-   tool without defined behaviour for broken chains gets wrong — silently.
-4. `make guarantee` — the assertion CI makes on every push. Then open
-   [`evidence/corrupt-cycle.json`](evidence/corrupt-cycle.json): a supersession cycle keeps **both**
-   records binding, because dropping them would silently revoke a constraint and return `allow`.
+## Proven on a real Jira site
 
 | | |
 | --- | --- |
-| <img src="docs/screenshots/issue-panel.png" width="400" alt="The issue panel on SHIP-4: the Jira issue with its three-comment thread on the left; on the right, 3 binding, 2 replaced, 0 drafts, three decision rows with green status rails, and a Check this work button."> | <img src="docs/screenshots/recorded-evidence.png" width="400" alt="Recorded evidence: 8/8 end-to-end use cases, 0 false allows, 15/15 expectations met, 8/8 corrupt states held, 2/2 fail closed, 100/100 receipt determinism, read from the committed artifacts."> |
-| **Issue panel** — what binds this work, checked as you | **Recorded evidence** — every figure read from a committed run |
-| <img src="docs/screenshots/mcp-check.png" width="400" alt="The MCP check-commitment page: a request with context SHIP-4 and an intent the decision never reads, and the JSON response with verdict block, the citation and the trace."> | <img src="docs/screenshots/how-it-works.png" width="400" alt="How it works: four trust zones — callers, resolver seam, the pure deterministic core highlighted in green, and the model kept advisory only."> |
-| **MCP** — the response an agent or CI gate gets | **How it works** — the model sits outside the decision |
+| <img src="evidence/live/screens/panel-verdict-ship4.jpg" width="400" alt="The Standing Orders panel under SHIP-4 in Jira after Check this work: a red 'Blocked by a standing decision' card citing CMT-0007, 'Payments writes go through the ledger service only.', decided by the site owner, effective 2026-06-21, evidence SHIP-18, with an Override with a reason button."> | <img src="evidence/live/screens/gate-refused-ship4.jpg" width="400" alt="Jira refusing to move SHIP-4 to In Progress, with the message naming standing decision CMT-0007, its date and its statement."> |
+| **The panel**: blocked, with who decided it, when, and the evidence | **Jira's own workflow**: the transition refused, the decision named |
+| <img src="evidence/live/screens/mcp-1-check-ship4-block.jpg" width="400" alt="Claude Code in a terminal calling the standing-orders MCP tool on SHIP-4: Verdict BLOCK citing CMT-0007, a table of the three binding decisions, and the eight-step trace."> | <img src="evidence/live/screens/check-how-it-decided.jpg" width="400" alt="A use-case card on the console: BLOCK, as expected, checked SHIP-4, how: 6 might apply, 1 not in force yet, 2 replaced, 3 bind, cites CMT-0007; below it nine numbered plain-word steps from Read the work to Cited the narrowest."> |
+| **Claude Code over MCP**: the same verdict from outside Atlassian | **How it decided**: nine steps in plain words, on every surface |
 
-These are screenshots of the web build in `web/`, which runs the shipped matcher on the example team.
-Installed in Jira, the same surfaces render in Atlassian's UI Kit: same data, same verdicts, same receipts,
-native styling.
+The app's own exports are committed unedited in [`evidence/live/`](evidence/live/).
+→ [LIVE](docs/LIVE.md) (every figure with the command that recomputes it) ·
+[ACHIEVEMENTS](docs/ACHIEVEMENTS.md) (each feature, with screenshots from the site)
 
-## Gate a merge or an agent
+## Results
 
-`check-commitment` answers one question: *does the team already constrain this?*
+<p align="center">
+  <img src="docs/posters/poster-measured.png" width="100%"
+       alt="Measured poster. Headline: 0 false allows. 15 of 15 expectations met. Each expected verdict is committed in eval_cases/ before the run and make guarantee fails CI if any row disagrees. Figures: 8/8 corrupt states held, 2/2 unverifiable paths fail closed, 100/100 identical receipts, 2/2 live receipts identical to recorded, 25 blocks live on Jira, 18 defects found live and each fixed. A table of all 15 cases with expected and got, every row OK: 11 BLOCK, 2 UNAVAILABLE, 1 ALLOW and the 100/100 determinism check. Live, not recorded: 25 blocks on SHIP-4 and SHIP-7 from 4 surfaces; workflow SHIP-4 → 400, SHIP-6 → 204; 5 requests over MCP answered BLOCK, ALLOW, BLOCK, DRAFT, REFUSED. The honest one: it resolves scope, not meaning.">
+</p>
 
-```jsonc
-// tool: check-commitment (MCP)
-{
-  "target": "repo:payments-api",          // issue key or selector; defaults to the issue being viewed
-  "intent": "add an event bus publisher"  // free text, deliberately never read by the decision
-}
-```
+- ✅ **Zero false allows**, the one failure this exists to prevent. CI asserts it on every push.
+- ✅ **Eight corrupt supersession states fail closed**: cycles, dangling pointers, half-finished replacements. The old decision keeps binding.
+- ✅ **Installed from the public link onto a brand-new site, and it worked from zero.** [Each step, with its screenshot](evidence/live/fresh-install/).
+- ✅ **An AI tool outside Atlassian called it over MCP**, and could not override a decision. [The record](evidence/live/mcp-2026-12-19.json).
+- ⚠️ **The Rovo agent and the Teamwork Graph mirror are proven only on our demo site.** [Why](docs/FEEDBACK.md#known-gaps--documented-not-hidden).
 
-```jsonc
-{
-  "verdict": "block",
-  "bindingCount": 2,
-  "citing": {
-    "displayId": "CMT-0007",
-    "statement": "Payments writes go through the ledger service only.",
-    "owner": "<account-id>",
-    "effective_from": "2026-06-21",
-    "evidence": ["https://your-site.atlassian.net/browse/SHIP-18"]
-  },
-  "trace": [
-    { "step": "context",     "detail": "repo:payments-api @ 2026-11-10" },
-    { "step": "index",       "detail": "3 keys → 4 candidate ids" },
-    { "step": "permissions", "detail": "4/4 visible" },
-    { "step": "binding",     "detail": "<id-1>, <id-2>" },
-    { "step": "citation",    "detail": "CMT-0007 (narrowest scope of 2)" }
-  ]
-}
-```
+→ [RESULTS](docs/RESULTS.md) (generated from [`eval_results/latest.json`](eval_results/latest.json); no figure is typed by hand)
 
-A gate should read `block` as *consult the record first* — the citation names the decision, its
-owner, its date and its evidence, and the only legitimate way past it is an override on the record,
-with a reason and a name attached. `unavailable` means nothing was verified; a gate that cannot
-verify should stop, not proceed.
+## What cannot move a verdict
 
-**The honest boundary:** the check resolves **scope, not meaning.** It tells you what binds a
-context. Judging whether a paraphrased action violates a decision's intent is the caller's job, or a
-human's.
+<p align="center">
+  <img src="docs/posters/poster-technical.png" width="100%"
+       alt="Technical poster. Headline: 9 steps decide. None of them call a model. Figures: 1 file may import the model client, 8/8 corrupt supersession states held, 2/2 unverifiable paths fail closed, 2 MCP tools with record-override withheld, 100/100 identical receipts, Forge KVS the only store. Five zones with trust decreasing outward: callers, the one resolver, the pure core, the store, and the model, advisory only. What a model may do: draft from a discussion (a person confirms), explain a block in one sentence after the verdict; the Rovo agent and MCP clients go through the same resolver, and MCP has no override. Fails closed, never allows: corrupt cycle, corrupt dangling, draft and retired successors, future replacement, overlong chain, store fault, identity unverified, no register here. Each claim names its enforcing file: tests/architecture.spec.ts, manifest.yml, src/core/matcher.ts, src/core/permissions.ts, src/store/store.ts, tests/actions.spec.ts.">
+</p>
 
-## Install into a Jira site
+The model drafts and explains; code decides. Every way the store can break answers `unavailable`
+or keeps the old decision binding, never `allow`, and each guarantee names the file or test that
+enforces it.
+→ [SYSTEM CARD](SYSTEM_CARD.md) (boundaries, each with its test) · [ARCHITECTURE](docs/ARCHITECTURE.md#failure-contract)
 
-**Judges: use the [installation link](https://developer.atlassian.com/console/install/7a522f7c-1cb6-4631-ad4c-769e1d322a86?signature=AYABeP5W5R4lyrxP5HwuwQE1KXUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB3bNq%2FZ4uOSjgnBT7nraMxAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJKpCtnOWuu49Zr1ogIBEIA7ZHuPwjLm%2BqP9V8R7fev0ilYiZLtxKIjtzskC5UCaDQN6znEbzLsxejL53qwaGI4AaziYXfXYky7E6AcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEsKzkrOGk6DvUKLjzDjR4YAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxPPDUULm%2BSw9AsdxAgEQgDu5FtDbW%2BSnSLcpsIWk0B%2BACms4RgFSwPN9vtvnt7%2FbZF4kklAFpJOdB2g%2F%2BQYDZEs%2BdHxueVBhmHsz%2BAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYL7PqnGKuArS8iIcuS%2FuycAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw6BcCl1557ji7xnbECARCAOzowPlf5eX9FsgJkRFYbhAmxSK87aGkKzJCrUL%2FL%2F3s0WE2Q%2FaZFM3lhCm7YlblR8dUo5lwlPq9i5rvFAgAAAAAMAAAQAAAAAAAAAAAAAAAAABrO7S3WeLbhPNr3o8RC%2FaP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJym%2BVdGtqGtbaJYySeLmTTsdu87bbyDgJL%2F%2BMQSjBXV5JL%2FFP4VKSnQ3grkqYXAR7SPjFsrX4PUKHv2EQAnhZj77Y%3D&product=jira&product=confluence)** (also in the submission), then follow
-[docs/JUDGES.md](docs/JUDGES.md) — install, one click to load the example team, one click to run every
-use case, and the steps to see Jira refuse the work. About 10 minutes on a free
-[developer site](https://go.atlassian.com/cloud-dev); every step was run on a brand-new site on Dec 18.
+## Built on Atlassian
 
-To deploy your own copy instead:
+| Surface | What it does |
+| --- | --- |
+| **Jira issue panel** | The decisions that bind the open issue, and **Check this work** |
+| **Jira global page** | The register, the audit log, settings and the use cases |
+| **Jira workflow validator** | Refuses a transition a decision binds, naming the decision |
+| **Rovo agent** + 3 actions | Checks work, drafts decisions from a thread, records overrides behind Rovo's confirm |
+| **Rovo MCP** | The same check for any AI tool; override withheld |
+| **Teamwork Graph connector** | Site-wide decisions findable in Rovo Search |
+| **Forge LLM · Forge KVS** | Drafts and one-sentence explanations · the only storage |
+
+→ [STACK](docs/STACK.md) (module by module, with the design choices)
+
+## Use it from any AI tool (MCP)
+
+An admin turns on **Expose tools to MCP-compatible apps** for the app, then:
 
 ```bash
-npm install -g @forge/cli@latest
-forge login
-forge register                 # first run only — writes the app id into manifest.yml
-make forge-deploy SITE=<your-site>.atlassian.net   # lint → deploy → install
+claude mcp add --transport http standing-orders https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86
 ```
 
-Then **Apps → Standing Orders → Load the example team**: one click seeds a project (SHIP), 20 issues
-and 7 standing decisions including 2 supersession chains, with idempotent retries; **Reset example
-decisions** puts them back, **Remove example data** deletes it all. Full procedure and troubleshooting
-in [docs/RUN-GUIDE.md](docs/RUN-GUIDE.md).
+Two tools: `check-commitment` and `propose-commitment` (drafts only). An outside agent can ask and
+propose, never overturn. The check resolves **scope, not meaning**: it says what binds, and the
+caller or a person judges intent.
+→ [MCP](docs/MCP.md) (setup, the Dec 19 run, the request and response, what it took)
 
-## Roadmap
+## Try it
 
-- **Confluence surfaces** — the same panel on pages and spaces, with space-level scope selectors.
-- **Semantic scope** — today a decision's reach is a list of selectors; *anything touching money*
-  has to be enumerated. A derived scope resolver would close that.
-- **Batched permission probes** — one request per candidate record is fine at seed scale and will
-  not hold at thousands of commitments in one scope.
-- **Audit on the remaining three mutations** — `discardDraft`, `removeSeedData`, `syncMirrorNow`
-  take no actor today, where every other mutation records actor and UTC timestamp.
+**On your Jira site:** the [install link](docs/JUDGES.md), one click to load the example team, one
+click to run every use case. About 10 minutes, tested on a brand-new site. → [JUDGES](docs/JUDGES.md)
 
-## Repo layout
+**Without a site:**
 
-```
-├── manifest.yml              10 Forge modules: Jira, Rovo, Teamwork Graph, llm
-├── src/
-│   ├── core/                 pure decision logic — matcher, verdict, selectors, types
-│   ├── store/                the only @forge/kvs importer, plus domain writes and the seed
-│   ├── actions/              runCheck, the three action modules, the validator, scenarios
-│   ├── assist/               the only @forge/llm importer — drafts and explanations
-│   ├── connector/            Teamwork Graph mirror
-│   ├── agent/                the Rovo agent prompt and icon
-│   └── frontend/             UI Kit surfaces and the 22 resolvers
-├── tests/                    20 suites, 235 tests — incl. architecture and wiring guards
-├── eval_cases/cases.json     expectations, hand-authored and committed before any run
-├── eval_results/latest.json  the machine artifact every document is rendered from
-├── evidence/                 one replayable receipt per case
-├── scripts/                  benchmark render, site build, screenshot capture
-├── web/                      the interface — React + Vite + Tailwind, runs the shipped matcher
-└── docs/                     architecture, results, evidence, diagrams, compliance, feedback
+```bash
+npm ci && make check   # typecheck · 235 tests · manifest · links · counts · contrast
+make dev               # the web build, running the shipped matcher → http://localhost:4321
+make guarantee         # reproduce the numbers: 15 cases, 0 false allows, 100/100 identical
 ```
 
-## Feedback
+→ [RUN GUIDE](docs/RUN-GUIDE.md) (your own deploy, troubleshooting)
 
-The build was not friction-free. [docs/FEEDBACK.md](docs/FEEDBACK.md) records every platform issue
-that cost real time — the Teamwork Graph's missing Decision type, `kvs.query`'s consistency model,
-the workflow validator's two forms, a connector field a cast was hiding — and, in the same place,
-the four defects we found in our own code, including a test whose name promised *fails closed* while
-its assertion did the opposite.
+## Judging criteria
+
+- **Technological implementation**: one resolver behind five callers, a model-free verdict enforced by the import graph, 235 tests.
+- **Design**: one click to a working example team, and plain-word answers in Jira.
+- **Potential impact**: decisions agents can't miss, where the Teamwork Graph has no Decision type.
+- **Innovation**: decisions that supersede each other, cited verdicts, replayable receipts.
+- **Presentation**: every claim linked to the file it comes from.
+
+→ [EVIDENCE](docs/EVIDENCE.md) (each criterion mapped to its proof) · [BONUS](docs/BONUS.md) (the MCP, Rovo and Teamwork Graph write-ups)
 
 ## Rules compliance
 
-- **Forge app using the platform** — 10 modules across Jira, Rovo and Teamwork Graph; Forge KVS is
-  the only storage; no external backend.
-- **Category** — Apps for Software Teams.
-- **Bonus tracks** — Rovo agents ✅, Atlassian MCP ✅, Teamwork Graph ✅, Marketplace ❌ (optional;
-  only one bonus prize is winnable per submission).
-- **Originality** — first commit 2026-11-08, inside the submission period that opened Oct 27.
-- **Third-party material** — none bundled; the single icon is original. See
-  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- **English** — all materials.
-- **Judge install link** ❌ and **demo video** ❌ — outstanding; tracked in
-  [REPO-SPEC.md](REPO-SPEC.md) §2.5 as G1 and G2.
+Forge app on Jira, Rovo, the Teamwork Graph and Confluence ✅ · install link and setup ✅ ·
+bonus write-ups ✅ · original work from 2026-11-08 ✅ · demo video ⏳.
+→ [COMPLIANCE](docs/COMPLIANCE.md) (rule by rule, with evidence)
 
-Rule-by-rule with evidence: [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
+## More
 
-## Documentation map
+[REPO-SPEC](REPO-SPEC.md) (requirements and gaps) · [SYSTEM CARD](SYSTEM_CARD.md) (boundaries and
+limitations) · [MODEL CARD](docs/MODEL_CARD.md) · [FEEDBACK](docs/FEEDBACK.md) (what broke, and how
+we fixed it) · [EVALUATION](docs/EVALUATION.md) · [DESIGN](docs/DESIGN.md) ·
+[PRIVACY](PRIVACY.md) · [TERMS](TERMS.md) · [THIRD-PARTY NOTICES](THIRD-PARTY-NOTICES.md) ·
+[Support](https://github.com/0xv3nm09/standing-orders/issues)
 
-| Document | What it covers |
-| --- | --- |
-| **[REPO-SPEC.md](REPO-SPEC.md)** | The contract with itself: every requirement lifted verbatim, its status, the file manifest, and the ranked gap list that is the build order |
-| **[PRIVACY.md](PRIVACY.md)** · **[TERMS.md](TERMS.md)** | What the app stores (decision records, the audit log, Atlassian account IDs — no names or emails), that nothing leaves Atlassian, and the terms it is offered under |
-| **[SYSTEM_CARD.md](SYSTEM_CARD.md)** | The agent's identity and nine hard boundaries, each with the code and the test that enforces it, plus seven real limitations |
-| **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** | Licence hygiene — every dependency, and proof nothing binary is bundled |
-| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | The check pipeline, failure contract, supersession, model containment, KVS layout, layering |
-| **[docs/RESULTS.md](docs/RESULTS.md)** | Generated. Expected vs got for all 15 cases, the metrics, the outcome mix |
-| **[docs/JUDGES.md](docs/JUDGES.md)** | Testing it on your own Jira site in about 10 minutes — install, load the example team, run the use cases, see Jira refuse the work — each step run on a brand-new site, with screenshots |
-| **[docs/LIVE.md](docs/LIVE.md)** | Generated. The run on a real Jira site — every figure with its file and the `jq` command that recomputes it, the audit log, the defects |
-| **[docs/ACHIEVEMENTS.md](docs/ACHIEVEMENTS.md)** | Generated. Every feature in plain words — what it does, why it matters, its name in the code, how many times it ran on the site, and screenshots taken there |
-| **[docs/EVIDENCE.md](docs/EVIDENCE.md)** | Each judging criterion mapped to the file, command or run that proves it, plus the 60-second tour |
-| **[docs/DIAGRAMS.md](docs/DIAGRAMS.md)** | Trust zones, the check sequence, record lifecycle, the corrupt-chain decision table, module map, write path |
-| **[docs/MODEL_CARD.md](docs/MODEL_CARD.md)** | Per-role model use, what is forbidden and the mechanism that makes it impossible |
-| **[docs/COMPLIANCE.md](docs/COMPLIANCE.md)** | Rule by rule, with a closing section on what a reviewer should distrust |
-| **[docs/FEEDBACK.md](docs/FEEDBACK.md)** | Platform findings, our own defects, tooling friction, known gaps |
-| **[docs/RUN-GUIDE.md](docs/RUN-GUIDE.md)** | Prerequisites, the zero-key path, the Jira path, costs, troubleshooting |
-| **[docs/EVALUATION.md](docs/EVALUATION.md)** | Test inventory, the adversarial corpus, scenario walkthroughs |
-| **[docs/COMPETITION.md](docs/COMPETITION.md)** | The brief of record — dates, judging weights, bonus tracks, rules, quoted |
-| **[docs/DESIGN.md](docs/DESIGN.md)** | The design system: surfaces, the four panel states, colour, accessibility |
-| **[docs/RECORDS.md](docs/RECORDS.md)** | Running ledger of gates, reviews and decisions |
-| **[evidence/README.md](evidence/README.md)** | What each receipt proves, and how to verify it independently |
+Posters and banner are rendered from the committed data by
+[`scripts/render_posters.mjs`](scripts/render_posters.mjs).
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
