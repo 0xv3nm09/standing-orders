@@ -6,6 +6,13 @@ app:
   id: ari:cloud:ecosystem::app/7a522f7c-1cb6-4631-ad4c-769e1d322a86
   runtime:
     name: nodejs24.x
+  rovo:
+    tag: stdord
+    description: Check work against your team's standing decisions, with a citation and a receipt.
+    keywords:
+      - decisions
+      - governance
+      - policy-check
 
 permissions:
   scopes:

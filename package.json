@@ -2,7 +2,7 @@
   "name": "standing-orders",
   "version": "1.0.0",
   "private": true,
-  "description": "Typed, versioned team commitments for Jira — readable by people and agents, enforced by code, never by a model.",
+  "description": "Typed, versioned team commitments for Jira \u2014 readable by people and agents, enforced by code, never by a model.",
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
@@ -13,7 +13,7 @@
     "deploy:production": "forge deploy -e production",
     "tunnel": "forge tunnel",
     "lint:forge": "forge lint",
-    "manifest:validate": "node -e \"require('@forge/manifest').validate(false, 'manifest.yml').then(r => { console.log('manifest valid:', r.success); process.on('exit', () => {}); if (!r.success) { for (const [k, v] of Object.entries(r.errors || {})) console.log(k, JSON.stringify(v)); process.exitCode = 1; } })\"",
+    "manifest:validate": "node scripts/validate_manifest.mjs",
     "bench": "RECORD=1 vitest run tests/benchmark.spec.ts tests/lifecycle.spec.ts",
     "render": "node scripts/render_results_md.mjs",
     "check": "npm run typecheck && npm test && npm run manifest:validate",

@@ -145,7 +145,11 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
 - **`forge logs` has no follow mode**, so `make forge-logs` fetches the last 30 minutes and saves them.
 - **`forge lint` warns that `app.rovo` is required with `rovo:mcp` from 5 Jan 2027, while
   `@forge/manifest` 13.11.0 — the version the same CLI ships — rejects `app.rovo` as an unknown
-  property.** The field cannot be added until the schema accepts it; it is tracked under Known gaps.
+  property.** Atlassian's warning comes from the server, which knows the field; only the CLI's
+  local schema is behind. So `app.rovo` is declared within the documented limits (tag ≤ 8, description
+  ≤ 100, keywords ≤ 50 characters), `npm run manifest:validate` checks those limits itself and runs
+  the official validator on everything else, and `make forge-deploy` passes `--no-verify` only when
+  `app.rovo` is the single lint error.
 - **`rovo:mcp` external access (Preview) has three sharp edges for a Jira + Confluence app,** all
   reported by other developers: the admin switch can show *Enabled* while the endpoint still says the
   app is *not allowed to expose its tools* (fixed by turning it on while Confluence is disconnected);
@@ -184,9 +188,10 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
 2. **No demo video yet** — recorded on the real site once item 1 is done. §2.5 G2.
 3. **The Jira surfaces render in UI Kit; the screenshots show the web build.** The README says so
    under the gallery. Serving `web/` as Custom UI waits on item 1. §2.5 G9.
-4. **`app.rovo` is not declared.** `forge lint` warns it becomes required for `rovo:mcp` apps from
-   5 Jan 2027, but the schema the current CLI validates against rejects the field (see Tooling
-   friction). Deploys before that date are unaffected; it is added as soon as the schema accepts it.
+4. **Deploys skip the CLI's local manifest check while it rejects `app.rovo`.** Atlassian requires
+   the field for `rovo:mcp` apps from 5 Jan 2027, but the CLI's bundled schema does not know it yet
+   (see Tooling friction). Our own validator checks the whole manifest first, so nothing goes
+   unchecked; the skip applies only when `app.rovo` is the single lint error.
 5. **Confirming a draft does not check for overlap.** On the live run the agent drafted a decision
    that restates CMT-0011, and confirming it raised no warning; the overlap check runs when a
    person writes a new decision, not when one confirms a draft. Both decisions then bind.

@@ -61,14 +61,26 @@ case "${1:-deploy}" in
     # Errors stop here. An "approval" is not an error: adding a scope makes the
     # next version a major one, which Forge asks you to acknowledge — running
     # this deploy is that acknowledgement, so it is passed through explicitly.
+    verify=()
     if print -r -- "$lintout" | grep -qE '[0-9]+ errors?' && ! print -r -- "$lintout" | grep -qE '\(0 errors'; then
-      exit 1
+      # app.rovo is required by Atlassian's manifest reference for rovo:mcp apps,
+      # but the CLI's bundled schema (@forge/manifest 13.11.0) still rejects it.
+      # If that is the ONLY error, our own validator has already checked app.rovo
+      # (npm run manifest:validate), so skip the CLI's local check for this one.
+      errs=$(print -r -- "$lintout" | grep -E '^[[:space:]]*[0-9]+:[0-9]+[[:space:]]+error')
+      if [[ -n "$errs" ]] && ! print -r -- "$errs" | grep -qv "rovo"; then
+        step "the only lint error is app.rovo, which the CLI's schema does not know yet — checking it ourselves"
+        npm run -s manifest:validate 2>&1 | tee -a "$log" || exit 1
+        verify=(--no-verify)
+      else
+        exit 1
+      fi
     fi
     approve=()
     print -r -- "$lintout" | grep -q MAJOR_VERSION_RULE && approve=(--approve MAJOR_VERSION_RULE)
     runtime
     step "deploy ($env)${approve:+ — approving the major version from the new scope}"
-    afc deploy -e "$env" "${approve[@]}" 2>&1 | tee -a "$log" || exit 1
+    afc deploy -e "$env" "${approve[@]}" "${verify[@]}" 2>&1 | tee -a "$log" || exit 1
     if [[ "$env" == production ]]; then
       step "done — production installs come from the distribution link, not from here. Log: $log"
       exit 0
