@@ -28,8 +28,11 @@ step() { print -P "\n%F{blue}── $1%f" | tee -a "$log"; }
 CDN=https://forge-node-runtime.prod-east.frontend.public.atl-paas.net
 runtime() {
   if [[ -n "$FORGE_RUNTIME_PATH" ]]; then step "runtime files from FORGE_RUNTIME_PATH=$FORGE_RUNTIME_PATH"; return 0; fi
-  node -e 'require("https").get(process.argv[1],r=>process.exit(r.statusCode===200?0:1)).on("error",()=>process.exit(1)).setTimeout(10000,function(){this.destroy();process.exit(1)})' "$CDN/" 2>/dev/null && return 0
-  step "Node cannot reach the Forge runtime CDN — fetching the runtime files with curl"
+  # Always fetch with curl. A quick Node probe used to decide this, but on a
+  # flaky route the probe can pass and the CLI's own fetch still time out
+  # (Dec 19, production). FORGE_RUNTIME_DIRECT=1 lets the CLI fetch them itself.
+  [[ "$FORGE_RUNTIME_DIRECT" == 1 ]] && return 0
+  step "fetching the Forge runtime files with curl (the CLI's own fetch times out on some routes)"
   local dir=".forge-runtime" idx p t
   mkdir -p "$dir/dist"
   idx=$(curl -fsS --max-time 30 "$CDN/") || { print "curl cannot reach $CDN either — check the network" | tee -a "$log"; exit 1; }
