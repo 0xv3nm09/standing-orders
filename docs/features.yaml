@@ -43,6 +43,7 @@ captions:
   mcp-4-propose-ship5-draft.jpg: Claude Code proposes a decision from SHIP-5's thread — saved as a draft that binds nothing.
   mcp-4b-register-one-draft.jpg: The register after the proposal — one draft, the binding count unchanged.
   mcp-5-override-refused.jpg: Asked to override CMT-0007, Claude Code declines — no override tool is offered over MCP.
+  gate-validator-production.jpg: The Standing Orders validator on SHIP's Start Progress transition, re-added for the production install (Dec 19).
   mcp-tools-enabled.jpg: Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on.
   issue-ship18-decision-record.jpg: SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work.
   issue-ship4-description.jpg: SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel.
@@ -171,7 +172,7 @@ groups:
         everyday: Jira itself refuses to start a task that breaks a team rule, and says which rule.
         judges: Enforcement in Jira's own workflow, scoped so project-wide decisions inform but do not block.
         how: [rest, ui]
-        screens: [gate-refused-ship4.jpg]
+        screens: [gate-refused-ship4.jpg, gate-validator-production.jpg]
         proof: evidence/live/gate-2026-12-17T20-34-57Z.json
       - key: setAdvisory
         name: Advisory mode switch

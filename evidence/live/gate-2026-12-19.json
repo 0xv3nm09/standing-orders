@@ -1,0 +1,25 @@
+{
+  "what": "Jira's workflow refusing work a standing decision binds, on the production install",
+  "date": "2026-12-19",
+  "site": "one-atlas-vipr.atlassian.net",
+  "install": "production 2.4.0",
+  "setup": "SHIP workflow → Start Progress (11) → Validate details: the dead rule left by the removed development install deleted ('Unavailable rule'), the Standing Orders validator added, workflow updated",
+  "calls": [
+    {
+      "issue": "SHIP-4",
+      "transition": "Start Progress (11)",
+      "http": 400,
+      "message": "Blocked by standing decision CMT-0007 (effective 2026-06-21): \"Payments writes go through the ledger service only.\". If this no longer applies, supersede it on the record — see the Standing Orders panel."
+    },
+    {
+      "issue": "SHIP-6",
+      "transition": "Start Progress (11)",
+      "http": 204,
+      "then": "Stop Progress (31) → 204; both issues left in To Do"
+    }
+  ],
+  "how": "POST /rest/api/3/issue/{key}/transitions from the signed-in Jira page",
+  "screens": [
+    "screens/gate-validator-production.jpg"
+  ]
+}
