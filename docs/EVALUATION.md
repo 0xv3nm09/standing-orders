@@ -80,7 +80,7 @@ These were unprovable without deploying. The app has since run on two real sites
 proven and what is still open:
 
 - FR-07: ✅ the Decision Recorder (a Rovo agent) called `check-commitment` on the demo site.
-  ⏳ An external MCP client calling the app's MCP address is not yet recorded.
+  ✅ Claude Code, outside Atlassian, called both tools over MCP on Dec 19 (block, allow, a draft).
 - FR-12: ✅ a mirrored decision (CMT-0013) is found by Rovo Search on the demo site.
 - FR-C1: ✅ the validator refused SHIP-4 on a real transition, citing CMT-0007, on a fresh install.
 - FR-02/FR-01: ✅ records persisted in real `kvs` across both sites; cold-start timing is not measured.

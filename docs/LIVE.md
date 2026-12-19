@@ -26,7 +26,7 @@ last column is the command that recomputes it. How the files got here:
 | Mirror syncs: pushed · refused by the graph · skipped | 4 · 1 · 1 | [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) | `jq '[.audit[] \| select(.action=="mirror-sync") \| .detail]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` |
 | Indexed for Rovo Search (the graph's own answer) | CMT-0013 | [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) | `jq '.mirror.index' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` |
 | Live receipts identical to the recorded case | 2 of 2 | the receipts below | `node scripts/live_summary.mjs --check` |
-| Features with proof on file from the site | **29 of 32** | the table below | `node scripts/live_summary.mjs --check` |
+| Features with proof on file from the site | **30 of 32** | the table below | `node scripts/live_summary.mjs --check` |
 | Defects found by going live, all fixed | 18 | [defects.json](../evidence/live/defects.json) | `jq '.defects \| length' evidence/live/defects.json` |
 
 ## Receipts against the recorded benchmark
@@ -42,7 +42,7 @@ and every trace step's name. Ids, dates, owners and the site URL differ by desig
 ## Every feature, and its proof
 
 Read from `manifest.yml` and `src/frontend/resolver.ts`, so nothing is left off.
-**29 of 32** have proof on file from the live site.
+**30 of 32** have proof on file from the live site.
 Call counts come from the call ledger in the bundle (every entry point counts its own runs).
 
 | Feature | Kind | Calls on the site | Other proof in the bundle | Proven live |
@@ -53,7 +53,7 @@ Call counts come from the call ledger in the bundle (every entry point counts it
 | **Propose a decision from a discussion** `propose-commitment` | action | 1 | 4 × draft the agent proposed | ✅ |
 | **Record an override** `record-override` | action | 1 | — | ✅ |
 | **Decision Recorder** `so-capture-agent` | rovo:agent | — | 7 × agent check or draft on the record | ✅ |
-| **Standing Orders** `so-mcp` | rovo:mcp | — | — | ⏳ not yet on file |
+| **Standing Orders** `so-mcp` | rovo:mcp | — | 5 × request from Claude Code over MCP | ✅ |
 | **Standing Orders validator** `so-validator` | jira:workflowValidator | 3 | 2 × transition refused, on the record | ✅ |
 | **Standing Orders mirror** `so-graph-mirror` | graph:connector | 0 | 1 × record the graph reports INDEXED | ✅ |
 | **so-mirror-sync** `so-mirror-sync` | scheduledTrigger | 0 | — | ⏳ not yet on file |

@@ -179,12 +179,16 @@ for (const f of features) {
   f.other = other && other[0] ? { count: other[0], what: other[1] } : null;
   f.provenLive = Boolean((f.calls && f.calls.count > 0) || (f.other && f.other.count > 0));
 }
+// Calls from an MCP client outside Atlassian, recorded by hand from the client's own output.
+const MCP_FILE = 'evidence/live/mcp-2026-12-19.json';
+const mcpCalls = existsSync(MCP_FILE) ? read(MCP_FILE).calls ?? [] : [];
 // Surfaces with no entry of their own are proven by their resolver calls and their own outputs.
 const surfaceProof = {
   'so-issue-panel': blocks.some((e) => e.detail?.surface === 'panel'),
   'so-console': B.audit.some((e) => ['seed', 'unseed', 'confirm', 'mirror-sync'].includes(e.action)),
   'so-capture-agent': agentDrafts.length > 0,
   'so-graph-mirror': indexed.length > 0,
+  'so-mcp': mcpCalls.length > 0,
 };
 for (const f of features) if (f.key in surfaceProof && surfaceProof[f.key]) f.provenLive = true;
 // …and what that proof is, in the same "N × what" form as the other entries.
@@ -193,6 +197,7 @@ const surfaceOther = {
   'so-console': [B.audit.filter((e) => ['seed', 'unseed', 'confirm', 'discard', 'mirror-sync', 'advisory-on', 'advisory-off'].includes(e.action)).length, 'console action on the record'],
   'so-capture-agent': [agentDrafts.length + ev.blocksVia('action'), 'agent check or draft on the record'],
   'so-graph-mirror': [indexed.length, 'record the graph reports INDEXED'],
+  'so-mcp': [mcpCalls.length, 'request from Claude Code over MCP'],
 };
 for (const f of features) {
   const o = surfaceOther[f.key];
@@ -333,6 +338,7 @@ const HOW = {
   rovo: 'asked in Rovo chat',
   rest: "Jira's own workflow API",
   call: "the console's own request, sent from the signed-in Jira page",
+  mcp: 'asked from Claude Code, outside Atlassian, over MCP',
   auto: 'runs by itself on a schedule',
   none: 'not run',
 };

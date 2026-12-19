@@ -64,5 +64,6 @@ Stated plainly, because a submission that claims everything is verified is harde
 - **The permission filter was observed live only for a site admin.** Real Jira permission responses
   came back on every live check, but always "can see"; the definitive-no / inconclusive split is
   asserted in tests, not observed.
-- **External MCP clients are not yet proven.** The Decision Recorder agent called the actions inside
-  Rovo; a client outside Atlassian calling the app's MCP address has not been recorded.
+- **External MCP was proven with one client.** Claude Code called both tools from outside Atlassian on
+  Dec 19 ([record](../evidence/live/mcp-2026-12-19.json)); other MCP clients were not tried, and the
+  endpoint is an Atlassian Preview.

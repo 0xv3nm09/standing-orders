@@ -81,8 +81,10 @@ https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86
 Atlassian keeps this off until a site admin switches it on: **admin.atlassian.com** → **Apps →
 Sites → your site → Connected apps** → **Standing Orders** → **Details** tab → **Tools** section →
 turn on **Expose tools to MCP-compatible apps** → **Enable tools**.
-Then add the address as a custom connector in an MCP client (Claude, Cursor, VS Code), sign in, and
-pick your site. Two tools appear: `check-commitment` (ask it about SHIP-4 → **block**, citing
+Then add the address to an MCP client and sign in. With Claude Code:
+`claude mcp add --transport http standing-orders https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86`,
+then `/mcp` → standing-orders → Authenticate, and pick your site (we ran it this way on Dec 19 —
+[the record](../evidence/live/mcp-2026-12-19.json)). Claude, Cursor and VS Code take the same address. Two tools appear: `check-commitment` (ask it about SHIP-4 → **block**, citing
 CMT-0007) and `propose-commitment` (drafts only). `record-override` is deliberately not offered: an
 outside agent can ask and propose, never overturn a decision. Ask by issue key: if the call cannot
 see your Jira data, the app answers **unavailable**, never a silent allow.

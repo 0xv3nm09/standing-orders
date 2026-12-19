@@ -34,6 +34,15 @@ captions:
   check-how-it-decided.jpg: How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited.
   panel-verdict-ship4.jpg: Check this work on SHIP-4 in the panel — blocked by CMT-0007, who decided it and when, its evidence, and the override.
   panel-how-it-decided.jpg: The same nine steps inside the Jira panel on SHIP-4.
+  mcp-0-connected-two-tools.jpg: Claude Code connected to the app's MCP address — authenticated, two tools.
+  mcp-0b-tool-list.jpg: The two tools Claude Code sees — check (read-only) and propose. No override.
+  mcp-1-check-ship4-block.jpg: Claude Code asks about SHIP-4 over MCP — BLOCK, citing CMT-0007, with every step of how it decided.
+  mcp-1b-audit-log-block.jpg: The same check on the app's own audit log, under the signed-in person's name.
+  mcp-2-check-unrelated-allow.jpg: An unrelated change asked over MCP — ALLOW; nothing binds it.
+  mcp-3-check-ship7-replaced.jpg: SHIP-7 over MCP — BLOCK, and the two replaced decisions shown as dropped.
+  mcp-4-propose-ship5-draft.jpg: Claude Code proposes a decision from SHIP-5's thread — saved as a draft that binds nothing.
+  mcp-4b-register-one-draft.jpg: The register after the proposal — one draft, the binding count unchanged.
+  mcp-5-override-refused.jpg: Asked to override CMT-0007, Claude Code declines — no override tool is offered over MCP.
   mcp-tools-enabled.jpg: Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on.
   issue-ship18-decision-record.jpg: SHIP-18 on the site — the evidence behind CMT-0007, with why it was decided and what it means for work.
   issue-ship4-description.jpg: SHIP-4 on the site — the blocked job, and where to find the Standing Orders panel.
@@ -94,9 +103,9 @@ groups:
         name: The same checks for outside AI tools (MCP)
         everyday: Lets AI tools outside Jira ask the same question through a standard plug.
         judges: One answer for every agent, inside Atlassian or not.
-        how: [none]
-        why_not: switched on for the demo site on Dec 19; no outside MCP client has called it yet
-        screens: [mcp-tools-enabled.jpg]
+        how: [mcp]
+        proof: evidence/live/mcp-2026-12-19.json
+        screens: [mcp-tools-enabled.jpg, mcp-0-connected-two-tools.jpg, mcp-1-check-ship4-block.jpg, mcp-1b-audit-log-block.jpg, mcp-2-check-unrelated-allow.jpg, mcp-3-check-ship7-replaced.jpg, mcp-4-propose-ship5-draft.jpg, mcp-4b-register-one-draft.jpg, mcp-5-override-refused.jpg]
       - key: proposeFromThread
         name: Propose from this thread
         everyday: The panel's button that turns a ticket's discussion into a draft decision.

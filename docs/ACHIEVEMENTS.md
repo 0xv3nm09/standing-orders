@@ -6,13 +6,13 @@ Every feature of Standing Orders, in plain words, with its proof from a real Jir
 **https://one-atlas-vipr.atlassian.net**, exported 2026-12-17T20:43:12.242Z (UTC). Open a feature to see what it does, why it
 matters, its name in the code, how many times it ran on the site, and screenshots taken there.
 
-**29 of 32 features ran on the live site**, with 21 screenshots.
-Not shown yet: The same checks for outside AI tools (MCP) (switched on for the demo site on Dec 19; no outside MCP client has called it yet); Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
+**30 of 32 features ran on the live site**, with 29 screenshots.
+Not shown yet: Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
 
 Call counts are the app's own call ledger, in [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) — recompute one with
 `jq '.calls' evidence/live/bundle-2026-12-17T20-43-12-242Z.json`. The words come from [features.yaml](features.yaml); the numbers never do.
 
-How a feature was run: **ui** — clicked in Jira · **rovo** — asked in Rovo chat · **rest** — Jira's own workflow API · **call** — the console's own request, sent from the signed-in Jira page · **auto** — runs by itself on a schedule · **none** — not run.
+How a feature was run: **ui** — clicked in Jira · **rovo** — asked in Rovo chat · **rest** — Jira's own workflow API · **call** — the console's own request, sent from the signed-in Jira page · **mcp** — asked from Claude Code, outside Atlassian, over MCP · **auto** — runs by itself on a schedule · **none** — not run.
 
 ## See what binds the work
 
@@ -122,15 +122,31 @@ Rovo agents get the same answer a person gets, and they can propose but never de
 </details>
 
 <details>
-<summary><b>The same checks for outside AI tools (MCP)</b> — ⏳ not shown on the site yet</summary>
+<summary><b>The same checks for outside AI tools (MCP)</b> — ✅ ran on the site</summary>
 
 - **What it is:** Lets AI tools outside Jira ask the same question through a standard plug.
 - **Why it matters:** One answer for every agent, inside Atlassian or not.
 - **In the code:** `so-mcp` (rovo:mcp)
-- **How it ran here:** not run — switched on for the demo site on Dec 19; no outside MCP client has called it yet
-- **Proof:** none on file yet
+- **How it ran here:** asked from Claude Code, outside Atlassian, over MCP
+- **Proof:** 5 × request from Claude Code over MCP in the audit log · [mcp-2026-12-19.json](../evidence/live/mcp-2026-12-19.json)
 
 <a href="../evidence/live/screens/mcp-tools-enabled.jpg"><img src="../evidence/live/screens/mcp-tools-enabled.jpg" width="360" alt="Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on."></a><br><sub>Atlassian Administration on the demo site — Standing Orders 4.12.0 with Expose tools to MCP-compatible apps switched on.</sub>
+
+<a href="../evidence/live/screens/mcp-0-connected-two-tools.jpg"><img src="../evidence/live/screens/mcp-0-connected-two-tools.jpg" width="360" alt="Claude Code connected to the app's MCP address — authenticated, two tools."></a><br><sub>Claude Code connected to the app's MCP address — authenticated, two tools.</sub>
+
+<a href="../evidence/live/screens/mcp-1-check-ship4-block.jpg"><img src="../evidence/live/screens/mcp-1-check-ship4-block.jpg" width="360" alt="Claude Code asks about SHIP-4 over MCP — BLOCK, citing CMT-0007, with every step of how it decided."></a><br><sub>Claude Code asks about SHIP-4 over MCP — BLOCK, citing CMT-0007, with every step of how it decided.</sub>
+
+<a href="../evidence/live/screens/mcp-1b-audit-log-block.jpg"><img src="../evidence/live/screens/mcp-1b-audit-log-block.jpg" width="360" alt="The same check on the app's own audit log, under the signed-in person's name."></a><br><sub>The same check on the app's own audit log, under the signed-in person's name.</sub>
+
+<a href="../evidence/live/screens/mcp-2-check-unrelated-allow.jpg"><img src="../evidence/live/screens/mcp-2-check-unrelated-allow.jpg" width="360" alt="An unrelated change asked over MCP — ALLOW; nothing binds it."></a><br><sub>An unrelated change asked over MCP — ALLOW; nothing binds it.</sub>
+
+<a href="../evidence/live/screens/mcp-3-check-ship7-replaced.jpg"><img src="../evidence/live/screens/mcp-3-check-ship7-replaced.jpg" width="360" alt="SHIP-7 over MCP — BLOCK, and the two replaced decisions shown as dropped."></a><br><sub>SHIP-7 over MCP — BLOCK, and the two replaced decisions shown as dropped.</sub>
+
+<a href="../evidence/live/screens/mcp-4-propose-ship5-draft.jpg"><img src="../evidence/live/screens/mcp-4-propose-ship5-draft.jpg" width="360" alt="Claude Code proposes a decision from SHIP-5's thread — saved as a draft that binds nothing."></a><br><sub>Claude Code proposes a decision from SHIP-5's thread — saved as a draft that binds nothing.</sub>
+
+<a href="../evidence/live/screens/mcp-4b-register-one-draft.jpg"><img src="../evidence/live/screens/mcp-4b-register-one-draft.jpg" width="360" alt="The register after the proposal — one draft, the binding count unchanged."></a><br><sub>The register after the proposal — one draft, the binding count unchanged.</sub>
+
+<a href="../evidence/live/screens/mcp-5-override-refused.jpg"><img src="../evidence/live/screens/mcp-5-override-refused.jpg" width="360" alt="Asked to override CMT-0007, Claude Code declines — no override tool is offered over MCP."></a><br><sub>Asked to override CMT-0007, Claude Code declines — no override tool is offered over MCP.</sub>
 
 </details>
 
