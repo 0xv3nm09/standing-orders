@@ -146,6 +146,12 @@ D5 within the hour; D6 was found by asking what else that blind spot covered.
 - **`forge lint` warns that `app.rovo` is required with `rovo:mcp` from 5 Jan 2027, while
   `@forge/manifest` 13.11.0 — the version the same CLI ships — rejects `app.rovo` as an unknown
   property.** The field cannot be added until the schema accepts it; it is tracked under Known gaps.
+- **`rovo:mcp` external access (Preview) has three sharp edges for a Jira + Confluence app,** all
+  reported by other developers: the admin switch can show *Enabled* while the endpoint still says the
+  app is *not allowed to expose its tools* (fixed by turning it on while Confluence is disconnected);
+  tools can run in the **Confluence** installation, whose storage is empty; and `asUser()` tools can
+  loop on *User consent required*. The second one would turn a scoped check into a silent allow, so
+  the agent/MCP path now refuses when the installation it runs in holds no register.
 - **`@forge/manifest` validation without a login** is genuinely useful and underadvertised. It is
   wired to `npm run manifest:validate` and runs in CI on every push, which caught two module
   mistakes before any deploy.

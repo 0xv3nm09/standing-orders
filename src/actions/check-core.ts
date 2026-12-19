@@ -205,6 +205,37 @@ export async function runCheck(
     };
   }
 
+  // Register presence (agent/MCP path only, fail closed): an external MCP
+  // call may run in another product's installation of this app, whose
+  // storage is empty. An empty register there is not "nothing binds".
+  if (options.surface === 'action') {
+    let present = false;
+    try {
+      present = await store.registerExists();
+    } catch {
+      present = false;
+    }
+    if (!present) {
+      try {
+        await audit('check-failed', accountId, undefined, {
+          surface: options.surface,
+          selectors: parsed.selectors,
+          reason: 'register_not_found',
+        });
+      } catch {
+        // Audit failure must not mask the refusal.
+      }
+      return {
+        verdict: 'unavailable',
+        reason: 'store_read_failed',
+        partial: false,
+        message:
+          'No decision register was found where this call ran — nothing was verified. If your team records decisions in Jira, check from the Jira issue panel, or ask again by issue key.',
+        checkedAt,
+      };
+    }
+  }
+
   const resolved = await resolveBindingSet({
     selectors: parsed.selectors,
     onDate: checkedAt.slice(0, 10),

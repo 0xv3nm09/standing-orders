@@ -78,12 +78,14 @@ The app is also an MCP server, at its own address:
 https://mcp.atlassian.com/forge/7a522f7c-1cb6-4631-ad4c-769e1d322a86
 ```
 
-Atlassian keeps this off until a site admin switches it on: **admin.atlassian.com** → your site →
-**Apps → Sites → your site → Connected apps** → **Standing Orders** → app details → enable its tools.
+Atlassian keeps this off until a site admin switches it on: **admin.atlassian.com** → **Apps →
+Sites → your site → Connected apps** → **Standing Orders** → **Details** tab → **Tools** section →
+turn on **Expose tools to MCP-compatible apps** → **Enable tools**.
 Then add the address as a custom connector in an MCP client (Claude, Cursor, VS Code), sign in, and
 pick your site. Two tools appear: `check-commitment` (ask it about SHIP-4 → **block**, citing
 CMT-0007) and `propose-commitment` (drafts only). `record-override` is deliberately not offered: an
-outside agent can ask and propose, never overturn a decision.
+outside agent can ask and propose, never overturn a decision. Ask by issue key: if the call cannot
+see your Jira data, the app answers **unavailable**, never a silent allow.
 
 ## What you just tested
 
@@ -100,5 +102,7 @@ Every feature, with its proof from the live site, is in [`docs/ACHIEVEMENTS.md`]
 | No panel on SHIP-4 | Use the **app actions** icon under the title → **Standing Orders** |
 | SHIP-4 moves to In Progress | The validator is not on the Start Progress transition yet — step 5 |
 | No **Ask Rovo** button | Rovo is not on your site yet; steps 1–5 do not need it |
-| MCP client sees no tools | The admin switch in step 7 is off for your site |
+| MCP client sees no tools, or no site to pick at sign-in | The admin switch in step 7 is off for your site |
+| MCP: *not allowed to expose its tools* with the switch on | A Preview issue for apps on Jira **and** Confluence: disconnect Confluence for Standing Orders, turn the switch on, then reconnect Confluence |
+| MCP: *No decision register was found* | The call ran where your Jira data isn't visible; check from the Jira panel instead |
 | Anything else | [Open an issue](https://github.com/0xv3nm09/standing-orders/issues) |

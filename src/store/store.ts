@@ -220,6 +220,23 @@ export async function setAdvisory(value: boolean): Promise<void> {
   }
 }
 
+/**
+ * Does this installation hold a decision register at all — any commitment
+ * ever written, or the example team? Used only on the agent/MCP path: an
+ * external MCP call can run in a different product's installation (e.g.
+ * Confluence) whose storage is empty, and an empty register there must not
+ * read as "nothing binds". Strictly a presence check: one key is enough.
+ */
+export async function registerExists(): Promise<boolean> {
+  try {
+    if ((await kvs.get<boolean>('config:seeded')) === true) return true;
+    const page = await kvs.query().where('key', WhereConditions.beginsWith('commitment:')).limit(1).getMany();
+    return (page.results?.length ?? 0) > 0;
+  } catch (e) {
+    throw new StoreUnavailableError(e);
+  }
+}
+
 export async function isSeeded(): Promise<boolean> {
   try {
     return (await kvs.get<boolean>('config:seeded')) ?? false;

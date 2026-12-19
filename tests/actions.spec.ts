@@ -64,6 +64,7 @@ vi.mock('../src/store/store', () => ({
   }),
   listAllCommitments: vi.fn(async () => [...records.values()] as never[]),
   isAdvisory: vi.fn(async () => false),
+  registerExists: vi.fn(async () => records.size > 0),
 }));
 
 vi.mock('../src/assist/assist', () => {
@@ -304,6 +305,26 @@ describe('identity gate — the check surface never runs unverified (FR-13)', ()
     // records 'a' is project:SHIP-scoped and visible: block, not silent narrowing
     if (result.verdict !== 'block') throw new Error(`expected block, got ${result.verdict}`);
     expect(result.citing?.id).toBe('a');
+  });
+});
+
+describe('register presence — an empty installation never reads as allow (MCP)', () => {
+  it('an agent/MCP check where no register exists refuses instead of allowing', async () => {
+    const { runCheck: realRunCheck } = (await vi.importActual('../src/actions/check-core')) as typeof import('../src/actions/check-core');
+    // records is empty: the call ran in an installation with no decisions stored
+    const result = await realRunCheck({ selectors: ['component:payments'] }, 'caller', { surface: 'action' });
+    if (result.verdict !== 'unavailable') throw new Error(`expected unavailable, got ${result.verdict}`);
+    expect(result.message).toContain('No decision register was found');
+    const failed = audits.find((a) => (a as { action: string }).action === 'check-failed') as
+      | { detail?: { reason?: string } }
+      | undefined;
+    expect(failed?.detail?.reason).toBe('register_not_found');
+  });
+
+  it('the panel path is unchanged: an empty register there still answers allow', async () => {
+    const { runCheck: realRunCheck } = (await vi.importActual('../src/actions/check-core')) as typeof import('../src/actions/check-core');
+    const result = await realRunCheck({ selectors: ['component:payments'] }, 'caller', { surface: 'panel' });
+    expect(result.verdict).toBe('allow');
   });
 });
 

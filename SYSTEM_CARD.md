@@ -63,6 +63,10 @@ These are real and currently true. None is a to-do disguised as a caveat.
    actor. Every other mutation records actor and UTC timestamp. Tracked as G7.
 6. **The permission probe costs a request per candidate record.** Fine at seed scale; a site with
    thousands of commitments in one scope would need batching.
-7. **Teamwork Graph integration is write-only.** Confirmed decisions are pushed as
+7. **External MCP calls may land in another product's installation.** Atlassian's Preview MCP
+   endpoint can run a tool in the app's Confluence installation, whose storage holds no decisions.
+   The agent/MCP path therefore checks that a register exists before resolving; where none does it
+   answers `unavailable`, never `allow` (`registerExists`, tested in `tests/actions.spec.ts`).
+8. **Teamwork Graph integration is write-only.** Confirmed decisions are pushed as
    `atlassian:document` objects. The graph has no Decision object type to push into, and the read
    API was in Preview as of 11 Nov 2026.
