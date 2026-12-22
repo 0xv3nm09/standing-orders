@@ -6,7 +6,7 @@ Every feature of Standing Orders, in plain words, with its proof from a real Jir
 **https://one-atlas-vipr.atlassian.net**, exported 2026-12-17T20:43:12.242Z (UTC). Open a feature to see what it does, why it
 matters, its name in the code, how many times it ran on the site, and screenshots taken there.
 
-**30 of 32 features ran on the live site**, with 31 screenshots.
+**30 of 32 features ran on the live site**, with 33 screenshots.
 Not shown yet: Daily mirror sync (it has not run since the call ledger was added); Remove example data (it deletes the SHIP project the demo runs on, so it is never run on the demo site).
 
 Call counts are the app's own call ledger, in [bundle-2026-12-17T20-43-12-242Z.json](../evidence/live/bundle-2026-12-17T20-43-12-242Z.json) — recompute one with
@@ -52,6 +52,8 @@ Open any Jira issue and the decisions that apply to it are right there, newest f
 - **In the code:** `runCheck` (resolver) · ledger name `resolver:runCheck`
 - **How it ran here:** clicked in Jira; the console's own request, sent from the signed-in Jira page
 - **Proof:** 3 calls in the ledger — `jq '.calls["resolver:runCheck"]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` · 8 × block from the issue panel in the audit log
+
+<a href="../evidence/live/screens/panel-verdict-ship4-dec22.jpg"><img src="../evidence/live/screens/panel-verdict-ship4-dec22.jpg" width="360" alt="Dec 22, current wording — Check this work on SHIP-4 is blocked by CMT-0007, with who decided it, when, the evidence and an override that needs a reason."></a><br><sub>Dec 22, current wording — Check this work on SHIP-4 is blocked by CMT-0007, with who decided it, when, the evidence and an override that needs a reason.</sub>
 
 <a href="../evidence/live/screens/panel-check-ship4.jpg"><img src="../evidence/live/screens/panel-check-ship4.jpg" width="360" alt="Check this work on SHIP-4 — the verdict names the standing decision, who made it and when."></a><br><sub>Check this work on SHIP-4 — the verdict names the standing decision, who made it and when.</sub>
 
@@ -282,6 +284,8 @@ A Jira workflow transition is refused while a narrow decision still binds the is
 - **In the code:** `so-validator` (jira:workflowValidator) · ledger name `workflow:validator`
 - **How it ran here:** Jira's own workflow API; clicked in Jira
 - **Proof:** 3 calls in the ledger — `jq '.calls["workflow:validator"]' evidence/live/bundle-2026-12-17T20-43-12-242Z.json` · 2 × transition refused, on the record in the audit log · [gate-2026-12-17T20-34-57Z.json](../evidence/live/gate-2026-12-17T20-34-57Z.json)
+
+<a href="../evidence/live/screens/gate-refused-ship4-dec22.jpg"><img src="../evidence/live/screens/gate-refused-ship4-dec22.jpg" width="360" alt="Dec 22, current wording — Jira refuses Start Progress on SHIP-4, citing CMT-0007, and the issue stays in To Do."></a><br><sub>Dec 22, current wording — Jira refuses Start Progress on SHIP-4, citing CMT-0007, and the issue stays in To Do.</sub>
 
 <a href="../evidence/live/screens/gate-refused-ship4-production.jpg"><img src="../evidence/live/screens/gate-refused-ship4-production.jpg" width="360" alt="Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do."></a><br><sub>Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do.</sub>
 

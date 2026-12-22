@@ -20,6 +20,7 @@ captions:
   panel-ship4.jpg: The Standing Orders panel on SHIP-4 — the decisions that bind it, with owner, date, scope and evidence.
   panel-check-ship4.jpg: Check this work on SHIP-4 — the verdict names the standing decision, who made it and when.
   gate-refused-ship4.jpg: Dec 17, development install — Jira refuses Start Progress on SHIP-4, citing the override that was binding at the time (CMT-00F3).
+  gate-refused-ship4-dec22.jpg: Dec 22, current wording — Jira refuses Start Progress on SHIP-4, citing CMT-0007, and the issue stays in To Do.
   gate-refused-ship4-production.jpg: Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do.
   agent-check.jpg: The Decision Recorder in Rovo chat checks SHIP-4 and answers Block, with the citing decision.
   agent-draft.jpg: The agent drafts a decision from the SHIP-5 discussion; the draft binds nothing until a person confirms.
@@ -33,6 +34,7 @@ captions:
   use-cases.jpg: The use cases run on the site — each verdict next to what was expected.
   use-cases-explained.jpg: Run all on the site — every case as expected, what each one checked, a one-line summary of how it decided, and where to look next.
   check-how-it-decided.jpg: How it decided, in nine plain steps — what was read, what was set aside and why, what still binds, and which decision is cited.
+  panel-verdict-ship4-dec22.jpg: Dec 22, current wording — Check this work on SHIP-4 is blocked by CMT-0007, with who decided it, when, the evidence and an override that needs a reason.
   panel-verdict-ship4.jpg: Check this work on SHIP-4 in the panel — blocked by CMT-0007, who decided it and when, its evidence, and the override.
   panel-how-it-decided.jpg: The same nine steps inside the Jira panel on SHIP-4.
   mcp-0-connected-two-tools.jpg: Claude Code connected to the app's MCP address — authenticated, two tools.
@@ -72,7 +74,7 @@ groups:
         everyday: One button that says whether the work is allowed, and which rule says no.
         judges: The verdict names a person, a date and the evidence, and replays to the same receipt.
         how: [ui, call]
-        screens: [panel-check-ship4.jpg, panel-verdict-ship4.jpg, panel-how-it-decided.jpg]
+        screens: [panel-verdict-ship4-dec22.jpg, panel-check-ship4.jpg, panel-verdict-ship4.jpg, panel-how-it-decided.jpg]
 
   - title: Agents ask before they act
     lead: Rovo agents get the same answer a person gets, and they can propose but never decide.
@@ -173,7 +175,7 @@ groups:
         everyday: Jira itself refuses to start a task that breaks a team rule, and says which rule.
         judges: Enforcement in Jira's own workflow, scoped so project-wide decisions inform but do not block.
         how: [rest, ui]
-        screens: [gate-refused-ship4-production.jpg, gate-validator-production.jpg, gate-refused-ship4.jpg]
+        screens: [gate-refused-ship4-dec22.jpg, gate-refused-ship4-production.jpg, gate-validator-production.jpg, gate-refused-ship4.jpg]
         proof: evidence/live/gate-2026-12-17T20-34-57Z.json
       - key: setAdvisory
         name: Advisory mode switch

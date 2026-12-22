@@ -94,7 +94,7 @@
     "ledgerInBundle": true,
     "total": 32,
     "provenLive": 30,
-    "screenshots": 31,
+    "screenshots": 33,
     "groups": [
       {
         "title": "See what binds the work",
@@ -476,6 +476,10 @@
           "note": null,
           "screens": [
             {
+              "file": "evidence/live/screens/gate-refused-ship4-dec22.jpg",
+              "caption": "Dec 22, current wording — Jira refuses Start Progress on SHIP-4, citing CMT-0007, and the issue stays in To Do."
+            },
+            {
               "file": "evidence/live/screens/gate-refused-ship4-production.jpg",
               "caption": "Dec 19, production install — Jira refuses Start Progress on SHIP-4 citing CMT-0007, and the issue stays in To Do."
             },
@@ -618,6 +622,10 @@
           "proof": null,
           "note": null,
           "screens": [
+            {
+              "file": "evidence/live/screens/panel-verdict-ship4-dec22.jpg",
+              "caption": "Dec 22, current wording — Check this work on SHIP-4 is blocked by CMT-0007, with who decided it, when, the evidence and an override that needs a reason."
+            },
             {
               "file": "evidence/live/screens/panel-check-ship4.jpg",
               "caption": "Check this work on SHIP-4 — the verdict names the standing decision, who made it and when."
