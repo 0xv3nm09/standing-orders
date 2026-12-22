@@ -49,7 +49,7 @@ Call counts come from the call ledger in the bundle (every entry point counts it
 | --- | --- | --- | --- | --- |
 | **Standing Orders** `so-issue-panel` | jira:issuePanel | — | 8 × block from the issue panel | ✅ |
 | **Standing Orders** `so-console` | jira:globalPage | — | 18 × console action on the record | ✅ |
-| **Check standing commitments** `check-commitment` | action | 1 | 3 × block from the Rovo agent / MCP action | ✅ |
+| **Check standing decisions** `check-commitment` | action | 1 | 3 × block from the Rovo agent / MCP action | ✅ |
 | **Propose a decision from a discussion** `propose-commitment` | action | 1 | 4 × draft the agent proposed | ✅ |
 | **Record an override** `record-override` | action | 1 | — | ✅ |
 | **Decision Recorder** `so-capture-agent` | rovo:agent | — | 7 × agent check or draft on the record | ✅ |

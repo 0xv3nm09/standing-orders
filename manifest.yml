@@ -65,10 +65,10 @@ modules:
   # ── Actions (the executable unit; exposed to Rovo agents and MCP) ────────
   action:
     - key: check-commitment
-      name: Check standing commitments
+      name: Check standing decisions
       function: checkCommitment
       actionVerb: GET
-      description: Returns the commitments binding a given Jira issue, project,
+      description: Returns the standing decisions binding a given Jira issue, project,
         component or selector context, with a deterministic allow/block verdict
         and full provenance.
       # Without declared inputs Rovo has nowhere to put the issue key and
@@ -91,7 +91,7 @@ modules:
       name: Propose a decision from a discussion
       function: proposeCommitment
       actionVerb: CREATE
-      description: Reads an issue discussion and proposes a draft commitment. Drafts
+      description: Reads an issue discussion and proposes a draft decision. Drafts
         never bind; a human must confirm.
       inputs:
         issueKey:
@@ -105,7 +105,7 @@ modules:
       function: recordOverride
       actionVerb: UPDATE
       description: Overrides a block on the record — requires a reason and creates a
-        new commitment superseding the blocker. Never silent.
+        new decision that replaces the blocker. Never silent.
       inputs:
         commitmentId:
           title: Decision id
@@ -131,12 +131,12 @@ modules:
     - key: so-capture-agent
       name: Decision Recorder
       description: Drafts a decision record from a Jira discussion for a human to
-        confirm. It can also check what a team has committed to.
+        confirm. It can also check which team decisions bind a piece of work.
       icon: resource:so-agent-assets;icon.svg
       prompt: resource:so-agent-assets;capture-prompt.md
       conversationStarters:
         - Propose a decision from this thread
-        - What commitments bind SHIP-4?
+        - What decisions bind SHIP-4?
         - Check a change against standing decisions
       actions:
         - propose-commitment

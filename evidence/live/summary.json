@@ -242,7 +242,7 @@
         "kind": "module",
         "type": "action",
         "key": "check-commitment",
-        "name": "Check standing commitments",
+        "name": "Check standing decisions",
         "entry": "action:check-commitment",
         "calls": {
           "count": 1,
