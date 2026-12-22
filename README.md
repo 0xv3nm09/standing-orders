@@ -54,6 +54,8 @@ Settled decisions (*EU data stays in Frankfurt*, *payments writes go through the
 threads nobody re-reads. People re-argue them; AI agents never see them. 44% of developers want prior
 team decisions as AI context, and 6.6% would trust an AI with an important decision
 ([Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/)).
+**Who it's for:** software teams on Jira. The leads and architects who make the calls, the developers
+who need the reason on the issue in front of them, and the AI agents now doing part of the work.
 → [Who has the problem, and the evidence](docs/EVIDENCE.md#potential-impact-20)
 
 ## How it works
@@ -152,13 +154,17 @@ make guarantee         # reproduce: 0 false allows
 
 ## Judging criteria
 
-- **Technological implementation**: one resolver behind five callers, a model-free verdict enforced by the import graph, 235 tests.
-- **Design**: one click to a working example team, and plain-word answers in Jira.
-- **Potential impact**: decisions agents can't miss, where the Teamwork Graph has no Decision type.
-- **Innovation**: decisions that supersede each other, cited verdicts, replayable receipts.
-- **Presentation**: every claim linked to the file it comes from.
+Each criterion is 20%. The judges' question, answered, and where to check it.
 
-→ [EVIDENCE](docs/EVIDENCE.md) (each criterion mapped to its proof) · [BONUS](docs/BONUS.md) (the MCP, Rovo and Teamwork Graph write-ups)
+| Criterion | Answer | Check it |
+| --- | --- | --- |
+| **Technological implementation**<br>*working, non-trivial, not a wrapper or one hardcoded path* | One deterministic check engine behind five entry points: issue panel, workflow, console, Rovo agent and MCP. It reads your issue and the register live, checks permissions as the person asking, and refuses rather than guesses when it cannot verify. 235 tests. Change a decision and the next verdict changes. | [JUDGES](docs/JUDGES.md) steps 1–5, then **step 8, off the script** · `make guarantee` |
+| **Design**<br>*a complete, coherent product* | One loop, start to finish: a decision is recorded (or drafted by the agent from a thread), confirmed by a person, binds the work, takes exceptions only with a named reason, is replaced by a newer one, and stays findable in the audit log and Rovo Search. | [ACHIEVEMENTS](docs/ACHIEVEMENTS.md), each step screenshotted on a real site |
+| **Potential impact**<br>*a real problem, a real audience, solved as shown* | Teams on Jira whose people and AI agents keep acting against decisions already made. SHIP-4 shows the fix: a payout job that would write straight to the payments database is stopped in the panel, in Jira's workflow and for an outside AI agent, each time citing the June decision that forbids it. | [The problem](#the-problem) · [Proven on a real Jira site](#proven-on-a-real-jira-site) |
+| **Innovation**<br>*novel, and different from existing concepts* | Decision records and wiki pages describe decisions but bind nothing. Workflow rules and policy code bind, but carry no owner, date, evidence or successor. Here a decision is both: it binds work, replaces its predecessor, and answers with a citation and a replayable receipt, for people and AI agents alike. | [EVIDENCE §Innovation](docs/EVIDENCE.md#innovationidea-20) |
+| **Presentation**<br>*end-to-end video; problem, audience, why it matters* | The video follows one issue from start to finish: the problem, Jira refusing the work, an outside AI agent refused the same way, the exception on the record, and the install. This README opens with the same three answers. | Demo video ⏳ · this README |
+
+→ [EVIDENCE](docs/EVIDENCE.md) (each criterion, line by line, with its proof) · [BONUS](docs/BONUS.md) (the MCP, Rovo and Teamwork Graph write-ups)
 
 ## Rules compliance
 

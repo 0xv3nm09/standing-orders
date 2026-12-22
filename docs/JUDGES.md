@@ -91,6 +91,19 @@ CMT-0007) and `propose-commitment` (drafts only). `record-override` is deliberat
 outside agent can ask and propose, never overturn a decision. Ask by issue key: if the call cannot
 see your Jira data, the app answers **unavailable**, never a silent allow.
 
+## 8. Go off the script (2 minutes)
+
+Nothing above replays a recording: every check reads your Jira issue and the register at the moment
+you ask. Change the inputs and the answer changes with them.
+
+- **Replace a decision.** On **SHIP-4**, in the panel, choose **Supersede…** on CMT-0007 and write
+  your own replacement. **Check this work** again: the verdict now cites *your* decision, and
+  CMT-0007 is counted under **Replaced**, still on the record.
+- **Schedule one.** On any issue, **Record a decision** with scope `component:payments` and an
+  effective date next week. It shows as not yet in force and binds nothing until that date.
+- **Ask about something that is not an issue.** Over MCP (step 7), check `repo:ship-api`: it cites
+  the EU data-residency decision, CMT-0002. Check a repository no decision covers: **allow**.
+
 ## What you just tested
 
 The same deterministic core answered every surface — the panel, the use cases, the gate and, with
