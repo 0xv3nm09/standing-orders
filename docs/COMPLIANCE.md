@@ -20,8 +20,8 @@ requirement into something easier to satisfy.
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| Installation link for a judge's test environment | ⚠️ | registered and installed on a development site (Dec 17); the production deploy and the distribution link come after the full run-through |
-| "all instructions for judges to test" | ⚠️ **written against the app's own flows; the link they begin with does not exist yet, so they cannot be rehearsed on a real site until it does** | `../../submission/judge-instructions.md` (kept outside the repo) |
+| Installation link for a judge's test environment | ✅ | production 2.4.0 distribution link (Jira required, Confluence optional) in [`JUDGES.md`](JUDGES.md); installed from it onto a brand-new site on Dec 18 and run from zero — [`../evidence/live/fresh-install/`](../evidence/live/fresh-install/) |
+| "all instructions for judges to test" | ✅ **rehearsed cold on a brand-new site** | [`JUDGES.md`](JUDGES.md): install, load the example team, run every use case, the workflow gate, the Rovo agent, and MCP from an outside client |
 | Demo video "under 5 minutes", public on YouTube | ❌ | not recorded — [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G2 |
 | "must function as depicted in the video" | ❌ | depends on the two rows above |
 | Category + bonus selections with supporting materials | ✅ | this document and the README's Atlassian surface table |
@@ -46,7 +46,7 @@ Only one Bonus Prize is winnable per submission; three are qualified on module e
 | --- | --- | --- |
 | Originality — "newly created during the submission period" | ✅ | Submission period opened Oct 27, 2026; first commit **2026-11-08**. The history was deliberately re-initialised on Nov 8 to a single clean commit — the earlier lineage is kept as a private bundle outside this repo and starts **2026-11-07**, also inside the window, so the claim does not depend on the rewrite. Verify: `git log --reverse --date=iso --format='%ad %s' \| head -1`, and [`RECORDS.md`](RECORDS.md) §Repo history note |
 | Sole original work; no sponsor support | ✅ | single-author history; `git log --format='%an' \| sort -u` |
-| No infringing third-party material | ✅ | the only images are the ten screenshots in `docs/screenshots/`, captured by script from this app's own web build; the web build bundles Geist and Geist Mono under SIL OFL 1.1; no audio or video. The one icon, [`src/agent/icon.svg`](../src/agent/icon.svg), is original. Full accounting in [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) |
+| No infringing third-party material | ✅ | the images are of three kinds, all made for this repo: screenshots of this app's own web build (`docs/screenshots/`, captured by script); screenshots of this app running on our own Jira site and of Claude Code calling its MCP tools (`evidence/live/screens/`, `evidence/live/fresh-install/`), where Atlassian's and Anthropic's interfaces appear only as the place the app runs or the client that called it, never as our branding; and the banner and posters (`docs/posters/`), rendered from the committed data by `scripts/render_posters.mjs`. The web build bundles Geist and Geist Mono under SIL OFL 1.1; no audio or video. The one icon, [`src/agent/icon.svg`](../src/agent/icon.svg), is original. Full accounting in [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) |
 | No malware | ✅ | no network egress outside `@forge/*`; no `eval`, no dynamic `import()` of remote code, no shell execution anywhere in `src/` |
 | Open source not required; licence permitted | ✅ | Apache-2.0 at repo root — [`../LICENSE`](../LICENSE) |
 | Entrant retains IP; sponsor gets a judging licence | ✅ | Apache-2.0 grants more than the judging licence requires; ownership is retained |
