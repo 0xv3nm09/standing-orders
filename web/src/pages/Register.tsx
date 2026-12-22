@@ -157,14 +157,14 @@ export function RegisterPage() {
                 </div>} />
             ))}
             {active.map((c) => (
-              <RecordRow key={c.id} c={c} advisory={s.advisory} aside={<button className="btn-quiet" onClick={() => { setEditing(editing === c.id ? null : c.id); setText(c.statement); }}><GitBranch size={14} />Supersede</button>}>
+              <RecordRow key={c.id} c={c} advisory={s.advisory} aside={<button className="btn-quiet" onClick={() => { setEditing(editing === c.id ? null : c.id); setText(c.statement); }}><GitBranch size={14} />Replace</button>}>
                 {editing === c.id && (
                   <div className="mt-3 space-y-2 rounded-lg border border-edge bg-surface p-3">
                     <p className="text-[12.5px] text-muted">The replacement goes active first; only then is this record marked replaced. A failure in between leaves <b className="text-ink">more</b> bound, never less.</p>
                     <textarea className="input min-h-[60px]" value={text} onChange={(e) => setText(e.target.value)} />
                     <div className="flex justify-end gap-2">
                       <button className="btn-ghost btn-sm" onClick={() => setEditing(null)}>Cancel</button>
-                      <button className="btn-primary btn-sm" disabled={text.trim() === c.statement || text.trim().length < 8} onClick={() => { s.supersede(c.id, text, 'you'); setEditing(null); }}>Supersede on the record</button>
+                      <button className="btn-primary btn-sm" disabled={text.trim() === c.statement || text.trim().length < 8} onClick={() => { s.supersede(c.id, text, 'you'); setEditing(null); }}>Replace on the record</button>
                     </div>
                   </div>
                 )}

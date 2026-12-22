@@ -96,7 +96,7 @@ see your Jira data, the app answers **unavailable**, never a silent allow.
 Nothing above replays a recording: every check reads your Jira issue and the register at the moment
 you ask. Change the inputs and the answer changes with them.
 
-- **Replace a decision.** On **SHIP-4**, in the panel, choose **Supersede…** on CMT-0007 and write
+- **Replace a decision.** On **SHIP-4**, in the panel, choose **Replace…** on CMT-0007 and write
   your own replacement. **Check this work** again: the verdict now cites *your* decision, and
   CMT-0007 is counted under **Replaced**, still on the record.
 - **Schedule one.** On any issue, **Record a decision** with scope `component:payments` and an

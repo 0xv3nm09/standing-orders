@@ -92,7 +92,7 @@ export function PanelPage() {
           {form && (
             <div className="space-y-2.5 rounded-xl border border-edge bg-surface p-3.5">
               <label className="block text-[12.5px] font-medium text-muted">Statement — write it as a rule, not a summary</label>
-              <textarea className="input min-h-[72px]" maxLength={280} value={statement} onChange={(e) => setStatement(e.target.value)} placeholder="Present-tense constraint, 280 characters at most" />
+              <textarea className="input min-h-[72px]" maxLength={280} value={statement} onChange={(e) => setStatement(e.target.value)} placeholder="A rule that holds today, e.g. Payments writes go through the ledger service only." />
               <div className="flex items-center justify-between text-[12px] text-faint"><span>Scope: <span className="chip">project:SHIP</span> <span className="chip">component:payments</span></span><span>{statement.length}/280</span></div>
               <div className="flex justify-end gap-2">
                 <button className="btn-ghost btn-sm" onClick={() => setForm(false)}>Cancel</button>

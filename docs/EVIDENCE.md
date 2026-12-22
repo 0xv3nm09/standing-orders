@@ -17,7 +17,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 
 > *Does the app feel like a genuine, working, non-trivial implementation when tested, not just a shallow wrapper or a single hardcoded demo path?*
 
-**In short:** every check reads the judge's own issue and the register at the moment of asking, through one engine shared by five entry points. Supersede a decision and the next verdict cites the new one.
+**In short:** every check reads the judge's own issue and the register at the moment of asking, through one engine shared by five entry points. Replace a decision and the next verdict cites the new one.
 
 | What | Proof |
 | --- | --- |

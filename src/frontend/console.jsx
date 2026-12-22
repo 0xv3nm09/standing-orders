@@ -54,7 +54,7 @@ const SEED_STEPS = [
   { key: 'components', label: 'Create payments and platform components' },
   { key: 'issues', label: `Create ${SEED_COUNTS.issues} example issues` },
   { key: 'discussion', label: `Write the ${SEED_COUNTS.comments}-comment decision thread` },
-  { key: 'commitments', label: `Write ${SEED_COUNTS.decisions} standing decisions (${SEED_COUNTS.chains} supersession chains)` },
+  { key: 'commitments', label: `Write ${SEED_COUNTS.decisions} standing decisions (${SEED_COUNTS.chains} of them replaced by newer ones)` },
   { key: 'finalize', label: 'Mark the example team ready' },
 ];
 
@@ -334,7 +334,7 @@ const App = () => {
     return (
       <Inline space="space.100" alignBlock="center">
         <Spinner size="small" />
-        <Text>Loading the commitment register…</Text>
+        <Text>Loading your team's decisions…</Text>
       </Inline>
     );
   }
@@ -694,6 +694,9 @@ const App = () => {
               ) : (
                 <Lozenge appearance="success">ENFORCING</Lozenge>
               )}
+              <Text size="small" color="color.text.subtlest">
+                {data.advisory ? 'checks only advise' : 'Jira refuses blocked work'}
+              </Text>
             </Inline>
             <Inline space="space.050" alignBlock="center">
               <Lozenge appearance="inprogress">LIVE</Lozenge>
@@ -709,7 +712,7 @@ const App = () => {
       </Box>
 
       {data.hiddenCount > 0 ? (
-        <SectionMessage appearance="information" title={`${data.hiddenCount} commitment${data.hiddenCount === 1 ? '' : 's'} outside your access`}>
+        <SectionMessage appearance="information" title={`${data.hiddenCount} decision${data.hiddenCount === 1 ? '' : 's'} outside your access`}>
           <Text>
             The register shows only what your product permissions can already see — the same filter
             your agents' checks run under. Nothing here was hidden by the app itself.
@@ -773,6 +776,10 @@ const App = () => {
 
         <TabPanel>
           <Stack space="space.200">
+            <Text size="small" color="color.text.subtlest">
+              Every decision on this site. Filter by where it applies, or show only those past their
+              review date. Open an issue to see just the ones that bind it.
+            </Text>
             <Inline spread="space-between" alignBlock="center">
               <Inline space="space.100" alignBlock="center" shouldWrap>
                 <MicroLabel>SCOPE</MicroLabel>
@@ -1111,7 +1118,7 @@ const App = () => {
             </Stack>
 
             <Stack space="space.100">
-              <MicroLabel>DIAGNOSTICS — EFFECTIVE CONFIGURATION AS DATA</MicroLabel>
+              <MicroLabel>DIAGNOSTICS — THE APP'S CURRENT SETTINGS, AS DATA</MicroLabel>
               <Text size="small" color="color.text.subtlest">
                 What the app currently believes, as JSON. View-only: records change through
                 supersession and override — audited flows — never by editing configuration.

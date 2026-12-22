@@ -110,7 +110,8 @@ export function CommitmentForm({
           maxLength={MAX_STATEMENT + 40}
         />
         <HelperMessage>
-          Present-tense constraint, max {MAX_STATEMENT} characters — currently{' '}
+          Write it as a rule that holds today, e.g. "Payments writes go through the ledger service
+          only." Up to {MAX_STATEMENT} characters — currently{' '}
           <Code>{statement.length}</Code>.
         </HelperMessage>
       </Stack>
@@ -129,6 +130,10 @@ export function CommitmentForm({
             { label: 'Requirement', value: 'requirement' },
           ]}
         />
+        <HelperMessage>
+          A decision is a choice the team made; a requirement is something the work must meet. Both
+          bind the same way.
+        </HelperMessage>
       </Stack>
 
       <Stack space="space.050">
@@ -143,8 +148,9 @@ export function CommitmentForm({
           isMonospaced
         />
         <HelperMessage>
-          Comma-separated selectors like <Code>project:KEY</Code>, <Code>component:name</Code>. Empty
-          means site-wide.
+          Where it applies, separated by commas: a project (<Code>project:KEY</Code>), a component
+          (<Code>component:name</Code>) or a repository (<Code>repo:name</Code>). Leave it empty to
+          apply across the whole site.
         </HelperMessage>
       </Stack>
 
@@ -159,6 +165,7 @@ export function CommitmentForm({
           placeholder="YYYY-MM-DD"
           isMonospaced
         />
+        <HelperMessage>The day it starts to bind. A future date schedules it.</HelperMessage>
       </Stack>
 
       <Stack space="space.050">
@@ -171,7 +178,10 @@ export function CommitmentForm({
           onChange={(e) => setEvidenceText(e.target.value)}
           placeholder="https://your-site.atlassian.net/browse/SHIP-4"
         />
-        <HelperMessage>At least one link is required for a binding record.</HelperMessage>
+        <HelperMessage>
+          A link to where it was decided: an issue, a page or a thread. A binding decision needs at
+          least one.
+        </HelperMessage>
       </Stack>
 
       <Inline space="space.050" alignBlock="center">

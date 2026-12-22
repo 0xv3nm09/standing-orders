@@ -203,7 +203,7 @@ const App = () => {
 
   const submitOverride = async () => {
     if (!overrideReason.trim()) {
-      setError('an override requires a reason — there is no silent path');
+      setError('Add a reason to record the override. Overrides are never silent.');
       return;
     }
     setBusy(true);
@@ -259,6 +259,10 @@ const App = () => {
                 Propose from this thread
               </LoadingButton>
             </Inline>
+            <Text size="small" color="color.text.subtlest">
+              Record a decision your team has settled, or let the app draft one from this issue's
+              comments. A draft binds nothing until someone confirms it.
+            </Text>
           </Stack>
 
           <Box
@@ -295,7 +299,7 @@ const App = () => {
                 </Inline>
               </Inline>
               <Inline space="space.050" alignBlock="center" shouldWrap>
-                <MicroLabel>SCOPE CHECKED</MicroLabel>
+                <MicroLabel>THIS ISSUE'S SCOPE</MicroLabel>
                 {(data.selectors ?? []).length === 0 ? (
                   <Mono>—</Mono>
                 ) : (
@@ -318,7 +322,7 @@ const App = () => {
                   c={c}
                   actions={
                     <Button appearance="subtle" spacing="none" onClick={() => startSupersede(c)}>
-                      Supersede…
+                      Replace…
                     </Button>
                   }
                 />
@@ -369,7 +373,7 @@ const App = () => {
                 aria-expanded={showSuperseded}
                 onClick={() => setShowSuperseded(!showSuperseded)}
               >
-                {showSuperseded ? 'Hide' : 'Show'} {supersededCount} superseded decision
+                {showSuperseded ? 'Hide' : 'Show'} {supersededCount} replaced decision
                 {supersededCount > 1 ? 's' : ''}
               </Button>
               {showSuperseded
