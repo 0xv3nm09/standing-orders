@@ -18,6 +18,18 @@ code in your browser against the example team.
 3. If Confluence shows *Installation failed*, install again. On a site created minutes earlier it
    failed once and then succeeded (Dec 18, before Jira and Confluence shared one installation).
 
+### What the install screen asks for, and why
+
+| Permission on the install screen | What Standing Orders uses it for |
+| --- | --- |
+| App Storage scope | Keeps the decisions, their scope index and the audit log, in Forge storage only |
+| View Jira issue data | Reads an issue's project and components to check it, the issue's comments to draft a decision, and whether *you* can see a project before showing its decisions |
+| Create and manage issues | Only **Load the example team**: creates the SHIP issues and their comments. It never edits or deletes your own issues |
+| Manage Jira global settings | Creates the example SHIP project, and deletes it again when you choose **Remove example data** |
+| Manage project settings | Creates the example project's *payments* and *platform* components |
+| View / create and update / delete objects in the Teamwork Graph | Mirrors confirmed site-wide decisions into Rovo Search, and removes one once it is replaced or retired, so search never shows a decision that no longer binds |
+| Read Confluence content summary, View spaces | Optional: for a decision scoped to a Confluence space, checks whether you can see that space |
+
 ## 2. Load the example team (1 click)
 
 **Apps → Standing Orders** (Jira's sidebar). Click **Load the example team**. It creates one project,
