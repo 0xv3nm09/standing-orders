@@ -683,7 +683,7 @@ const App = () => {
               <Text size="large" weight="semibold" color="color.text.subtlest">
                 {drafts.length}
               </Text>
-              <MicroLabel>DRAFTS</MicroLabel>
+              <MicroLabel>{drafts.length === 1 ? 'DRAFT' : 'DRAFTS'}</MicroLabel>
             </Inline>
           </Inline>
           <Inline space="space.100" alignBlock="center" shouldWrap>

@@ -42,5 +42,5 @@ function scopeUnion(binding: Commitment[]): string[] {
  */
 export function templateExplanation(c: Commitment): string {
   const when = c.effective_from;
-  return `Blocked by a standing ${c.kind} effective ${when}. The commitment is binding; read its statement, owner and evidence before proceeding.`;
+  return `Blocked by a standing ${c.kind} effective ${when}. It still binds: read its statement, owner and evidence before going ahead.`;
 }

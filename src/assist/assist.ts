@@ -157,9 +157,9 @@ export async function draftFromDiscussion(
   };
 }
 
-const EXPLAIN_SYSTEM = `You write one plain sentence explaining why a proposed change was blocked by a standing commitment.
+const EXPLAIN_SYSTEM = `You write one plain sentence explaining why a proposed change was blocked by a standing decision.
 
-Use ONLY the fields provided. Do not speculate, do not add advice, do not mention the user's request. Name the commitment's label, restate its statement, and give the effective date. One or two sentences maximum.`;
+Use ONLY the fields provided. Do not speculate, do not add advice, do not mention the user's request. Name the decision's label (for example CMT-0007), restate its statement, and give the effective date. Call it a decision, or a requirement if its kind says so; never a commitment. One or two sentences maximum.`;
 
 export async function explainBlock(c: Commitment): Promise<string> {
   const label = `CMT-${c.id.slice(-4).toUpperCase()}`;

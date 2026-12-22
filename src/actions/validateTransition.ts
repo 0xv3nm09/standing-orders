@@ -101,6 +101,6 @@ export async function validateTransition(payload: ValidatorPayload): Promise<Val
   }).catch(() => undefined);
   return {
     result: false,
-    errorMessage: `Blocked by standing ${citing.kind} ${displayId(citing.id)} (effective ${citing.effective_from}): "${citing.statement}". If this no longer applies, supersede it on the record — see the Standing Orders panel.`,
+    errorMessage: `Blocked by standing ${citing.kind} ${displayId(citing.id)} (effective ${citing.effective_from}): "${citing.statement.replace(/[.!?]+\s*$/, '')}". If this no longer applies, replace it on the record — see the Standing Orders panel.`,
   };
 }
