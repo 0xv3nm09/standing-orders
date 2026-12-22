@@ -100,7 +100,7 @@ Codegeist Stage Two scores five criteria at **20% each**. Stage One is a pass/fa
 
 | What | Proof |
 | --- | --- |
-| ⏳ **The demo video** | under five minutes, recorded last; linked in the submission |
+| ✅ **The demo video** | [https://youtu.be/0K_3kNlq7KY](https://youtu.be/0K_3kNlq7KY): under 4 minutes, end to end on the live Jira site, with chapters |
 | Judge instructions written and run on a brand-new site | [`JUDGES.md`](JUDGES.md) |
 | A reviewer can reach the convincing moment in 60 seconds with no credentials | §The 60-second tour, below |
 | The pitch answers the three questions up front: the problem, who it's for, why it matters | [README](../README.md) opening and §The problem |
@@ -130,7 +130,7 @@ Status carries the honest tense.
 | Pages snapshot so the demo outlives the event | ⚠️ workflow in place; goes live when the repo is public (Pages on a private repo needs a paid plan) | `.github/workflows/pages.yml` |
 | Installed, judge-testable app | ✅ install link live; run from zero on a brand-new site (Dec 18) | [`JUDGES.md`](JUDGES.md); [`../evidence/live/fresh-install/`](../evidence/live/fresh-install/) |
 | Live run record | ✅ generated from the app's own exports, checked in CI | [`LIVE.md`](LIVE.md); [`../evidence/live/`](../evidence/live/) |
-| Demo video | ⏳ recorded last | §2.5 G2 |
+| Demo video | ✅ [YouTube](https://youtu.be/0K_3kNlq7KY) | — |
 | Screenshots / poster | ✅ | [`../docs/screenshots/`](screenshots/); [`../evidence/live/screens/`](../evidence/live/screens/) |
 | Devpost submission | ❌ | §2.5 G6 |
 

@@ -14,6 +14,7 @@
 
 <p align="center">
   <b><a href="https://developer.atlassian.com/console/install/7a522f7c-1cb6-4631-ad4c-769e1d322a86?signature=AYABeP5W5R4lyrxP5HwuwQE1KXUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB3bNq%2FZ4uOSjgnBT7nraMxAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJKpCtnOWuu49Zr1ogIBEIA7ZHuPwjLm%2BqP9V8R7fev0ilYiZLtxKIjtzskC5UCaDQN6znEbzLsxejL53qwaGI4AaziYXfXYky7E6AcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEsKzkrOGk6DvUKLjzDjR4YAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxPPDUULm%2BSw9AsdxAgEQgDu5FtDbW%2BSnSLcpsIWk0B%2BACms4RgFSwPN9vtvnt7%2FbZF4kklAFpJOdB2g%2F%2BQYDZEs%2BdHxueVBhmHsz%2BAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYL7PqnGKuArS8iIcuS%2FuycAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw6BcCl1557ji7xnbECARCAOzowPlf5eX9FsgJkRFYbhAmxSK87aGkKzJCrUL%2FL%2F3s0WE2Q%2FaZFM3lhCm7YlblR8dUo5lwlPq9i5rvFAgAAAAAMAAAQAAAAAAAAAAAAAAAAABrO7S3WeLbhPNr3o8RC%2FaP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJym%2BVdGtqGtbaJYySeLmTTsdu87bbyDgJL%2F%2BMQSjBXV5JL%2FFP4VKSnQ3grkqYXAR7SPjFsrX4PUKHv2EQAnhZj77Y%3D&product=jira&product=confluence">Install on your Jira site</a></b> ·
+  <b><a href="https://youtu.be/0K_3kNlq7KY">Watch the demo</a></b> ·
   <b><a href="docs/JUDGES.md">Test it in 10 minutes</a></b> ·
   <b><a href="https://0xv3nm09.github.io/standing-orders/">Web preview, no site needed</a></b> ·
   <b><a href="docs/ACHIEVEMENTS.md">Every feature, with proof</a></b>
@@ -162,14 +163,14 @@ Each criterion is 20%. The judges' question, answered, and where to check it.
 | **Design**<br>*a complete, coherent product* | One loop, start to finish: a decision is recorded (or drafted by the agent from a thread), confirmed by a person, binds the work, takes exceptions only with a named reason, is replaced by a newer one, and stays findable in the audit log and Rovo Search. | [ACHIEVEMENTS](docs/ACHIEVEMENTS.md), each step screenshotted on a real site |
 | **Potential impact**<br>*a real problem, a real audience, solved as shown* | Teams on Jira whose people and AI agents keep acting against decisions already made. SHIP-4 shows the fix: a payout job that would write straight to the payments database is stopped in the panel, in Jira's workflow and for an outside AI agent, each time citing the June decision that forbids it. | [The problem](#the-problem) · [Proven on a real Jira site](#proven-on-a-real-jira-site) |
 | **Innovation**<br>*novel, and different from existing concepts* | Decision records and wiki pages describe decisions but bind nothing. Workflow rules and policy code bind, but carry no owner, date, evidence or successor. Here a decision is both: it binds work, replaces its predecessor, and answers with a citation and a replayable receipt, for people and AI agents alike. | [EVIDENCE §Innovation](docs/EVIDENCE.md#innovationidea-20) |
-| **Presentation**<br>*end-to-end video; problem, audience, why it matters* | The video follows one issue from start to finish: the problem, Jira refusing the work, an outside AI agent refused the same way, the exception on the record, and the install. This README opens with the same three answers. | Demo video ⏳ · this README |
+| **Presentation**<br>*end-to-end video; problem, audience, why it matters* | The video follows one issue from start to finish: the problem, Jira refusing the work, an outside AI agent refused the same way, the exception on the record, and the install. This README opens with the same three answers. | [Demo video](https://youtu.be/0K_3kNlq7KY) · this README |
 
 → [EVIDENCE](docs/EVIDENCE.md) (each criterion, line by line, with its proof) · [BONUS](docs/BONUS.md) (the MCP, Rovo and Teamwork Graph write-ups)
 
 ## Rules compliance
 
 Forge app on Jira, Rovo, the Teamwork Graph and Confluence ✅ · install link and setup ✅ ·
-bonus write-ups ✅ · original work from 2026-11-08 ✅ · demo video ⏳.
+bonus write-ups ✅ · original work from 2026-11-08 ✅ · [demo video](https://youtu.be/0K_3kNlq7KY) ✅.
 → [COMPLIANCE](docs/COMPLIANCE.md) (rule by rule, with evidence)
 
 ## More

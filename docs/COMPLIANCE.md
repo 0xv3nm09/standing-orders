@@ -22,7 +22,7 @@ requirement into something easier to satisfy.
 | --- | --- | --- |
 | Installation link for a judge's test environment | ✅ | production 2.4.0 distribution link (Jira required, Confluence optional) in [`JUDGES.md`](JUDGES.md); installed from it onto a brand-new site on Dec 18 and run from zero — [`../evidence/live/fresh-install/`](../evidence/live/fresh-install/) |
 | "all instructions for judges to test" | ✅ **rehearsed cold on a brand-new site** | [`JUDGES.md`](JUDGES.md): install, load the example team, run every use case, the workflow gate, the Rovo agent, and MCP from an outside client |
-| Demo video "under 5 minutes", public on YouTube | ❌ | not recorded — [`../REPO-SPEC.md`](../REPO-SPEC.md) §2.5 G2 |
+| Demo video "under 5 minutes", public on YouTube | ✅ | [https://youtu.be/0K_3kNlq7KY](https://youtu.be/0K_3kNlq7KY), under 4 minutes, with chapters; footage from the live Jira site, no music |
 | "must function as depicted in the video" | ❌ | depends on the two rows above |
 | Category + bonus selections with supporting materials | ✅ | this document and the README's Atlassian surface table |
 | "Explanation of how the project meets the technology requirement" | ✅ | this document, §Platform and category |
